@@ -32,6 +32,43 @@ Every command takes several source files at once, which suits pre-commit hooks a
 
 Then import the HTML file from your browser's bookmark manager.
 
+## Use it in a repository
+
+Keep `bookmarks.yaml` (and, if you like, the built `bookmarks.html`) in a repository and let
+hooks or CI keep them honest. These need this repository to be public, or reachable by
+the runner.
+
+### prek or pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/valentincalomme/bmac
+    rev: v0.1.0  # a tag or commit
+    hooks:
+      - id: bmac-build     # rebuild HTML on commit
+      # - id: bmac-check   # or: fail if the committed HTML is stale
+      # - id: bmac-validate
+```
+
+The hooks run on files named `bookmarks.yaml` or `bookmarks.yml`; set `files:` to change that,
+and `args:` for options such as `["--root", "Team"]`.
+
+### GitHub Actions
+
+```yaml
+- uses: actions/checkout@v4
+- uses: valentincalomme/bmac@v0.1.0
+  with:
+    command: check          # check (default), build or validate
+    files: bookmarks.yaml   # space or newline separated
+    # output: site/bookmarks.html
+    # root: Team Bookmarks
+    # dry-run: true         # with build
+```
+
+`check` fails the job when someone edits the YAML without rebuilding the HTML. `build` lets a
+workflow produce the HTML itself, for example before publishing it.
+
 ## The file
 
 ```yaml
