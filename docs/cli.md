@@ -37,7 +37,7 @@ to catch a source that was edited without rebuilding. It takes the same `-o` and
 
 ## convert
 
-Convert between formats, chosen by extension: `.html`, `.yaml`/`.yml` and `.json`.
+Convert between formats, chosen by extension: `.html`, `.yaml`/`.yml`, `.toml` and `.json`.
 Mostly used to [import a browser export](importing.md).
 
 ```sh
@@ -48,3 +48,21 @@ Mostly used to [import a browser export](importing.md).
 | --- | --- |
 | `--keep-icons` | Keep embedded favicons (dropped by default: they are large). |
 | `--strip-dates` | Drop added and modified dates. |
+
+## links
+
+Check that every URL in the sources still answers. This needs the optional `links` extra,
+which installs [deadlink](https://pypi.org/project/deadlink/):
+
+```sh
+pip install 'bmac[links]'
+--8<-- "tests/usage/files/commands.sh:links"
+```
+
+bmac validates the sources first, then runs `deadlink check` on them and passes its output
+and exit code through. Timeouts, ignored hosts and caching are set in deadlink's own
+config file, `~/.config/deadlink/deadlink.toml`.
+
+!!! note
+    deadlink is a separate, closed-source program; bmac only calls it. A built-in checker
+    may replace it later.

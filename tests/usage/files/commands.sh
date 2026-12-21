@@ -1,4 +1,5 @@
-# Every line below is run by tests/usage/test_commands.py, in a copy of tests/usage/files.
+# Every line below is run by tests/usage/test_commands.py, in a copy of tests/usage/files
+# (with a stand-in for deadlink, so the links check needs no network).
 
 # --8<-- [start:validate]
 bmac validate bookmarks.yaml
@@ -17,4 +18,9 @@ bmac check bookmarks.yaml
 # --8<-- [start:convert]
 bmac convert exported.html imported.yaml
 bmac convert exported.html imported.json --keep-icons --strip-dates
+bmac convert exported.html imported.toml
 # --8<-- [end:convert]
+
+# --8<-- [start:links]
+bmac links bookmarks.yaml
+# --8<-- [end:links]

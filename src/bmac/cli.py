@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from bmac import BmacError, Issue, Severity, check, read_file, write_file
+from bmac import BmacError, Issue, Severity, check, check_links, read_file, write_file
 from bmac._build import Status, Target, plan_build
 from bmac.model import BookmarkFile
 
@@ -26,6 +26,11 @@ def _parser() -> argparse.ArgumentParser:
         "check", help="fail if a built HTML file is missing or out of date with its source"
     )
     _add_build_options(up_to_date)
+
+    links = commands.add_parser(
+        "links", help="check that every URL still answers (needs the links extra: deadlink)"
+    )
+    links.add_argument("sources", nargs="+", type=Path, metavar="SOURCE")
 
     convert = commands.add_parser(
         "convert",
@@ -124,6 +129,13 @@ def _convert(args: argparse.Namespace) -> int:
     return 0
 
 
+def _links(args: argparse.Namespace) -> int:
+    invalid = [source for source in args.sources if _load_checked(source) is None]
+    if invalid:
+        return 1
+    return check_links(args.sources)
+
+
 def _validate(args: argparse.Namespace) -> int:
     invalid = [source for source in args.sources if _load_checked(source) is None]
     for source in args.sources:
@@ -136,6 +148,7 @@ _HANDLERS: dict[str, Callable[[argparse.Namespace], int]] = {
     "build": _build,
     "check": _check,
     "convert": _convert,
+    "links": _links,
     "validate": _validate,
 }
 

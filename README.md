@@ -17,7 +17,12 @@ bmac build bookmarks.yaml            # writes bookmarks.html next to it
 bmac build bookmarks.yaml -o dist/bookmarks.html --root "Team Bookmarks"
 bmac build --dry-run bookmarks.yaml  # show what would change, write nothing
 bmac check bookmarks.yaml            # exit 1 if the HTML is missing or out of date
+bmac links bookmarks.yaml            # exit 1 if any URL is dead (needs bmac[links])
 ```
+
+`links` uses [deadlink](https://pypi.org/project/deadlink/), installed with
+`pip install 'bmac[links]'`. Its settings (timeout, ignored hosts, …) live in
+`~/.config/deadlink/deadlink.toml`. deadlink is a separate, closed-source program; bmac only calls it.
 
 Start from what your browser already has:
 
@@ -26,7 +31,8 @@ bmac convert exported.html bookmarks.yaml        # icons dropped, dates kept
 bmac convert exported.html bookmarks.yaml --keep-icons --strip-dates
 ```
 
-`convert` works between any of `.html`, `.yaml`/`.yml` and `.json`, chosen by extension.
+`convert` works between any of `.html`, `.yaml`/`.yml`, `.toml` and `.json`, chosen by extension.
+Writing TOML needs the extra: `pip install 'bmac[toml]'` (reading uses the standard library).
 It reports what `build` would reject (duplicates, empty folders) without failing.
 
 Every command takes several source files at once, which suits pre-commit hooks and CI.
@@ -86,6 +92,21 @@ items:
       - title: Tooling
         items:
           - uv: https://docs.astral.sh/uv
+```
+
+The same shape works in TOML (`bookmarks.toml`) and JSON:
+
+```toml
+title = "Platform Team Bookmarks"
+
+[[items]]
+title = "Python"
+toolbar = true
+items = [
+  { Pydantic = "https://docs.pydantic.dev" },
+  { title = "Ruff", url = "https://docs.astral.sh/ruff", tags = ["python", "lint"] },
+  "---",
+]
 ```
 
 A folder holds one ordered `items` list. Each entry's kind comes from its shape:

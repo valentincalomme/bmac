@@ -11,7 +11,7 @@ from bmac.cli import main
 from tests.usage.conftest import FILES
 
 
-@pytest.mark.parametrize("name", ["bookmarks.json"])
+@pytest.mark.parametrize("name", ["bookmarks.json", "bookmarks.toml"])
 def test_every_format_describes_the_same_bookmarks(name: str) -> None:
     assert read_file(FILES / name) == read_file(FILES / "bookmarks.yaml")
 

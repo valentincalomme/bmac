@@ -9,13 +9,20 @@ own `items` list, so bookmarks, folders and separators keep the order you write 
     --8<-- "tests/usage/files/bookmarks.yaml"
     ```
 
+=== "TOML"
+
+    ```toml title="bookmarks.toml"
+    --8<-- "tests/usage/files/bookmarks.toml"
+    ```
+
 === "JSON"
 
     ```json title="bookmarks.json"
     --8<-- "tests/usage/files/bookmarks.json"
     ```
 
-Both files describe exactly the same bookmarks; a test checks it.
+All three files describe exactly the same bookmarks; a test checks it. Reading TOML uses
+the standard library; writing it (for example with `bmac convert`) needs `pip install 'bmac[toml]'`.
 
 ## Entries
 

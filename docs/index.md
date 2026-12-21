@@ -25,12 +25,13 @@ uv tool install git+https://github.com/valentincalomme/bmac
 # or: pipx install git+https://github.com/valentincalomme/bmac
 ```
 
-bmac runs on Python 3.11 to 3.15.
+bmac runs on Python 3.11 to 3.15. Optional extras: `bmac[toml]` to write TOML,
+`bmac[links]` for dead-link checking.
 
 ## Where next
 
 - [Writing bookmarks](authoring.md): the file format.
-- [Command line](cli.md): `build`, `check`, `validate`, `convert`.
+- [Command line](cli.md): `build`, `check`, `validate`, `convert`, `links`.
 - [Hooks and CI](workflows.md): keep a repository's bookmarks valid and built.
 - [Python API](python.md): use bmac as a library.
 

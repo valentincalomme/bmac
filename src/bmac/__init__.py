@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from bmac._files import read_file, reader_for, write_file, writer_for
 from bmac._transform import wrap_in_folder
-from bmac.checks import check
+from bmac.checks import MissingToolError, check, check_links
 from bmac.errors import (
     BmacError,
     FormatError,
@@ -20,6 +20,7 @@ from bmac.errors import (
 from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
 from bmac.formats._json import JsonFormat
+from bmac.formats._toml import TomlFormat
 from bmac.formats._yaml import YamlFormat
 from bmac.model import Bookmark, BookmarkFile, Folder, Item, Separator
 
@@ -34,12 +35,15 @@ __all__ = [
     "Issue",
     "Item",
     "JsonFormat",
+    "MissingToolError",
     "Separator",
     "Severity",
+    "TomlFormat",
     "UnsupportedFormatError",
     "ValidationError",
     "YamlFormat",
     "check",
+    "check_links",
     "read_file",
     "reader_for",
     "wrap_in_folder",
