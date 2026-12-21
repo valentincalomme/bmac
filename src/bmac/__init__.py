@@ -20,6 +20,7 @@ from bmac.errors import (
 from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
 from bmac.formats._json import JsonFormat
+from bmac.formats._toml import TomlFormat
 from bmac.formats._yaml import YamlFormat
 from bmac.model import Bookmark, BookmarkFile, Folder, Item, Separator
 
@@ -37,6 +38,7 @@ __all__ = [
     "MissingToolError",
     "Separator",
     "Severity",
+    "TomlFormat",
     "UnsupportedFormatError",
     "ValidationError",
     "YamlFormat",

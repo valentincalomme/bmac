@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from hypothesis import given
 
-from bmac import BookmarkFile, HtmlReader, HtmlWriter, JsonFormat, YamlFormat
+from bmac import BookmarkFile, HtmlReader, HtmlWriter, JsonFormat, TomlFormat, YamlFormat
 from tests.strategies import browser_files, files
 
 
@@ -17,6 +17,12 @@ def test_yaml_round_trip(model: BookmarkFile) -> None:
 @given(files)
 def test_json_round_trip(model: BookmarkFile) -> None:
     fmt = JsonFormat()
+    assert fmt.read(fmt.write(model)) == model
+
+
+@given(files)
+def test_toml_round_trip(model: BookmarkFile) -> None:
+    fmt = TomlFormat()
     assert fmt.read(fmt.write(model)) == model
 
 
