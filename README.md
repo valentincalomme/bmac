@@ -3,6 +3,8 @@
 **Bookmarks as code.** Write your bookmarks in a YAML file you can diff and review,
 validate them, and build one HTML file that Chrome, Firefox, Safari, Edge or Brave can import.
 
+Works on Python 3.11 to 3.15.
+
 > Status: first draft. YAML in, HTML out. Reading browser exports back is next.
 
 ## Quickstart
@@ -12,7 +14,11 @@ uv tool install git+https://github.com/valentincalomme/bmac   # until it is on P
 bmac validate bookmarks.yaml
 bmac build bookmarks.yaml            # writes bookmarks.html next to it
 bmac build bookmarks.yaml -o dist/bookmarks.html --root "Team Bookmarks"
+bmac build --dry-run bookmarks.yaml  # show what would change, write nothing
+bmac check bookmarks.yaml            # exit 1 if the HTML is missing or out of date
 ```
+
+Every command takes several source files at once, which suits pre-commit hooks and CI.
 
 Then import the HTML file from your browser's bookmark manager.
 
@@ -43,7 +49,8 @@ A folder holds one ordered `items` list. Each entry's kind comes from its shape:
 | `Title: url` | Bookmark shorthand |
 | `---` | Separator |
 
-Top-level settings: `title`, `allow_schemes` (extra URL schemes to accept) and
+Top-level settings: `title`, `output` (where `build` writes, relative to the YAML file),
+`root` (wrap everything in one folder of that name), `allow_schemes` (extra URL schemes to accept) and
 `allow_duplicates` (turn duplicate-URL errors into warnings).
 
 ## Validation
