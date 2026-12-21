@@ -1,12 +1,12 @@
 """bmac: bookmarks as code.
 
 Author bookmarks in YAML, validate them, and build one Netscape HTML file that any
-browser can import.
+browser can import. Existing browser exports can be converted back into YAML.
 """
 
 from __future__ import annotations
 
-from bmac._files import read_file, write_file
+from bmac._files import read_file, reader_for, write_file, writer_for
 from bmac._transform import wrap_in_folder
 from bmac.checks import check
 from bmac.errors import (
@@ -17,7 +17,9 @@ from bmac.errors import (
     UnsupportedFormatError,
     ValidationError,
 )
+from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
+from bmac.formats._json import JsonFormat
 from bmac.formats._yaml import YamlFormat
 from bmac.model import Bookmark, BookmarkFile, Folder, Item, Separator
 
@@ -27,9 +29,11 @@ __all__ = [
     "BookmarkFile",
     "Folder",
     "FormatError",
+    "HtmlReader",
     "HtmlWriter",
     "Issue",
     "Item",
+    "JsonFormat",
     "Separator",
     "Severity",
     "UnsupportedFormatError",
@@ -37,6 +41,8 @@ __all__ = [
     "YamlFormat",
     "check",
     "read_file",
+    "reader_for",
     "wrap_in_folder",
     "write_file",
+    "writer_for",
 ]

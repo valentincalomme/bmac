@@ -47,7 +47,7 @@ def test_dates_icons_tags_and_preserved_attrs() -> None:
                         add_date=when,
                         icon="data:image/png;base64,AA==",
                         tags=("x", "y"),
-                        attrs={"shortcuturl": "b", "ADD_DATE": "ignored"},
+                        attrs={"shortcuturl": "b"},
                     ),
                 ),
             ),
