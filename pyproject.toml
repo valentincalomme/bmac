@@ -19,6 +19,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+links = ["deadlink>=0.6"]
+
 [project.scripts]
 bmac = "bmac.cli:main"
 
