@@ -1,0 +1,48 @@
+name: bmac
+description: Validate, build or check bookmarks written as code.
+branding:
+  icon: bookmark
+  color: blue
+
+inputs:
+  command:
+    description: "bmac command to run: check, build or validate."
+    default: check
+  files:
+    description: Bookmark source files, separated by spaces or new lines.
+    default: bookmarks.yaml
+  output:
+    description: Output HTML file (one source only). Defaults to the file's output setting.
+    default: ""
+  root:
+    description: Wrap everything in one folder with this title.
+    default: ""
+  dry-run:
+    description: With build, report what would be written and write nothing.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v6
+    - shell: bash
+      env:
+        BMAC_COMMAND: ${{ inputs.command }}
+        BMAC_FILES: ${{ inputs.files }}
+        BMAC_OUTPUT: ${{ inputs.output }}
+        BMAC_ROOT: ${{ inputs.root }}
+        BMAC_DRY_RUN: ${{ inputs.dry-run }}
+        BMAC_SOURCE: ${{ github.action_path }}
+      run: |
+        case "$BMAC_COMMAND" in
+          check|build|validate) ;;
+          *) echo "::error::command must be check, build or validate, got '$BMAC_COMMAND'"; exit 1 ;;
+        esac
+        args=("$BMAC_COMMAND")
+        if [ "$BMAC_COMMAND" != validate ]; then
+          [ -n "$BMAC_OUTPUT" ] && args+=(--output "$BMAC_OUTPUT")
+          [ -n "$BMAC_ROOT" ] && args+=(--root "$BMAC_ROOT")
+        fi
+        [ "$BMAC_COMMAND" = build ] && [ "$BMAC_DRY_RUN" = true ] && args+=(--dry-run)
+        read -r -d '' -a files <<< "$BMAC_FILES" || true
+        uvx --from "$BMAC_SOURCE" bmac "${args[@]}" "${files[@]}"
