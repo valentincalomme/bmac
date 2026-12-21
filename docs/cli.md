@@ -1,0 +1,50 @@
+# Command line
+
+Every command takes one or more source files and exits with a non-zero code when something
+needs attention, so it fits in scripts, hooks and CI. The commands below are run, in this
+order, by the test suite.
+
+## validate
+
+Check sources without writing anything.
+
+```sh
+--8<-- "tests/usage/files/commands.sh:validate"
+```
+
+## build
+
+Validate, then write the HTML. An HTML file that is already up to date is left untouched.
+
+```sh
+--8<-- "tests/usage/files/commands.sh:build"
+```
+
+| Option | Meaning |
+| --- | --- |
+| `-o`, `--output FILE` | Output file (one source only). Wins over the file's `output` setting. |
+| `--root TITLE` | Wrap everything in one folder. Wins over the file's `root` setting. |
+| `-n`, `--dry-run` | Say what would be written, write nothing. |
+
+## check
+
+Fail if the built HTML is missing or differs from what `build` would write. Use it in CI
+to catch a source that was edited without rebuilding. It takes the same `-o` and `--root`.
+
+```sh
+--8<-- "tests/usage/files/commands.sh:check"
+```
+
+## convert
+
+Convert between formats, chosen by extension: `.html`, `.yaml`/`.yml` and `.json`.
+Mostly used to [import a browser export](importing.md).
+
+```sh
+--8<-- "tests/usage/files/commands.sh:convert"
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--keep-icons` | Keep embedded favicons (dropped by default: they are large). |
+| `--strip-dates` | Drop added and modified dates. |

@@ -1,0 +1,3 @@
+error: items[1].items[1].url: scheme 'gopher' is not allowed; add it to allow_schemes to accept it
+error: items[1].items[0].url: duplicate of items[0]
+error: items[2]: folder 'Someday' is empty

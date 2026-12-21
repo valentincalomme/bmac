@@ -25,3 +25,11 @@ fmt:
 # Build the example bookmarks file
 build:
     uv run bmac build examples/bookmarks.yaml -o dist/bookmarks.html
+
+# Serve the docs locally with live reload
+docs:
+    uv run --group docs zensical serve
+
+# Build the docs, failing on any warning (missing snippets included)
+docs-build:
+    uv run --group docs zensical build --strict

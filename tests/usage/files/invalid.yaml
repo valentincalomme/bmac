@@ -1,0 +1,8 @@
+items:
+  - Docs: https://docs.example.org
+  - title: Mirrors
+    items:
+      - Docs again: https://docs.example.org
+      - Old FTP: gopher://old.example.org
+  - title: Someday
+    items: []

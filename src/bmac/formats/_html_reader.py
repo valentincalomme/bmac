@@ -86,7 +86,10 @@ def _build(item: _Draft | Separator, path: str) -> Item:
         return item.build(path)
     except pydantic.ValidationError as exc:
         issues = tuple(
-            Issue(".".join([path, *(str(part) for part in err["loc"])]), err["msg"])
+            Issue(
+                ".".join([path, *(str(part) for part in err["loc"])]),
+                err["msg"].removeprefix("Value error, "),
+            )
             for err in exc.errors()
         )
         raise ValidationError(issues) from None

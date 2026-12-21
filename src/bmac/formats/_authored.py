@@ -100,7 +100,10 @@ def from_authored(data: object) -> BookmarkFile:
     try:
         return BookmarkFile.model_validate(root)
     except pydantic.ValidationError as exc:
-        located = tuple(Issue(_format_loc(err["loc"]), err["msg"]) for err in exc.errors())
+        located = tuple(
+            Issue(_format_loc(err["loc"]), err["msg"].removeprefix("Value error, "))
+            for err in exc.errors()
+        )
         raise ValidationError(located) from None
 
 
