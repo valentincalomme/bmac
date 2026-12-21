@@ -3,42 +3,57 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TypeVar
 
 from bmac.errors import UnsupportedFormatError
 from bmac.formats import Reader, Writer
+from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
+from bmac.formats._json import JsonFormat
 from bmac.formats._yaml import YamlFormat
 from bmac.model import BookmarkFile
 
-_READERS: dict[str, Reader] = {".yaml": YamlFormat(), ".yml": YamlFormat()}
-_T = TypeVar("_T")
-
-_WRITERS: dict[str, Writer] = {
-    ".yaml": YamlFormat(),
-    ".yml": YamlFormat(),
-    ".html": HtmlWriter(),
-    ".htm": HtmlWriter(),
-}
+_YAML = frozenset({".yaml", ".yml"})
+_JSON = frozenset({".json"})
+_HTML = frozenset({".html", ".htm"})
+_KNOWN = ", ".join(sorted(_YAML | _JSON | _HTML))
 
 
-def _pick(table: dict[str, _T], path: Path, action: str) -> _T:
-    try:
-        return table[path.suffix.lower()]
-    except KeyError:
-        known = ", ".join(sorted(table))
-        msg = f"cannot {action} {path.name!r}: supported extensions are {known}"
-        raise UnsupportedFormatError(msg) from None
+def _suffix(path: Path) -> str:
+    suffix = path.suffix.lower()
+    if suffix not in _YAML | _JSON | _HTML:
+        msg = f"unsupported file {path.name!r}: supported extensions are {_KNOWN}"
+        raise UnsupportedFormatError(msg)
+    return suffix
+
+
+def reader_for(path: Path) -> Reader:
+    """The reader for a file, chosen by its extension."""
+    suffix = _suffix(path)
+    if suffix in _HTML:
+        return HtmlReader()
+    return JsonFormat() if suffix in _JSON else YamlFormat()
+
+
+def writer_for(path: Path, *, icons: bool = True, dates: bool = True) -> Writer:
+    """The writer for a file, chosen by its extension.
+
+    ``icons`` and ``dates`` apply to text formats; HTML always writes what the model holds.
+    """
+    suffix = _suffix(path)
+    if suffix in _HTML:
+        return HtmlWriter()
+    if suffix in _JSON:
+        return JsonFormat(icons=icons, dates=dates)
+    return YamlFormat(icons=icons, dates=dates)
 
 
 def read_file(path: Path) -> BookmarkFile:
     """Read and validate a bookmark file, choosing the format by extension."""
-    reader = _pick(_READERS, path, "read")
-    return reader.read(path.read_text(encoding="utf-8"))
+    return reader_for(path).read(path.read_text(encoding="utf-8"))
 
 
-def write_file(model: BookmarkFile, path: Path) -> None:
+def write_file(model: BookmarkFile, path: Path, *, icons: bool = True, dates: bool = True) -> None:
     """Write a bookmark file, choosing the format by extension."""
-    writer = _pick(_WRITERS, path, "write")
+    text = writer_for(path, icons=icons, dates=dates).write(model)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(writer.write(model), encoding="utf-8", newline="\n")
+    path.write_text(text, encoding="utf-8", newline="\n")

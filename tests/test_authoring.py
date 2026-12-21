@@ -121,3 +121,24 @@ def test_writer_can_drop_icons_and_dates(load: Load) -> None:
     text = YamlFormat(icons=False, dates=False).write(model)
     assert "icon" not in text
     assert "add_date" not in text
+
+
+@pytest.mark.parametrize(
+    ("entry", "message"),
+    [
+        ("{title: A, url: 'https://a', attrs: {HREF: x}}", "cannot set HREF"),
+        ("{title: A, url: 'https://a', attrs: {a: x, A: y}}", "differ only in case"),
+        ("{title: A, url: 'https://a', tags: ['a,b']}", "commas"),
+    ],
+)
+def test_model_rules_on_attrs_and_tags(load: Load, entry: str, message: str) -> None:
+    with pytest.raises(ValidationError) as caught:
+        load(f"items:\n  - {entry}\n")
+    assert message in caught.value.issues[0].message
+
+
+def test_attr_names_are_upper_cased(load: Load) -> None:
+    bookmark = load("items:\n  - {title: A, url: 'https://a.example', attrs: {shortcut: s}}\n")
+    assert bookmark.items[0] == Bookmark(
+        title="A", url="https://a.example", attrs={"SHORTCUT": "s"}
+    )

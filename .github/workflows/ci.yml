@@ -21,3 +21,20 @@ jobs:
       - run: just lint
       - run: just test
       - run: just build
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build with the action
+        uses: ./
+        with:
+          command: build
+          files: examples/bookmarks.yaml
+          output: dist/bookmarks.html
+      - name: check with the action
+        uses: ./
+        with:
+          command: check
+          files: examples/bookmarks.yaml
+          output: dist/bookmarks.html

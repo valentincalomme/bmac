@@ -50,7 +50,7 @@ def test_shape_errors_exit_non_zero(tmp_path: Path, capsys: pytest.CaptureFixtur
 
 
 def test_unsupported_extension(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    source = _write(tmp_path, "{}", name="bookmarks.json")
+    source = _write(tmp_path, "{}", name="bookmarks.toml")
     assert main(["validate", str(source)]) == 1
     assert "supported extensions" in capsys.readouterr().err
 
@@ -131,3 +131,33 @@ def test_output_with_many_sources_is_rejected(tmp_path: Path) -> None:
     second = _write(tmp_path, "items: []\n", name="b.yaml")
     with pytest.raises(SystemExit):
         main(["build", str(first), str(second), "-o", str(tmp_path / "x.html")])
+
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def test_convert_export_to_yaml_and_build_back(tmp_path: Path) -> None:
+    source = tmp_path / "bookmarks.yaml"
+    assert main(["convert", str(FIXTURES / "chrome.html"), str(source)]) == 0
+    text = source.read_text()
+    assert "Bookmarks bar" in text
+    assert "data:image" not in text  # icons dropped by default
+    assert "add_date" in text
+    assert main(["build", str(source)]) == 0
+
+
+def test_convert_flags(tmp_path: Path) -> None:
+    out = tmp_path / "b.json"
+    args = ["convert", str(FIXTURES / "chrome.html"), str(out), "--keep-icons", "--strip-dates"]
+    assert main(args) == 0
+    text = out.read_text()
+    assert "data:image" in text
+    assert "add_date" not in text
+
+
+def test_convert_reports_issues_without_failing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "b.yaml"
+    assert main(["convert", str(FIXTURES / "firefox.html"), str(out)]) == 0
+    assert "warning: items[3].items[0].url: bookmarklet" in capsys.readouterr().err

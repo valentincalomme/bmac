@@ -16,6 +16,31 @@ class _Node(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+RESERVED_ATTRS = frozenset(
+    {"HREF", "ADD_DATE", "LAST_MODIFIED", "ICON", "TAGS", "PERSONAL_TOOLBAR_FOLDER"}
+)
+"""HTML attributes the model stores in its own fields, so ``attrs`` cannot hold them."""
+
+
+def _attrs(value: dict[str, str]) -> dict[str, str]:
+    """Upper-case attribute names, as HTML is case-insensitive, and refuse reserved ones."""
+    result = {name.upper(): text for name, text in value.items()}
+    if len(result) != len(value):
+        msg = "attrs has two names that differ only in case"
+        raise ValueError(msg)
+    if clash := sorted(RESERVED_ATTRS & set(result)):
+        msg = f"attrs cannot set {', '.join(clash)}; use the matching field instead"
+        raise ValueError(msg)
+    return result
+
+
+def _description(value: str | None) -> str | None:
+    """Trim descriptions, and treat a blank one as absent."""
+    if value is None:
+        return None
+    return value.strip() or None
+
+
 def _aware(value: datetime | None) -> datetime | None:
     """Treat naive datetimes as UTC so that output never depends on the local zone."""
     if value is None or value.tzinfo is not None:
@@ -50,6 +75,25 @@ class Bookmark(_Node):
     def _dates_are_aware(cls, value: datetime | None) -> datetime | None:
         return _aware(value)
 
+    @field_validator("tags")
+    @classmethod
+    def _tags_are_words(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        tags = tuple(tag.strip() for tag in value)
+        if any(not tag or "," in tag for tag in tags):
+            msg = "tags must be non-empty and cannot contain commas"
+            raise ValueError(msg)
+        return tags
+
+    @field_validator("description")
+    @classmethod
+    def _trim_description(cls, value: str | None) -> str | None:
+        return _description(value)
+
+    @field_validator("attrs")
+    @classmethod
+    def _check_attrs(cls, value: dict[str, str]) -> dict[str, str]:
+        return _attrs(value)
+
 
 class Separator(_Node):
     """A horizontal rule between items, ``<HR>`` in HTML."""
@@ -73,6 +117,16 @@ class Folder(_Node):
     @classmethod
     def _dates_are_aware(cls, value: datetime | None) -> datetime | None:
         return _aware(value)
+
+    @field_validator("description")
+    @classmethod
+    def _trim_description(cls, value: str | None) -> str | None:
+        return _description(value)
+
+    @field_validator("attrs")
+    @classmethod
+    def _check_attrs(cls, value: dict[str, str]) -> dict[str, str]:
+        return _attrs(value)
 
 
 Item = Annotated[Bookmark | Folder | Separator, Field(discriminator="type")]
