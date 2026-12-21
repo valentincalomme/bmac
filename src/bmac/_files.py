@@ -9,18 +9,20 @@ from bmac.formats import Reader, Writer
 from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
 from bmac.formats._json import JsonFormat
+from bmac.formats._toml import TomlFormat
 from bmac.formats._yaml import YamlFormat
 from bmac.model import BookmarkFile
 
 _YAML = frozenset({".yaml", ".yml"})
 _JSON = frozenset({".json"})
+_TOML = frozenset({".toml"})
 _HTML = frozenset({".html", ".htm"})
-_KNOWN = ", ".join(sorted(_YAML | _JSON | _HTML))
+_KNOWN = ", ".join(sorted(_YAML | _JSON | _TOML | _HTML))
 
 
 def _suffix(path: Path) -> str:
     suffix = path.suffix.lower()
-    if suffix not in _YAML | _JSON | _HTML:
+    if suffix not in _YAML | _JSON | _TOML | _HTML:
         msg = f"unsupported file {path.name!r}: supported extensions are {_KNOWN}"
         raise UnsupportedFormatError(msg)
     return suffix
@@ -31,6 +33,8 @@ def reader_for(path: Path) -> Reader:
     suffix = _suffix(path)
     if suffix in _HTML:
         return HtmlReader()
+    if suffix in _TOML:
+        return TomlFormat()
     return JsonFormat() if suffix in _JSON else YamlFormat()
 
 
@@ -44,6 +48,8 @@ def writer_for(path: Path, *, icons: bool = True, dates: bool = True) -> Writer:
         return HtmlWriter()
     if suffix in _JSON:
         return JsonFormat(icons=icons, dates=dates)
+    if suffix in _TOML:
+        return TomlFormat(icons=icons, dates=dates)
     return YamlFormat(icons=icons, dates=dates)
 
 

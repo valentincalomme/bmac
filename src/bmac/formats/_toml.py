@@ -1,0 +1,44 @@
+"""TOML text to and from the authoring shape, the same shape the YAML format uses.
+
+Reading uses the standard library's ``tomllib``. Writing needs the optional ``tomli-w``
+package, installed with ``pip install 'bmac[toml]'``.
+"""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
+from types import ModuleType
+
+from bmac.errors import FormatError, UnsupportedFormatError
+from bmac.formats._authored import from_authored, to_authored
+from bmac.model import BookmarkFile
+
+
+def _tomli_w() -> ModuleType:
+    try:
+        import tomli_w  # noqa: PLC0415  (optional dependency, imported on demand)
+    except ImportError:
+        msg = "writing TOML needs the toml extra: pip install 'bmac[toml]'"
+        raise UnsupportedFormatError(msg) from None
+    return tomli_w
+
+
+@dataclass(frozen=True, slots=True)
+class TomlFormat:
+    """Reads and writes TOML in the authoring shape. Same flags as the YAML format."""
+
+    icons: bool = True
+    dates: bool = True
+
+    def read(self, text: str) -> BookmarkFile:
+        try:
+            data = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as exc:
+            raise FormatError(f"invalid TOML: {exc}") from None
+        return from_authored(data)
+
+    def write(self, model: BookmarkFile) -> str:
+        data = to_authored(model, icons=self.icons, dates=self.dates)
+        text: str = _tomli_w().dumps(data, multiline_strings=False)
+        return text
