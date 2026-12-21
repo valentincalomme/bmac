@@ -80,10 +80,17 @@ Item = Annotated[Bookmark | Folder | Separator, Field(discriminator="type")]
 
 
 class BookmarkFile(_Node):
-    """The root of a bookmark collection, plus the validation policy it opts into."""
+    """The root of a bookmark collection, plus the build settings and validation policy.
+
+    ``output`` is where ``bmac build`` writes, relative to the source file. ``root`` names
+    a folder that wraps every item in the built file. Neither is part of the bookmarks
+    themselves, and the HTML writer ignores both.
+    """
 
     title: str = "Bookmarks"
     items: tuple[Item, ...] = ()
+    output: str | None = None
+    root: str | None = None
     allow_schemes: tuple[str, ...] = ()
     allow_duplicates: bool = False
 

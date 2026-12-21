@@ -147,6 +147,8 @@ def _item(item: Item, *, icons: bool, dates: bool) -> object:
 def to_authored(model: BookmarkFile, *, icons: bool = True, dates: bool = True) -> dict[str, Any]:
     """Turn the model into the compact authoring shape. Lossless with the default flags."""
     out: dict[str, Any] = {"title": model.title}
+    _put(out, "output", model.output)
+    _put(out, "root", model.root)
     _put(out, "allow_schemes", model.allow_schemes, ())
     _put(out, "allow_duplicates", model.allow_duplicates, False)
     out["items"] = [_item(item, icons=icons, dates=dates) for item in model.items]

@@ -58,3 +58,76 @@ def test_unsupported_extension(tmp_path: Path, capsys: pytest.CaptureFixture[str
 def test_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["validate", str(tmp_path / "missing.yaml")]) == 1
     assert "error:" in capsys.readouterr().err
+
+
+def test_output_setting_is_relative_to_the_source(tmp_path: Path) -> None:
+    source = _write(tmp_path, "output: site/links.html\nitems:\n  - A: https://a.example\n")
+    assert main(["build", str(source)]) == 0
+    assert (tmp_path / "site" / "links.html").is_file()
+
+
+def test_output_argument_wins_over_the_setting(tmp_path: Path) -> None:
+    source = _write(tmp_path, "output: ignored.html\nitems:\n  - A: https://a.example\n")
+    assert main(["build", str(source), "-o", str(tmp_path / "chosen.html")]) == 0
+    assert (tmp_path / "chosen.html").is_file()
+    assert not (tmp_path / "ignored.html").exists()
+
+
+def test_root_setting_wraps_and_argument_wins(tmp_path: Path) -> None:
+    source = _write(tmp_path, "root: From file\nitems:\n  - A: https://a.example\n")
+    assert main(["build", str(source)]) == 0
+    assert "<H3>From file</H3>" in (tmp_path / "bookmarks.html").read_text()
+    assert main(["build", str(source), "--root", "From flag"]) == 0
+    assert "<H3>From flag</H3>" in (tmp_path / "bookmarks.html").read_text()
+
+
+def test_dry_run_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    source = _write(tmp_path, "items:\n  - A: https://a.example\n")
+    assert main(["build", "--dry-run", str(source)]) == 0
+    assert not (tmp_path / "bookmarks.html").exists()
+    assert "would write" in capsys.readouterr().out
+
+
+def test_dry_run_still_fails_on_invalid_sources(tmp_path: Path) -> None:
+    source = _write(tmp_path, "items:\n  - nope\n")
+    assert main(["build", "--dry-run", str(source)]) == 1
+
+
+def test_check_reports_missing_stale_and_current(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = _write(tmp_path, "items:\n  - A: https://a.example\n")
+    assert main(["check", str(source)]) == 1
+    assert "missing" in capsys.readouterr().err
+
+    assert main(["build", str(source)]) == 0
+    assert main(["check", str(source)]) == 0
+
+    _write(tmp_path, "items:\n  - B: https://b.example\n")
+    assert main(["check", str(source)]) == 1
+    assert "out of date; run: bmac build" in capsys.readouterr().err
+
+
+def test_build_leaves_a_current_file_untouched(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = _write(tmp_path, "items:\n  - A: https://a.example\n")
+    main(["build", str(source)])
+    capsys.readouterr()
+    main(["build", str(source)])
+    assert "up to date" in capsys.readouterr().out
+
+
+def test_many_sources_at_once(tmp_path: Path) -> None:
+    first = _write(tmp_path, "items:\n  - A: https://a.example\n", name="a.yaml")
+    second = _write(tmp_path, "items:\n  - B: https://b.example\n", name="b.yaml")
+    assert main(["build", str(first), str(second)]) == 0
+    assert main(["check", str(first), str(second)]) == 0
+    assert main(["validate", str(first), str(second)]) == 0
+
+
+def test_output_with_many_sources_is_rejected(tmp_path: Path) -> None:
+    first = _write(tmp_path, "items: []\n", name="a.yaml")
+    second = _write(tmp_path, "items: []\n", name="b.yaml")
+    with pytest.raises(SystemExit):
+        main(["build", str(first), str(second), "-o", str(tmp_path / "x.html")])
