@@ -1,0 +1,27 @@
+# Single command surface for humans, hooks and CI.
+
+default:
+    @just --list
+
+# Install the environment
+sync:
+    uv sync --all-groups
+
+# Run the test suite
+test *args:
+    uv run pytest {{args}}
+
+# Lint, format check and type check
+lint:
+    uv run ruff check .
+    uv run ruff format --check .
+    uv run mypy src tests
+
+# Format and auto-fix
+fmt:
+    uv run ruff format .
+    uv run ruff check --fix .
+
+# Build the example bookmarks file
+build:
+    uv run bmac build examples/bookmarks.yaml -o dist/bookmarks.html

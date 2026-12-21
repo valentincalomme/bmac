@@ -1,0 +1,15 @@
+title: Golden
+items:
+  - title: Python
+    toolbar: true
+    items:
+      - Pydantic: https://docs.pydantic.dev
+      - title: Ruff
+        url: https://docs.astral.sh/ruff
+        tags: [python, lint]
+        description: Fast linter & formatter
+      - ---
+      - title: Tooling
+        items:
+          - uv: https://docs.astral.sh/uv
+  - Top level: https://example.com

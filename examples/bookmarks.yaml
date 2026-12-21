@@ -1,0 +1,19 @@
+title: Example Bookmarks
+items:
+  - title: Python
+    toolbar: true
+    items:
+      - Pydantic: https://docs.pydantic.dev
+      - title: Ruff
+        url: https://docs.astral.sh/ruff
+        tags: [python, lint]
+      - ---
+      - title: Tooling
+        items:
+          - uv: https://docs.astral.sh/uv
+          - just: https://just.systems
+  - title: Reading
+    items:
+      - title: The Netscape bookmark file format
+        url: https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa753582(v=vs.85)
+        description: The closest thing to a spec for the format browsers import.

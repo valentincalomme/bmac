@@ -1,0 +1,67 @@
+"""Collection-wide rules: URL schemes, duplicates, empty folders, the toolbar."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from urllib.parse import urlsplit
+
+from bmac.checks._walk import Located, walk
+from bmac.errors import Issue, Severity
+from bmac.model import Bookmark, BookmarkFile, Folder
+
+ALLOWED_SCHEMES = frozenset({"http", "https", "ftp", "file", "mailto", "about"})
+"""Schemes accepted without configuration. ``javascript`` is accepted with a warning."""
+
+Rule = Callable[[BookmarkFile, tuple[Located, ...]], Iterator[Issue]]
+
+
+def _schemes(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue]:
+    allowed = ALLOWED_SCHEMES | {scheme.lower() for scheme in root.allow_schemes}
+    for entry in located:
+        if not isinstance(entry.item, Bookmark):
+            continue
+        scheme = urlsplit(entry.item.url).scheme.lower()
+        if scheme == "javascript":
+            yield Issue(f"{entry.path}.url", "bookmarklet (javascript: URL)", Severity.WARNING)
+        elif scheme not in allowed:
+            yield Issue(
+                f"{entry.path}.url",
+                f"scheme {scheme!r} is not allowed; add it to allow_schemes to accept it",
+            )
+
+
+def _duplicates(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue]:
+    severity = Severity.WARNING if root.allow_duplicates else Severity.ERROR
+    first_seen: dict[str, str] = {}
+    for entry in located:
+        if not isinstance(entry.item, Bookmark):
+            continue
+        url = entry.item.url
+        if url in first_seen:
+            yield Issue(f"{entry.path}.url", f"duplicate of {first_seen[url]}", severity)
+        else:
+            first_seen[url] = entry.path
+
+
+def _empty_folders(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue]:
+    for entry in located:
+        if isinstance(entry.item, Folder) and not entry.item.items:
+            yield Issue(entry.path, f"folder {entry.item.title!r} is empty")
+
+
+def _toolbar(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue]:
+    toolbars = [e for e in located if isinstance(e.item, Folder) and e.item.toolbar]
+    for entry in toolbars:
+        if entry.depth > 0:
+            yield Issue(entry.path, "only a top-level folder can be the toolbar")
+    for entry in toolbars[1:]:
+        yield Issue(entry.path, f"only one folder can be the toolbar; {toolbars[0].path} is")
+
+
+RULES: tuple[Rule, ...] = (_schemes, _duplicates, _empty_folders, _toolbar)
+
+
+def check(root: BookmarkFile) -> tuple[Issue, ...]:
+    """Run every collection-wide rule and return the issues, in document order per rule."""
+    located = tuple(walk(root.items))
+    return tuple(issue for rule in RULES for issue in rule(root, located))
