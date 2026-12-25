@@ -9,6 +9,7 @@ from pathlib import Path
 
 from bmac import BmacError, Issue, Severity, check, read_file, write_file
 from bmac._build import Status, Target, plan_build
+from bmac.errors import ValidationError
 from bmac.model import BookmarkFile
 
 
@@ -149,6 +150,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--output works with one source only")
     try:
         return _HANDLERS[args.command](args)
+    except ValidationError as exc:
+        _report(exc.issues)
+        return 1
     except (BmacError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

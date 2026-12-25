@@ -38,6 +38,10 @@ class UnsupportedFormatError(BmacError):
     """No reader or writer exists for the given file extension."""
 
 
+class OutputError(BmacError):
+    """The output path cannot be written to safely."""
+
+
 class ValidationError(BmacError):
     """The source was readable but did not describe a valid bookmark file."""
 
