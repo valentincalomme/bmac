@@ -3,7 +3,8 @@
 **Bookmarks as code.** Write your bookmarks in a YAML file you can diff and review,
 validate them, and build one HTML file that Chrome, Firefox, Safari, Edge or Brave can import.
 
-Works on Python 3.11 to 3.15.
+Works on Python 3.11 to 3.15. Documentation: <https://valentincalomme.github.io/bmac/>
+(source in `docs/`, examples included from `tests/usage/`).
 
 > Status: early. YAML in, HTML out, and browser exports back to YAML.
 
@@ -154,6 +155,7 @@ just sync    # install
 just test    # pytest + hypothesis
 just lint    # ruff + mypy --strict
 just build   # build examples/bookmarks.yaml
+just docs    # serve the documentation locally
 ```
 
 `mise.toml` lists the tools (uv, just) for anyone using mise; nothing requires it.

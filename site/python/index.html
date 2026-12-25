@@ -677,7 +677,7 @@
 <td>Read or write any supported format, chosen by extension</td>
 </tr>
 <tr>
-<td><code>YamlFormat</code>, <code>JsonFormat</code>, <code>HtmlReader</code>, <code>HtmlWriter</code></td>
+<td><code>YamlFormat</code>, <code>TomlFormat</code>, <code>JsonFormat</code>, <code>HtmlReader</code>, <code>HtmlWriter</code></td>
 <td>The individual formats</td>
 </tr>
 <tr>
@@ -685,11 +685,15 @@
 <td>Collection-wide rules; returns <code>Issue</code>s with a path, message and <code>Severity</code></td>
 </tr>
 <tr>
+<td><code>check_links</code></td>
+<td>Run deadlink on files; returns its exit code (needs <code>bmac[links]</code>)</td>
+</tr>
+<tr>
 <td><code>wrap_in_folder</code></td>
 <td>Put every top-level item in one folder</td>
 </tr>
 <tr>
-<td><code>BmacError</code>, <code>FormatError</code>, <code>ValidationError</code>, <code>UnsupportedFormatError</code></td>
+<td><code>BmacError</code>, <code>FormatError</code>, <code>ValidationError</code>, <code>UnsupportedFormatError</code>, <code>MissingToolError</code></td>
 <td>Errors</td>
 </tr>
 </tbody>

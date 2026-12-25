@@ -1,0 +1,58 @@
+# Writing bookmarks
+
+A bookmark file is a title, some settings, and one ordered `items` list. Folders hold their
+own `items` list, so bookmarks, folders and separators keep the order you write them in.
+
+=== "YAML"
+
+    ```yaml title="bookmarks.yaml"
+    --8<-- "tests/usage/files/bookmarks.yaml"
+    ```
+
+=== "TOML"
+
+    ```toml title="bookmarks.toml"
+    --8<-- "tests/usage/files/bookmarks.toml"
+    ```
+
+=== "JSON"
+
+    ```json title="bookmarks.json"
+    --8<-- "tests/usage/files/bookmarks.json"
+    ```
+
+All three files describe exactly the same bookmarks; a test checks it. Reading TOML uses
+the standard library; writing it (for example with `bmac convert`) needs `pip install 'bmac[toml]'`.
+
+## Entries
+
+An entry's kind comes from its shape, so you never write a `type`:
+
+| Entry | Kind | Keys |
+| --- | --- | --- |
+| Mapping with `url` | Bookmark | `title`, `url`; optional `tags`, `description`, `add_date`, `last_modified`, `icon`, `attrs` |
+| Mapping with `items` | Folder | `title`, `items`; optional `toolbar`, `description`, `add_date`, `last_modified`, `attrs` |
+| `Title: url` | Bookmark | shorthand for a bookmark with only a title and a URL |
+| `---` | Separator | a line between items |
+
+`attrs` keeps browser-specific attributes, such as Firefox's `SHORTCUTURL`. Names are
+upper-cased and can't replace the fields above. Any other unknown key is an error.
+
+## Settings
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `title` | `Bookmarks` | Title of the built HTML file |
+| `output` | next to the source, as `.html` | Where `bmac build` writes, relative to this file |
+| `root` | none | Wrap everything in one folder with this title |
+| `allow_schemes` | `[]` | Extra URL schemes to accept, besides http, https, ftp, file, mailto and about |
+| `allow_duplicates` | `false` | Report duplicate URLs as warnings instead of errors |
+
+## What the build produces
+
+```html title="bookmarks.html"
+--8<-- "tests/usage/files/bookmarks.html"
+```
+
+The output is deterministic: building the same file twice gives the same bytes, and nothing
+is added that the source doesn't hold, such as the current date.

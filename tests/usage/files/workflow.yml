@@ -1,0 +1,13 @@
+name: bookmarks
+
+on: [push, pull_request]
+
+jobs:
+  bookmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: valentincalomme/bmac@v0.1.0
+        with:
+          command: check
+          files: bookmarks.yaml

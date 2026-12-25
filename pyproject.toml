@@ -36,6 +36,10 @@ dev = [
     "types-PyYAML>=6.0",
 ]
 
+docs = [
+    "zensical>=0.1.7",
+]
+
 [build-system]
 requires = ["uv_build>=0.8,<0.15"]
 build-backend = "uv_build"
@@ -50,6 +54,8 @@ ignore = ["PLR2004"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR0913"]
+# Usage examples import inside each test so the docs show complete, copyable snippets.
+"tests/usage/**" = ["PLR0913", "PLC0415"]
 
 [tool.mypy]
 strict = true

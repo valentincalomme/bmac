@@ -627,11 +627,12 @@ bmac checks it and produces the HTML.</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>git+https://github.com/valentincalomme/bmac
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># or: pipx install git+https://github.com/valentincalomme/bmac</span>
 </code></pre></div>
-<p>bmac runs on Python 3.11 to 3.15.</p>
+<p>bmac runs on Python 3.11 to 3.15. Optional extras: <code>bmac[toml]</code> to write TOML,
+<code>bmac[links]</code> for dead-link checking.</p>
 <h2 id="where-next">Where next<a class="headerlink" href="#where-next" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="authoring/">Writing bookmarks</a>: the file format.</li>
-<li><a href="cli/">Command line</a>: <code>build</code>, <code>check</code>, <code>validate</code>, <code>convert</code>.</li>
+<li><a href="cli/">Command line</a>: <code>build</code>, <code>check</code>, <code>validate</code>, <code>convert</code>, <code>links</code>.</li>
 <li><a href="workflows/">Hooks and CI</a>: keep a repository's bookmarks valid and built.</li>
 <li><a href="python/">Python API</a>: use bmac as a library.</li>
 </ul>

@@ -1,0 +1,7 @@
+repos:
+  - repo: https://github.com/valentincalomme/bmac
+    rev: v0.1.0
+    hooks:
+      - id: bmac-build
+      # - id: bmac-check
+      # - id: bmac-validate

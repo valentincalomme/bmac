@@ -396,6 +396,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#links" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        links
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -592,6 +603,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#links" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        links
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -662,10 +684,11 @@ to catch a source that was edited without rebuilding. It takes the same <code>-o
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bmac<span class="w"> </span>check<span class="w"> </span>bookmarks.yaml
 </code></pre></div>
 <h2 id="convert">convert<a class="headerlink" href="#convert" title="Permanent link">&para;</a></h2>
-<p>Convert between formats, chosen by extension: <code>.html</code>, <code>.yaml</code>/<code>.yml</code> and <code>.json</code>.
+<p>Convert between formats, chosen by extension: <code>.html</code>, <code>.yaml</code>/<code>.yml</code>, <code>.toml</code> and <code>.json</code>.
 Mostly used to <a href="../importing/">import a browser export</a>.</p>
 <div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bmac<span class="w"> </span>convert<span class="w"> </span>exported.html<span class="w"> </span>imported.yaml
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>bmac<span class="w"> </span>convert<span class="w"> </span>exported.html<span class="w"> </span>imported.json<span class="w"> </span>--keep-icons<span class="w"> </span>--strip-dates
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>bmac<span class="w"> </span>convert<span class="w"> </span>exported.html<span class="w"> </span>imported.toml
 </code></pre></div>
 <table>
 <thead>
@@ -685,6 +708,20 @@ Mostly used to <a href="../importing/">import a browser export</a>.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="links">links<a class="headerlink" href="#links" title="Permanent link">&para;</a></h2>
+<p>Check that every URL in the sources still answers. This needs the optional <code>links</code> extra,
+which installs <a href="https://pypi.org/project/deadlink/">deadlink</a>:</p>
+<div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'bmac[links]'</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>bmac<span class="w"> </span>links<span class="w"> </span>bookmarks.yaml
+</code></pre></div>
+<p>bmac validates the sources first, then runs <code>deadlink check</code> on them and passes its output
+and exit code through. Timeouts, ignored hosts and caching are set in deadlink's own
+config file, <code>~/.config/deadlink/deadlink.toml</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>deadlink is a separate, closed-source program; bmac only calls it. A built-in checker
+may replace it later.</p>
+</div>
 
 
 
