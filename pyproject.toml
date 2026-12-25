@@ -5,6 +5,9 @@ description = "Bookmarks as code: author bookmarks in YAML, build one importable
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
+urls.Homepage = "https://github.com/valentincalomme/bmac"
+urls.Documentation = "https://valentincalomme.github.io/bmac/"
+urls.Issues = "https://github.com/valentincalomme/bmac/issues"
 dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6.0",
