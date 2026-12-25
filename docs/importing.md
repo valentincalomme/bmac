@@ -14,6 +14,20 @@ pass `--keep-icons`, because they make the file large and hard to read.
 `convert` reports anything `build` would reject, such as duplicate URLs or empty folders,
 without failing, so you can clean them up or relax them with the `allow_*` settings.
 
+## From Chrome's profile folder
+
+Chrome (and other Chromium-based browsers) keeps bookmarks in a JSON file called `Bookmarks`
+in the profile folder, for example `~/.config/google-chrome/Default/Bookmarks` on Linux. bmac
+can read it directly, without an HTML export. The file has no extension, so name the format:
+
+```sh
+--8<-- "tests/usage/files/commands.sh:chrome"
+```
+
+The bookmarks bar becomes the toolbar folder; "Other bookmarks" and "Mobile bookmarks" become
+top-level folders, left out when empty. Chrome's internal ids, GUIDs and last-used dates are
+not kept. Copy the file somewhere else first if Chrome is running.
+
 ## Updating an import
 
 Browsers import a file next to your existing bookmarks; they never merge. To update, delete

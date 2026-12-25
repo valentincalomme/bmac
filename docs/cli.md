@@ -46,6 +46,7 @@ Mostly used to [import a browser export](importing.md).
 
 | Option | Meaning |
 | --- | --- |
+| `--from FORMAT` | Input format when the extension doesn't say: `yaml`, `toml`, `json`, `html` or `chrome-json` (Chrome's `Bookmarks` file). |
 | `--keep-icons` | Keep embedded favicons (dropped by default: they are large). |
 | `--strip-dates` | Drop added and modified dates. |
 

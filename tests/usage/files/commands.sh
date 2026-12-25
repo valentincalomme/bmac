@@ -21,6 +21,10 @@ bmac convert exported.html imported.json --keep-icons --strip-dates
 bmac convert exported.html imported.toml
 # --8<-- [end:convert]
 
+# --8<-- [start:chrome]
+bmac convert --from chrome-json Bookmarks from-chrome.yaml
+# --8<-- [end:chrome]
+
 # --8<-- [start:links]
 bmac links bookmarks.yaml
 # --8<-- [end:links]

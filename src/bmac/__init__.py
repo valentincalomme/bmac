@@ -17,6 +17,7 @@ from bmac.errors import (
     UnsupportedFormatError,
     ValidationError,
 )
+from bmac.formats._chrome_json import ChromeJsonReader
 from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
 from bmac.formats._json import JsonFormat
@@ -28,6 +29,7 @@ __all__ = [
     "BmacError",
     "Bookmark",
     "BookmarkFile",
+    "ChromeJsonReader",
     "Folder",
     "FormatError",
     "HtmlReader",

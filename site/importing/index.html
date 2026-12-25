@@ -405,6 +405,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#from-chromes-profile-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From Chrome's profile folder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#updating-an-import" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -516,6 +527,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#from-chromes-profile-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From Chrome's profile folder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#updating-an-import" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -566,6 +588,15 @@ and the toolbar flag. Other attributes are kept in <code>attrs</code>. Favicons 
 pass <code>--keep-icons</code>, because they make the file large and hard to read.</p>
 <p><code>convert</code> reports anything <code>build</code> would reject, such as duplicate URLs or empty folders,
 without failing, so you can clean them up or relax them with the <code>allow_*</code> settings.</p>
+<h2 id="from-chromes-profile-folder">From Chrome's profile folder<a class="headerlink" href="#from-chromes-profile-folder" title="Permanent link">&para;</a></h2>
+<p>Chrome (and other Chromium-based browsers) keeps bookmarks in a JSON file called <code>Bookmarks</code>
+in the profile folder, for example <code>~/.config/google-chrome/Default/Bookmarks</code> on Linux. bmac
+can read it directly, without an HTML export. The file has no extension, so name the format:</p>
+<div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bmac<span class="w"> </span>convert<span class="w"> </span>--from<span class="w"> </span>chrome-json<span class="w"> </span>Bookmarks<span class="w"> </span>from-chrome.yaml
+</code></pre></div>
+<p>The bookmarks bar becomes the toolbar folder; "Other bookmarks" and "Mobile bookmarks" become
+top-level folders, left out when empty. Chrome's internal ids, GUIDs and last-used dates are
+not kept. Copy the file somewhere else first if Chrome is running.</p>
 <h2 id="updating-an-import">Updating an import<a class="headerlink" href="#updating-an-import" title="Permanent link">&para;</a></h2>
 <p>Browsers import a file next to your existing bookmarks; they never merge. To update, delete
 the previously imported bookmarks and import the new file. Building with <code>--root "Name"</code>

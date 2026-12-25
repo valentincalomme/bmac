@@ -42,6 +42,7 @@ Reading raises `ValidationError` with every problem found, each with its path:
 | `BookmarkFile`, `Folder`, `Bookmark`, `Separator` | The model |
 | `read_file`, `write_file` | Read or write any supported format, chosen by extension |
 | `YamlFormat`, `TomlFormat`, `JsonFormat`, `HtmlReader`, `HtmlWriter` | The individual formats |
+| `ChromeJsonReader` | Reads Chrome's `Bookmarks` file; `read_file(path, "chrome-json")` |
 | `check` | Collection-wide rules; returns `Issue`s with a path, message and `Severity` |
 | `check_links` | Run deadlink on files; returns its exit code (needs `bmac[links]`) |
 | `wrap_in_folder` | Put every top-level item in one folder |

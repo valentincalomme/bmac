@@ -45,6 +45,7 @@ def test_every_command_succeeds_in_order(workdir: Path) -> None:
     assert Path("site/links.html").is_file()
     assert Path("imported.yaml").is_file()
     assert Path("imported.toml").is_file()
+    assert "Bookmarks bar" in Path("from-chrome.yaml").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("line", COMMANDS)

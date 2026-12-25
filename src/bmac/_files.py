@@ -6,6 +6,7 @@ from pathlib import Path
 
 from bmac.errors import FormatError, UnsupportedFormatError
 from bmac.formats import Reader, Writer
+from bmac.formats._chrome_json import ChromeJsonReader
 from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
 from bmac.formats._json import JsonFormat
@@ -28,8 +29,28 @@ def _suffix(path: Path) -> str:
     return suffix
 
 
-def reader_for(path: Path) -> Reader:
-    """The reader for a file, chosen by its extension."""
+INPUT_FORMATS = ("yaml", "toml", "json", "html", "chrome-json")
+"""Names accepted by ``reader_for(..., fmt=...)`` and ``bmac convert --from``."""
+
+
+def _named_reader(fmt: str) -> Reader:
+    readers: dict[str, Reader] = {
+        "yaml": YamlFormat(),
+        "toml": TomlFormat(),
+        "json": JsonFormat(),
+        "html": HtmlReader(),
+        "chrome-json": ChromeJsonReader(),
+    }
+    if fmt not in readers:
+        msg = f"unknown input format {fmt!r}: choose one of {', '.join(INPUT_FORMATS)}"
+        raise UnsupportedFormatError(msg)
+    return readers[fmt]
+
+
+def reader_for(path: Path, fmt: str | None = None) -> Reader:
+    """The reader for a file: the named format ``fmt``, or else the one its extension selects."""
+    if fmt is not None:
+        return _named_reader(fmt)
     suffix = _suffix(path)
     if suffix in _HTML:
         return HtmlReader()
@@ -53,9 +74,9 @@ def writer_for(path: Path, *, icons: bool = True, dates: bool = True) -> Writer:
     return YamlFormat(icons=icons, dates=dates)
 
 
-def read_file(path: Path) -> BookmarkFile:
-    """Read and validate a bookmark file, choosing the format by extension."""
-    reader = reader_for(path)
+def read_file(path: Path, fmt: str | None = None) -> BookmarkFile:
+    """Read and validate a bookmark file, in format ``fmt`` or else chosen by extension."""
+    reader = reader_for(path, fmt)
     try:
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
