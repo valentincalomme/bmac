@@ -338,6 +338,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#splitting-into-several-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Splitting into several files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#settings" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -549,6 +560,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#splitting-into-several-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Splitting into several files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#settings" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -704,6 +726,42 @@ the standard library; writing it (for example with <code>bmac convert</code>) ne
 </table>
 <p><code>attrs</code> keeps browser-specific attributes, such as Firefox's <code>SHORTCUTURL</code>. Names are
 upper-cased and can't replace the fields above. Any other unknown key is an error.</p>
+<h2 id="splitting-into-several-files">Splitting into several files<a class="headerlink" href="#splitting-into-several-files" title="Permanent link">&para;</a></h2>
+<p>An entry <code>include: other.yaml</code> is replaced by the <code>items</code> of that file, read relative to the
+including file. Included files can include others, and any text format can include any
+other (YAML, TOML, JSON). An included file holds only <code>items</code> and an optional <code>title</code>.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">bookmarks.yaml</label><label for="__tabbed_2_2">python.yaml</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-yaml highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Platform Team Bookmarks</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bookmarks.html</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">items</span><span class="p">:</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Python</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">toolbar</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">items</span><span class="p">:</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">include</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python.yaml</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Python Package Index</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://pypi.org</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-yaml highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Owned by the Python guild. Included by bookmarks.yaml.</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">items</span><span class="p">:</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Pydantic</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://docs.pydantic.dev</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Ruff</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://docs.astral.sh/ruff</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">python</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">lint</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Linter and formatter</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">---</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Tooling</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="nt">items</span><span class="p">:</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uv</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://docs.astral.sh/uv</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Together they describe exactly the bookmarks of the single-file example. Errors inside an
+included file are reported at the <code>include</code> entry, with the file name and the path inside it;
+include cycles and missing files are errors too.</p>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -742,27 +800,27 @@ upper-cased and can't replace the fields above. Any other unknown key is an erro
 </tbody>
 </table>
 <h2 id="what-the-build-produces">What the build produces<a class="headerlink" href="#what-the-build-produces" title="Permanent link">&para;</a></h2>
-<div class="language-html highlight"><span class="filename">bookmarks.html</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="cp">&lt;!DOCTYPE NETSCAPE-Bookmark-file-1&gt;</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="cm">&lt;!-- This is an automatically generated file.</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="cm">     It will be read and overwritten.</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="cm">     DO NOT EDIT! --&gt;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">&lt;</span><span class="nt">META</span> <span class="na">HTTP-EQUIV</span><span class="o">=</span><span class="s">"Content-Type"</span> <span class="na">CONTENT</span><span class="o">=</span><span class="s">"text/html; charset=UTF-8"</span><span class="p">&gt;</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">&lt;</span><span class="nt">TITLE</span><span class="p">&gt;</span>Platform Team Bookmarks<span class="p">&lt;/</span><span class="nt">TITLE</span><span class="p">&gt;</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">&lt;</span><span class="nt">H1</span><span class="p">&gt;</span>Platform Team Bookmarks<span class="p">&lt;/</span><span class="nt">H1</span><span class="p">&gt;</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">&lt;</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">H3</span> <span class="na">PERSONAL_TOOLBAR_FOLDER</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;</span>Python<span class="p">&lt;/</span><span class="nt">H3</span><span class="p">&gt;</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="p">&lt;</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">A</span> <span class="na">HREF</span><span class="o">=</span><span class="s">"https://docs.pydantic.dev"</span><span class="p">&gt;</span>Pydantic<span class="p">&lt;/</span><span class="nt">A</span><span class="p">&gt;</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">A</span> <span class="na">HREF</span><span class="o">=</span><span class="s">"https://docs.astral.sh/ruff"</span> <span class="na">TAGS</span><span class="o">=</span><span class="s">"python,lint"</span><span class="p">&gt;</span>Ruff<span class="p">&lt;/</span><span class="nt">A</span><span class="p">&gt;</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="p">&lt;</span><span class="nt">DD</span><span class="p">&gt;</span>Linter and formatter
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="p">&lt;</span><span class="nt">HR</span><span class="p">&gt;</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">H3</span><span class="p">&gt;</span>Tooling<span class="p">&lt;/</span><span class="nt">H3</span><span class="p">&gt;</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="p">&lt;</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>            <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">A</span> <span class="na">HREF</span><span class="o">=</span><span class="s">"https://docs.astral.sh/uv"</span><span class="p">&gt;</span>uv<span class="p">&lt;/</span><span class="nt">A</span><span class="p">&gt;</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>        <span class="p">&lt;/</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="p">&lt;/</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">A</span> <span class="na">HREF</span><span class="o">=</span><span class="s">"https://pypi.org"</span><span class="p">&gt;</span>Python Package Index<span class="p">&lt;/</span><span class="nt">A</span><span class="p">&gt;</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="p">&lt;/</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+<div class="language-html highlight"><span class="filename">bookmarks.html</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="cp">&lt;!DOCTYPE NETSCAPE-Bookmark-file-1&gt;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="cm">&lt;!-- This is an automatically generated file.</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="cm">     It will be read and overwritten.</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="cm">     DO NOT EDIT! --&gt;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">&lt;</span><span class="nt">META</span> <span class="na">HTTP-EQUIV</span><span class="o">=</span><span class="s">"Content-Type"</span> <span class="na">CONTENT</span><span class="o">=</span><span class="s">"text/html; charset=UTF-8"</span><span class="p">&gt;</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">&lt;</span><span class="nt">TITLE</span><span class="p">&gt;</span>Platform Team Bookmarks<span class="p">&lt;/</span><span class="nt">TITLE</span><span class="p">&gt;</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">&lt;</span><span class="nt">H1</span><span class="p">&gt;</span>Platform Team Bookmarks<span class="p">&lt;/</span><span class="nt">H1</span><span class="p">&gt;</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">&lt;</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">H3</span> <span class="na">PERSONAL_TOOLBAR_FOLDER</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;</span>Python<span class="p">&lt;/</span><span class="nt">H3</span><span class="p">&gt;</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="p">&lt;</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>        <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">A</span> <span class="na">HREF</span><span class="o">=</span><span class="s">"https://docs.pydantic.dev"</span><span class="p">&gt;</span>Pydantic<span class="p">&lt;/</span><span class="nt">A</span><span class="p">&gt;</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>        <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">A</span> <span class="na">HREF</span><span class="o">=</span><span class="s">"https://docs.astral.sh/ruff"</span> <span class="na">TAGS</span><span class="o">=</span><span class="s">"python,lint"</span><span class="p">&gt;</span>Ruff<span class="p">&lt;/</span><span class="nt">A</span><span class="p">&gt;</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>        <span class="p">&lt;</span><span class="nt">DD</span><span class="p">&gt;</span>Linter and formatter
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>        <span class="p">&lt;</span><span class="nt">HR</span><span class="p">&gt;</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>        <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">H3</span><span class="p">&gt;</span>Tooling<span class="p">&lt;/</span><span class="nt">H3</span><span class="p">&gt;</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>        <span class="p">&lt;</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>            <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">A</span> <span class="na">HREF</span><span class="o">=</span><span class="s">"https://docs.astral.sh/uv"</span><span class="p">&gt;</span>uv<span class="p">&lt;/</span><span class="nt">A</span><span class="p">&gt;</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>        <span class="p">&lt;/</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    <span class="p">&lt;/</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>    <span class="p">&lt;</span><span class="nt">DT</span><span class="p">&gt;&lt;</span><span class="nt">A</span> <span class="na">HREF</span><span class="o">=</span><span class="s">"https://pypi.org"</span><span class="p">&gt;</span>Python Package Index<span class="p">&lt;/</span><span class="nt">A</span><span class="p">&gt;</span>
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="p">&lt;/</span><span class="nt">DL</span><span class="p">&gt;&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
 </code></pre></div>
 <p>The output is deterministic: building the same file twice gives the same bytes, and nothing
 is added that the source doesn't hold, such as the current date.</p>

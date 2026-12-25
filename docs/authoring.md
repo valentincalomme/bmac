@@ -38,6 +38,28 @@ An entry's kind comes from its shape, so you never write a `type`:
 `attrs` keeps browser-specific attributes, such as Firefox's `SHORTCUTURL`. Names are
 upper-cased and can't replace the fields above. Any other unknown key is an error.
 
+## Splitting into several files
+
+An entry `include: other.yaml` is replaced by the `items` of that file, read relative to the
+including file. Included files can include others, and any text format can include any
+other (YAML, TOML, JSON). An included file holds only `items` and an optional `title`.
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/split/bookmarks.yaml"
+    ```
+
+=== "python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/split/python.yaml"
+    ```
+
+Together they describe exactly the bookmarks of the single-file example. Errors inside an
+included file are reported at the `include` entry, with the file name and the path inside it;
+include cycles and missing files are errors too.
+
 ## Settings
 
 | Key | Default | Meaning |
