@@ -9,7 +9,6 @@ import pytest
 
 from bmac import (
     Bookmark,
-    ChromeJsonReader,
     Folder,
     FormatError,
     HtmlReader,
@@ -20,6 +19,7 @@ from bmac import (
     read_file,
 )
 from bmac.cli import main
+from bmac.formats._chrome_json import ChromeJsonReader
 
 FIXTURE = Path(__file__).parent / "fixtures" / "chrome-bookmarks.json"
 
