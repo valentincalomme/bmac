@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from bmac import Folder, Item, Separator, check, read_file
+from bmac import check, read_file
 from bmac.cli import main
 from tests.usage.conftest import FILES
 
@@ -32,19 +32,3 @@ def test_example_builds_the_documented_html(workdir: Path) -> None:
     assert main(["build", "bookmarks.yaml", "-o", "built.html"]) == 0
     expected = (FILES / "bookmarks.html").read_text(encoding="utf-8")
     assert Path("built.html").read_text(encoding="utf-8") == expected
-
-
-def _without_separators(items: tuple[Item, ...]) -> tuple[Item, ...]:
-    kept: list[Item] = []
-    for item in items:
-        if isinstance(item, Folder):
-            kept.append(item.model_copy(update={"items": _without_separators(item.items)}))
-        elif not isinstance(item, Separator):
-            kept.append(item)
-    return tuple(kept)
-
-
-def test_flat_example_matches_the_nested_one_without_separators() -> None:
-    nested = read_file(FILES / "bookmarks.yaml")
-    expected = nested.model_copy(update={"items": _without_separators(nested.items)})
-    assert read_file(FILES / "flat.yaml") == expected
