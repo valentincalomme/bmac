@@ -567,7 +567,9 @@ pass <code>--keep-icons</code>, because they make the file large and hard to rea
 <p><code>convert</code> reports anything <code>build</code> would reject, such as duplicate URLs or empty folders,
 without failing, so you can clean them up or relax them with the <code>allow_*</code> settings.</p>
 <h2 id="updating-an-import">Updating an import<a class="headerlink" href="#updating-an-import" title="Permanent link">&para;</a></h2>
-<p>Browsers import a file next to your existing bookmarks; they never merge. To update, delete
+<p>Browsers import a file next to your existing bookmarks; they never merge. Before
+re-importing, <code>bmac diff last-import.html bookmarks.yaml</code> shows what will change
+(see <a href="../cli/#diff">diff</a>). To update, delete
 the previously imported bookmarks and import the new file. Building with <code>--root "Name"</code>
 (or <code>root: Name</code> in the file) puts everything in one folder, which makes that one delete.</p>
 

@@ -670,11 +670,15 @@
 <tbody>
 <tr>
 <td><code>BookmarkFile</code>, <code>Folder</code>, <code>Bookmark</code>, <code>Separator</code></td>
-<td>The model</td>
+<td>The model; <code>Item</code> is any of the last three</td>
 </tr>
 <tr>
 <td><code>read_file</code>, <code>write_file</code></td>
 <td>Read or write any supported format, chosen by extension</td>
+</tr>
+<tr>
+<td><code>reader_for</code>, <code>writer_for</code></td>
+<td>The reader or writer that a path's extension selects</td>
 </tr>
 <tr>
 <td><code>YamlFormat</code>, <code>TomlFormat</code>, <code>JsonFormat</code>, <code>HtmlReader</code>, <code>HtmlWriter</code></td>
@@ -687,6 +691,10 @@
 <tr>
 <td><code>check_links</code></td>
 <td>Run deadlink on files; returns its exit code (needs <code>bmac[links]</code>)</td>
+</tr>
+<tr>
+<td><code>diff</code></td>
+<td>Compare two collections by URL; returns <code>Change</code>s with a <code>ChangeKind</code></td>
 </tr>
 <tr>
 <td><code>wrap_in_folder</code></td>

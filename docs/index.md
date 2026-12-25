@@ -31,7 +31,7 @@ bmac runs on Python 3.11 to 3.15. Optional extras: `bmac[toml]` to write TOML,
 ## Where next
 
 - [Writing bookmarks](authoring.md): the file format.
-- [Command line](cli.md): `build`, `check`, `validate`, `convert`, `links`.
+- [Command line](cli.md): `build`, `check`, `validate`, `convert`, `diff`, `links`.
 - [Hooks and CI](workflows.md): keep a repository's bookmarks valid and built.
 - [Python API](python.md): use bmac as a library.
 

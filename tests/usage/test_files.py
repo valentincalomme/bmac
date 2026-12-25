@@ -32,3 +32,11 @@ def test_example_builds_the_documented_html(workdir: Path) -> None:
     assert main(["build", "bookmarks.yaml", "-o", "built.html"]) == 0
     expected = (FILES / "bookmarks.html").read_text(encoding="utf-8")
     assert Path("built.html").read_text(encoding="utf-8") == expected
+
+
+def test_diff_example_prints_the_documented_changes(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    old, new = FILES / "last-import.html", FILES / "bookmarks.yaml"
+    assert main(["diff", str(old), str(new)]) == 1
+    assert capsys.readouterr().out == (FILES / "diff.txt").read_text(encoding="utf-8")

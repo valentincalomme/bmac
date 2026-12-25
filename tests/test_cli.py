@@ -174,3 +174,21 @@ def test_convert_export_to_toml(tmp_path: Path) -> None:
     assert main(["convert", str(FIXTURES / "firefox.html"), str(out)]) == 0
     assert main(["build", str(out), "-o", str(tmp_path / "again.html")]) == 0
     assert "Bookmarks Toolbar" in out.read_text()
+
+
+def test_diff_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    source = _write(tmp_path, "items:\n  - A: https://a.example\n")
+    assert main(["build", str(source)]) == 0
+    capsys.readouterr()
+    assert main(["diff", str(tmp_path / "bookmarks.html"), str(source)]) == 0
+    assert capsys.readouterr().out == "no changes\n"
+    _write(tmp_path, "items:\n  - A: https://a.example\n  - B: https://b.example\n")
+    assert main(["diff", str(tmp_path / "bookmarks.html"), str(source)]) == 1
+    assert "+ (top level): B <https://b.example>" in capsys.readouterr().out
+
+
+def test_diff_applies_the_root_like_build(tmp_path: Path) -> None:
+    source = _write(tmp_path, "root: Team\nitems:\n  - A: https://a.example\n")
+    assert main(["build", str(source)]) == 0
+    assert main(["diff", str(tmp_path / "bookmarks.html"), str(source)]) == 0
+    assert main(["diff", str(tmp_path / "bookmarks.html"), str(source), "--root", "Other"]) == 1

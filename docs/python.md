@@ -39,10 +39,12 @@ Reading raises `ValidationError` with every problem found, each with its path:
 
 | Name | What it is |
 | --- | --- |
-| `BookmarkFile`, `Folder`, `Bookmark`, `Separator` | The model |
+| `BookmarkFile`, `Folder`, `Bookmark`, `Separator` | The model; `Item` is any of the last three |
 | `read_file`, `write_file` | Read or write any supported format, chosen by extension |
+| `reader_for`, `writer_for` | The reader or writer that a path's extension selects |
 | `YamlFormat`, `TomlFormat`, `JsonFormat`, `HtmlReader`, `HtmlWriter` | The individual formats |
 | `check` | Collection-wide rules; returns `Issue`s with a path, message and `Severity` |
 | `check_links` | Run deadlink on files; returns its exit code (needs `bmac[links]`) |
+| `diff` | Compare two collections by URL; returns `Change`s with a `ChangeKind` |
 | `wrap_in_folder` | Put every top-level item in one folder |
 | `BmacError`, `FormatError`, `ValidationError`, `UnsupportedFormatError`, `MissingToolError` | Errors |

@@ -397,6 +397,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#diff" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        diff
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#links" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -604,6 +615,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#diff" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        diff
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#links" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -708,11 +730,21 @@ Mostly used to <a href="../importing/">import a browser export</a>.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="diff">diff<a class="headerlink" href="#diff" title="Permanent link">&para;</a></h2>
+<p>List what changed between an earlier file, typically the HTML you last imported, and the
+current source. Bookmarks are matched by URL, so reordering alone is not a change. The exit
+code is 1 when anything changed, like <code>diff</code>. <code>--root</code> (or the file's <code>root</code> setting) wraps
+the source first, as <code>build</code> does.</p>
+<div class="language-console highlight"><span class="filename">bmac diff last-import.html bookmarks.yaml</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="go">+ (top level): Python Package Index &lt;https://pypi.org&gt;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="go">- Python: Packaging guide &lt;https://packaging.python.org&gt;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="go">~ retitled &lt;https://docs.pydantic.dev&gt;: 'Pydantic docs' -&gt; 'Pydantic'</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="go">~ moved uv &lt;https://docs.astral.sh/uv&gt;: Python -&gt; Python/Tooling</span>
+</code></pre></div>
 <h2 id="links">links<a class="headerlink" href="#links" title="Permanent link">&para;</a></h2>
 <p>Check that every URL in the sources still answers. This needs the optional <code>links</code> extra,
 which installs <a href="https://pypi.org/project/deadlink/">deadlink</a>:</p>
-<div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'bmac[links]'</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>bmac<span class="w"> </span>links<span class="w"> </span>bookmarks.yaml
+<div class="language-sh highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'bmac[links]'</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>bmac<span class="w"> </span>links<span class="w"> </span>bookmarks.yaml
 </code></pre></div>
 <p>bmac validates the sources first, then runs <code>deadlink check</code> on them and passes its output
 and exit code through. Timeouts, ignored hosts and caching are set in deadlink's own

@@ -6,6 +6,7 @@ browser can import. Existing browser exports can be converted back into YAML.
 
 from __future__ import annotations
 
+from bmac._diff import Change, ChangeKind, diff
 from bmac._files import read_file, reader_for, write_file, writer_for
 from bmac._transform import wrap_in_folder
 from bmac.checks import MissingToolError, check, check_links
@@ -28,6 +29,8 @@ __all__ = [
     "BmacError",
     "Bookmark",
     "BookmarkFile",
+    "Change",
+    "ChangeKind",
     "Folder",
     "FormatError",
     "HtmlReader",
@@ -44,6 +47,7 @@ __all__ = [
     "YamlFormat",
     "check",
     "check_links",
+    "diff",
     "read_file",
     "reader_for",
     "wrap_in_folder",
