@@ -38,6 +38,25 @@ An entry's kind comes from its shape, so you never write a `type`:
 `attrs` keeps browser-specific attributes, such as Firefox's `SHORTCUTURL`. Names are
 upper-cased and can't replace the fields above. Any other unknown key is an error.
 
+## Settings
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `title` | `Bookmarks` | Title of the built HTML file |
+| `output` | next to the source, as `.html` | Where `bmac build` writes, relative to this file |
+| `root` | none | Wrap everything in one folder with this title |
+| `allow_schemes` | `[]` | Extra URL schemes to accept, besides http, https, ftp, file, mailto and about |
+| `allow_duplicates` | `false` | Report duplicate URLs as warnings instead of errors |
+
+## What the build produces
+
+```html title="bookmarks.html"
+--8<-- "tests/usage/files/bookmarks.html"
+```
+
+The output is deterministic: building the same file twice gives the same bytes, and nothing
+is added that the source doesn't hold, such as the current date.
+
 ## Splitting into several files
 
 An entry `include: other.yaml` is replaced by the `items` of that file, read relative to the
@@ -59,22 +78,3 @@ other (YAML, TOML, JSON). An included file holds only `items` and an optional `t
 Together they describe exactly the bookmarks of the single-file example. Errors inside an
 included file are reported at the `include` entry, with the file name and the path inside it;
 include cycles and missing files are errors too.
-
-## Settings
-
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `title` | `Bookmarks` | Title of the built HTML file |
-| `output` | next to the source, as `.html` | Where `bmac build` writes, relative to this file |
-| `root` | none | Wrap everything in one folder with this title |
-| `allow_schemes` | `[]` | Extra URL schemes to accept, besides http, https, ftp, file, mailto and about |
-| `allow_duplicates` | `false` | Report duplicate URLs as warnings instead of errors |
-
-## What the build produces
-
-```html title="bookmarks.html"
---8<-- "tests/usage/files/bookmarks.html"
-```
-
-The output is deterministic: building the same file twice gives the same bytes, and nothing
-is added that the source doesn't hold, such as the current date.
