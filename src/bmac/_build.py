@@ -7,6 +7,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from bmac._transform import wrap_in_folder
+from bmac.errors import OutputError
 from bmac.formats._html_writer import HtmlWriter
 from bmac.model import BookmarkFile
 
@@ -39,6 +40,11 @@ class Target:
         self.output.write_text(self.content, encoding="utf-8", newline="\n")
 
 
+def _same_file(source: Path, output: Path) -> bool:
+    """Whether both paths lead to one existing file, however each is spelled or linked."""
+    return source.exists() and output.exists() and source.samefile(output)
+
+
 def plan_build(
     source: Path,
     model: BookmarkFile,
@@ -50,10 +56,15 @@ def plan_build(
 
     Arguments win over the file's own settings. Without either, the output is the
     source path with an ``.html`` extension and nothing is wrapped.
+
+    Raises ``OutputError`` if the output is the source itself, which a build would destroy.
     """
     root = root or model.root
     if root:
         model = wrap_in_folder(model, root)
     if output is None:
         output = source.parent / model.output if model.output else source.with_suffix(".html")
+    if _same_file(source, output):
+        msg = f"building {source} would overwrite it; choose another file with --output"
+        raise OutputError(msg)
     return Target(output=output, content=HtmlWriter().write(model))

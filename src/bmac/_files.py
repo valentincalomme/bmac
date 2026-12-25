@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bmac.errors import UnsupportedFormatError
+from bmac.errors import FormatError, UnsupportedFormatError
 from bmac.formats import Reader, Writer
 from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
@@ -55,7 +55,13 @@ def writer_for(path: Path, *, icons: bool = True, dates: bool = True) -> Writer:
 
 def read_file(path: Path) -> BookmarkFile:
     """Read and validate a bookmark file, choosing the format by extension."""
-    return reader_for(path).read(path.read_text(encoding="utf-8"))
+    reader = reader_for(path)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        msg = f"{path} is not UTF-8 text: {exc.reason} at byte {exc.start}"
+        raise FormatError(msg) from None
+    return reader.read(text)
 
 
 def write_file(model: BookmarkFile, path: Path, *, icons: bool = True, dates: bool = True) -> None:
