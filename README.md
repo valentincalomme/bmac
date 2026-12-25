@@ -25,7 +25,8 @@ bmac convert exported.html bookmarks.yaml        # icons dropped, dates kept
 bmac convert exported.html bookmarks.yaml --keep-icons --strip-dates
 ```
 
-`convert` works between any of `.html`, `.yaml`/`.yml` and `.json`, chosen by extension.
+`convert` works between any of `.html`, `.yaml`/`.yml`, `.toml` and `.json`, chosen by extension.
+Writing TOML needs the extra: `pip install 'bmac[toml]'` (reading uses the standard library).
 It reports what `build` would reject (duplicates, empty folders) without failing.
 
 Every command takes several source files at once, which suits pre-commit hooks and CI.
@@ -85,6 +86,21 @@ items:
       - title: Tooling
         items:
           - uv: https://docs.astral.sh/uv
+```
+
+The same shape works in TOML (`bookmarks.toml`) and JSON:
+
+```toml
+title = "Platform Team Bookmarks"
+
+[[items]]
+title = "Python"
+toolbar = true
+items = [
+  { Pydantic = "https://docs.pydantic.dev" },
+  { title = "Ruff", url = "https://docs.astral.sh/ruff", tags = ["python", "lint"] },
+  "---",
+]
 ```
 
 A folder holds one ordered `items` list. Each entry's kind comes from its shape:

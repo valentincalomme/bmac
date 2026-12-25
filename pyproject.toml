@@ -19,6 +19,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+toml = ["tomli-w>=1.0"]
+
 [project.scripts]
 bmac = "bmac.cli:main"
 
@@ -28,6 +31,7 @@ dev = [
     "mypy>=1.10",
     "pytest>=8",
     "ruff>=0.6",
+    "tomli-w>=1.0",
     "types-PyYAML>=6.0",
 ]
 

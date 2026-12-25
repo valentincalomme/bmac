@@ -50,7 +50,7 @@ def test_shape_errors_exit_non_zero(tmp_path: Path, capsys: pytest.CaptureFixtur
 
 
 def test_unsupported_extension(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    source = _write(tmp_path, "{}", name="bookmarks.toml")
+    source = _write(tmp_path, "{}", name="bookmarks.txt")
     assert main(["validate", str(source)]) == 1
     assert "supported extensions" in capsys.readouterr().err
 
@@ -161,3 +161,16 @@ def test_convert_reports_issues_without_failing(
     out = tmp_path / "b.yaml"
     assert main(["convert", str(FIXTURES / "firefox.html"), str(out)]) == 0
     assert "warning: items[3].items[0].url: bookmarklet" in capsys.readouterr().err
+
+
+def test_toml_source_builds(tmp_path: Path) -> None:
+    source = _write(tmp_path, 'items = [{ A = "https://a.example" }]\n', name="bookmarks.toml")
+    assert main(["build", str(source)]) == 0
+    assert 'HREF="https://a.example"' in (tmp_path / "bookmarks.html").read_text()
+
+
+def test_convert_export_to_toml(tmp_path: Path) -> None:
+    out = tmp_path / "bookmarks.toml"
+    assert main(["convert", str(FIXTURES / "firefox.html"), str(out)]) == 0
+    assert main(["build", str(out), "-o", str(tmp_path / "again.html")]) == 0
+    assert "Bookmarks Toolbar" in out.read_text()
