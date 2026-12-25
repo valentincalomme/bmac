@@ -18,6 +18,7 @@ from typing import Any
 import pydantic
 
 from bmac.errors import Issue, ValidationError
+from bmac.formats._flat import from_flat
 from bmac.model import Bookmark, BookmarkFile, Folder, Item, Separator
 
 SEPARATOR = "---"
@@ -93,6 +94,11 @@ def from_authored(data: object) -> BookmarkFile:
     """Validate an authored tree (as loaded from YAML or similar) into the model."""
     if not isinstance(data, Mapping):
         raise ValidationError((Issue("", "the file must be a mapping with an items list"),))
+    if "bookmarks" in data:
+        if "items" in data:
+            msg = "use either items (nested) or bookmarks (flat), not both"
+            raise ValidationError((Issue("bookmarks", msg),))
+        return from_flat(data, lambda entry: _normalize_entry(entry, "", []), _format_loc)
     issues: list[Issue] = []
     root = _with_items(dict(data), "", issues)
     if issues:
