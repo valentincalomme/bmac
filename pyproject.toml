@@ -20,6 +20,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+links = ["deadlink>=0.6"]
 toml = ["tomli-w>=1.0"]
 
 [project.scripts]

@@ -16,7 +16,12 @@ bmac build bookmarks.yaml            # writes bookmarks.html next to it
 bmac build bookmarks.yaml -o dist/bookmarks.html --root "Team Bookmarks"
 bmac build --dry-run bookmarks.yaml  # show what would change, write nothing
 bmac check bookmarks.yaml            # exit 1 if the HTML is missing or out of date
+bmac links bookmarks.yaml            # exit 1 if any URL is dead (needs bmac[links])
 ```
+
+`links` uses [deadlink](https://pypi.org/project/deadlink/), installed with
+`pip install 'bmac[links]'`. Its settings (timeout, ignored hosts, …) live in
+`~/.config/deadlink/deadlink.toml`. deadlink is a separate, closed-source program; bmac only calls it.
 
 Start from what your browser already has:
 
