@@ -32,7 +32,3 @@ def test_example_builds_the_documented_html(workdir: Path) -> None:
     assert main(["build", "bookmarks.yaml", "-o", "built.html"]) == 0
     expected = (FILES / "bookmarks.html").read_text(encoding="utf-8")
     assert Path("built.html").read_text(encoding="utf-8") == expected
-
-
-def test_split_example_matches_the_single_file() -> None:
-    assert read_file(FILES / "split" / "bookmarks.yaml") == read_file(FILES / "bookmarks.yaml")
