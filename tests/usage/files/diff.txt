@@ -1,0 +1,4 @@
++ (top level): Python Package Index <https://pypi.org>
+- Python: Packaging guide <https://packaging.python.org>
+~ retitled <https://docs.pydantic.dev>: 'Pydantic docs' -> 'Pydantic'
+~ moved uv <https://docs.astral.sh/uv>: Python -> Python/Tooling

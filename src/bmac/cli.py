@@ -7,7 +7,17 @@ import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from bmac import BmacError, Issue, Severity, check, check_links, read_file, write_file
+from bmac import (
+    BmacError,
+    Issue,
+    Severity,
+    check,
+    check_links,
+    diff,
+    read_file,
+    wrap_in_folder,
+    write_file,
+)
 from bmac._build import Status, Target, plan_build
 from bmac.errors import ValidationError
 from bmac.model import BookmarkFile
@@ -43,6 +53,15 @@ def _parser() -> argparse.ArgumentParser:
         "--keep-icons", action="store_true", help="keep embedded favicons (dropped by default)"
     )
     convert.add_argument("--strip-dates", action="store_true", help="drop added/modified dates")
+
+    compare = commands.add_parser(
+        "diff", help="list bookmarks added, removed, moved or retitled since an earlier file"
+    )
+    compare.add_argument("old", type=Path, help="earlier file, e.g. the HTML you last imported")
+    compare.add_argument("source", type=Path, help="current source, e.g. bookmarks.yaml")
+    compare.add_argument(
+        "--root", metavar="TITLE", help="wrap the source in one folder first, as build does"
+    )
 
     validate = commands.add_parser("validate", help="check source files without building")
     validate.add_argument("sources", nargs="+", type=Path, metavar="SOURCE")
@@ -137,6 +156,20 @@ def _links(args: argparse.Namespace) -> int:
     return check_links(args.sources)
 
 
+def _diff(args: argparse.Namespace) -> int:
+    old = read_file(args.old)
+    new = read_file(args.source)
+    root = args.root or new.root
+    if root:
+        new = wrap_in_folder(new, root)
+    changes = diff(old, new)
+    for change in changes:
+        print(change)
+    if not changes:
+        print("no changes")
+    return 1 if changes else 0
+
+
 def _validate(args: argparse.Namespace) -> int:
     invalid = [source for source in args.sources if _load_checked(source) is None]
     for source in args.sources:
@@ -149,6 +182,7 @@ _HANDLERS: dict[str, Callable[[argparse.Namespace], int]] = {
     "build": _build,
     "check": _check,
     "convert": _convert,
+    "diff": _diff,
     "links": _links,
     "validate": _validate,
 }
