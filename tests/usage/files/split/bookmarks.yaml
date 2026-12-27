@@ -1,0 +1,8 @@
+title: Platform Team Bookmarks
+output: bookmarks.html
+items:
+  - title: Python
+    toolbar: true
+    items:
+      - include: python.yaml
+  - Python Package Index: https://pypi.org

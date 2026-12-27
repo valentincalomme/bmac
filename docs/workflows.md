@@ -16,7 +16,15 @@ hooks or CI keep them valid and in sync.
 | `bmac-validate` | Validates only |
 
 The hooks run on files named `bookmarks.yaml` or `bookmarks.yml`. Set `files:` to match other
-names and `args:` for options, for example `args: ["--root", "Team"]`.
+names and `args:` for options, for example `args: ["--root", "Team"]`. If a source uses
+`include:`, run the hook on the main source whenever any part changes:
+
+```yaml
+      - id: bmac-build
+        files: ^bookmarks/        # the main source and everything it includes
+        pass_filenames: false
+        args: [bookmarks/bookmarks.yaml]
+```
 
 ## GitHub Actions
 

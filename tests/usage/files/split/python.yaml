@@ -1,0 +1,11 @@
+# Owned by the Python guild. Included by bookmarks.yaml.
+items:
+  - Pydantic: https://docs.pydantic.dev
+  - title: Ruff
+    url: https://docs.astral.sh/ruff
+    tags: [python, lint]
+    description: Linter and formatter
+  - ---
+  - title: Tooling
+    items:
+      - uv: https://docs.astral.sh/uv
