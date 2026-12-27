@@ -44,6 +44,12 @@ def test_nested_includes_are_relative_to_each_file(tmp_path: Path) -> None:
     assert read_file(source).items == (Bookmark(title="Leaf", url="https://leaf.example"),)
 
 
+def test_includes_work_when_the_format_is_named(tmp_path: Path) -> None:
+    _write(tmp_path, "part.toml", 'items = [{ Leaf = "https://leaf.example" }]\n')
+    source = _write(tmp_path, "bookmarks", "items:\n  - include: part.toml\n")
+    assert read_file(source, "yaml").items == (Bookmark(title="Leaf", url="https://leaf.example"),)
+
+
 def test_errors_after_an_include_keep_their_written_index(tmp_path: Path) -> None:
     _write(tmp_path, "many.yaml", "items:\n  - A: https://a.example\n  - B: https://b.example\n")
     source = _write(tmp_path, "top.yaml", "items:\n  - include: many.yaml\n  - nope\n")

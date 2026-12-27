@@ -19,6 +19,7 @@ from bmac import (
     write_file,
 )
 from bmac._build import Status, Target, plan_build
+from bmac._files import INPUT_FORMATS
 from bmac.errors import ValidationError
 from bmac.model import BookmarkFile
 
@@ -48,6 +49,12 @@ def _parser() -> argparse.ArgumentParser:
         help="convert between formats by extension, e.g. a browser export to YAML",
     )
     convert.add_argument("input", type=Path, help="e.g. exported.html")
+    convert.add_argument(
+        "--from",
+        dest="input_format",
+        choices=INPUT_FORMATS,
+        help="input format, when the extension doesn't say (chrome-json for Chrome's Bookmarks)",
+    )
     convert.add_argument("output", type=Path, help="e.g. bookmarks.yaml")
     convert.add_argument(
         "--keep-icons", action="store_true", help="keep embedded favicons (dropped by default)"
@@ -139,7 +146,7 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _convert(args: argparse.Namespace) -> int:
-    model = read_file(args.input)
+    model = read_file(args.input, args.input_format)
     write_file(model, args.output, icons=args.keep_icons, dates=not args.strip_dates)
     print(f"wrote {args.output}")
     issues = check(model)

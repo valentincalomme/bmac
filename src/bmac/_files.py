@@ -7,6 +7,7 @@ from pathlib import Path
 from bmac._includes import TreeLoader, read_with_includes
 from bmac.errors import FormatError, UnsupportedFormatError
 from bmac.formats import Reader, Writer
+from bmac.formats._chrome_json import ChromeJsonReader
 from bmac.formats._html_reader import HtmlReader
 from bmac.formats._html_writer import HtmlWriter
 from bmac.formats._json import JsonFormat
@@ -29,8 +30,28 @@ def _suffix(path: Path) -> str:
     return suffix
 
 
-def reader_for(path: Path) -> Reader:
-    """The reader for a file, chosen by its extension."""
+INPUT_FORMATS = ("yaml", "toml", "json", "html", "chrome-json")
+"""Names accepted by ``reader_for(..., fmt=...)`` and ``bmac convert --from``."""
+
+
+def _named_reader(fmt: str) -> Reader:
+    readers: dict[str, Reader] = {
+        "yaml": YamlFormat(),
+        "toml": TomlFormat(),
+        "json": JsonFormat(),
+        "html": HtmlReader(),
+        "chrome-json": ChromeJsonReader(),
+    }
+    if fmt not in readers:
+        msg = f"unknown input format {fmt!r}: choose one of {', '.join(INPUT_FORMATS)}"
+        raise UnsupportedFormatError(msg)
+    return readers[fmt]
+
+
+def reader_for(path: Path, fmt: str | None = None) -> Reader:
+    """The reader for a file: the named format ``fmt``, or else the one its extension selects."""
+    if fmt is not None:
+        return _named_reader(fmt)
     suffix = _suffix(path)
     if suffix in _HTML:
         return HtmlReader()
@@ -62,22 +83,23 @@ def _read_text(path: Path) -> str:
         raise FormatError(msg) from None
 
 
-def _tree_loader(path: Path) -> TreeLoader | None:
+def _tree_loader(path: Path, fmt: str | None = None) -> TreeLoader | None:
     """The loader for a text format that can include and be included, if ``path`` is one."""
     try:
-        reader = reader_for(path)
+        reader = reader_for(path, fmt)
     except UnsupportedFormatError:
         return None
     return reader if isinstance(reader, YamlFormat | JsonFormat | TomlFormat) else None
 
 
-def read_file(path: Path) -> BookmarkFile:
-    """Read and validate a bookmark file, choosing the format by extension.
+def read_file(path: Path, fmt: str | None = None) -> BookmarkFile:
+    """Read and validate a bookmark file, in format ``fmt`` or else chosen by extension.
 
-    Text formats may ``include`` other files; see ``bmac._includes``.
+    Text formats may ``include`` other files, whose format always follows their extension;
+    see ``bmac._includes``.
     """
-    reader = reader_for(path)
-    loader = _tree_loader(path)
+    reader = reader_for(path, fmt)
+    loader = _tree_loader(path, fmt)
     if loader is not None:
         return read_with_includes(path, loader, _tree_loader, _read_text)
     return reader.read(_read_text(path))
