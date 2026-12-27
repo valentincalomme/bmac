@@ -1,0 +1,12 @@
+title: Platform Team Bookmarks
+output: bookmarks.html
+toolbar_folder: Python
+bookmarks:
+  - {title: Pydantic, url: "https://docs.pydantic.dev", folder: Python}
+  - title: Ruff
+    url: https://docs.astral.sh/ruff
+    folder: Python
+    tags: [python, lint]
+    description: Linter and formatter
+  - {title: uv, url: "https://docs.astral.sh/uv", folder: Python/Tooling}
+  - Python Package Index: https://pypi.org

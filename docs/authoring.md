@@ -38,6 +38,20 @@ An entry's kind comes from its shape, so you never write a `type`:
 `attrs` keeps browser-specific attributes, such as Firefox's `SHORTCUTURL`. Names are
 upper-cased and can't replace the fields above. Any other unknown key is an error.
 
+## Flat layout
+
+Instead of nesting, a file can list `bookmarks` and give each one a `folder` path. Folders
+are created in the order their paths first appear, and `toolbar_folder` names the top-level
+folder that goes on the toolbar. This is often easier to edit, especially in TOML.
+
+```yaml title="flat.yaml"
+--8<-- "tests/usage/files/flat.yaml"
+```
+
+This builds the same bookmarks as the nested example above, except for the separator: the
+flat layout has none. Folder titles can't contain `/`. A file uses either `items` or
+`bookmarks`, never both.
+
 ## Settings
 
 | Key | Default | Meaning |
