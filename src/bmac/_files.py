@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bmac._includes import TreeLoader, read_with_includes
 from bmac.errors import FormatError, UnsupportedFormatError
 from bmac.formats import Reader, Writer
 from bmac.formats._chrome_json import ChromeJsonReader
@@ -74,15 +75,34 @@ def writer_for(path: Path, *, icons: bool = True, dates: bool = True) -> Writer:
     return YamlFormat(icons=icons, dates=dates)
 
 
-def read_file(path: Path, fmt: str | None = None) -> BookmarkFile:
-    """Read and validate a bookmark file, in format ``fmt`` or else chosen by extension."""
-    reader = reader_for(path, fmt)
+def _read_text(path: Path) -> str:
     try:
-        text = path.read_text(encoding="utf-8")
+        return path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
         msg = f"{path} is not UTF-8 text: {exc.reason} at byte {exc.start}"
         raise FormatError(msg) from None
-    return reader.read(text)
+
+
+def _tree_loader(path: Path, fmt: str | None = None) -> TreeLoader | None:
+    """The loader for a text format that can include and be included, if ``path`` is one."""
+    try:
+        reader = reader_for(path, fmt)
+    except UnsupportedFormatError:
+        return None
+    return reader if isinstance(reader, YamlFormat | JsonFormat | TomlFormat) else None
+
+
+def read_file(path: Path, fmt: str | None = None) -> BookmarkFile:
+    """Read and validate a bookmark file, in format ``fmt`` or else chosen by extension.
+
+    Text formats may ``include`` other files, whose format always follows their extension;
+    see ``bmac._includes``.
+    """
+    reader = reader_for(path, fmt)
+    loader = _tree_loader(path, fmt)
+    if loader is not None:
+        return read_with_includes(path, loader, _tree_loader, _read_text)
+    return reader.read(_read_text(path))
 
 
 def write_file(model: BookmarkFile, path: Path, *, icons: bool = True, dates: bool = True) -> None:

@@ -50,6 +50,17 @@ Mostly used to [import a browser export](importing.md).
 | `--keep-icons` | Keep embedded favicons (dropped by default: they are large). |
 | `--strip-dates` | Drop added and modified dates. |
 
+## diff
+
+List what changed between an earlier file, typically the HTML you last imported, and the
+current source. Bookmarks are matched by URL, so reordering alone is not a change. The exit
+code is 1 when anything changed, like `diff`. `--root` (or the file's `root` setting) wraps
+the source first, as `build` does.
+
+```console title="bmac diff last-import.html bookmarks.yaml"
+--8<-- "tests/usage/files/diff.txt"
+```
+
 ## links
 
 Check that every URL in the sources still answers. This needs the optional `links` extra,

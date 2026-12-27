@@ -1,0 +1,96 @@
+"""include: entries splice in the items of other files."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from bmac import Bookmark, Folder, Separator, ValidationError, read_file
+
+
+def _write(folder: Path, name: str, text: str) -> Path:
+    path = folder / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_include_splices_items_in_place(tmp_path: Path) -> None:
+    _write(tmp_path, "parts/python.yaml", "items:\n  - Ruff: https://ruff.example\n  - ---\n")
+    _write(tmp_path, "parts/web.toml", 'items = [{ MDN = "https://mdn.example" }]\n')
+    source = _write(
+        tmp_path,
+        "bookmarks.yaml",
+        "items:\n"
+        "  - First: https://first.example\n"
+        "  - include: parts/python.yaml\n"
+        "  - title: Web\n"
+        "    items:\n"
+        "      - include: parts/web.toml\n",
+    )
+    assert read_file(source).items == (
+        Bookmark(title="First", url="https://first.example"),
+        Bookmark(title="Ruff", url="https://ruff.example"),
+        Separator(),
+        Folder(title="Web", items=(Bookmark(title="MDN", url="https://mdn.example"),)),
+    )
+
+
+def test_nested_includes_are_relative_to_each_file(tmp_path: Path) -> None:
+    _write(tmp_path, "a/b/leaf.yaml", "items:\n  - Leaf: https://leaf.example\n")
+    _write(tmp_path, "a/middle.yaml", "items:\n  - include: b/leaf.yaml\n")
+    source = _write(tmp_path, "top.yaml", "items:\n  - include: a/middle.yaml\n")
+    assert read_file(source).items == (Bookmark(title="Leaf", url="https://leaf.example"),)
+
+
+def test_includes_work_when_the_format_is_named(tmp_path: Path) -> None:
+    _write(tmp_path, "part.toml", 'items = [{ Leaf = "https://leaf.example" }]\n')
+    source = _write(tmp_path, "bookmarks", "items:\n  - include: part.toml\n")
+    assert read_file(source, "yaml").items == (Bookmark(title="Leaf", url="https://leaf.example"),)
+
+
+def test_errors_after_an_include_keep_their_written_index(tmp_path: Path) -> None:
+    _write(tmp_path, "many.yaml", "items:\n  - A: https://a.example\n  - B: https://b.example\n")
+    source = _write(tmp_path, "top.yaml", "items:\n  - include: many.yaml\n  - nope\n")
+    with pytest.raises(ValidationError) as caught:
+        read_file(source)
+    assert [i.path for i in caught.value.issues] == ["items[1]"]
+
+
+@pytest.mark.parametrize(
+    ("files", "message"),
+    [
+        ({}, "does not exist"),
+        ({"part.yaml": "items:\n  - include: top.yaml\n"}, "include cycle"),
+        ({"part.yaml": "items:\n  - bad entry\n"}, "in part.yaml: items[0]"),
+        ({"part.yaml": "items: [unclosed\n"}, "in part.yaml: invalid YAML"),
+        ({"part.yaml": "allow_duplicates: true\nitems: []\n"}, "must hold only items"),
+    ],
+)
+def test_include_errors_point_at_the_include(
+    tmp_path: Path, files: dict[str, str], message: str
+) -> None:
+    for name, text in files.items():
+        _write(tmp_path, name, text)
+    source = _write(
+        tmp_path, "top.yaml", "items:\n  - Keep: https://k.example\n  - include: part.yaml\n"
+    )
+    with pytest.raises(ValidationError) as caught:
+        read_file(source)
+    [issue] = caught.value.issues
+    assert issue.path == "items[1].include"
+    assert message in issue.message
+
+
+def test_html_cannot_be_included(tmp_path: Path) -> None:
+    _write(tmp_path, "x.html", "<DL></DL>")
+    source = _write(tmp_path, "top.yaml", "items:\n  - include: x.html\n")
+    with pytest.raises(ValidationError, match="can't be included"):
+        read_file(source)
+
+
+def test_include_needs_a_path(tmp_path: Path) -> None:
+    source = _write(tmp_path, "top.yaml", "items:\n  - include: 3\n")
+    with pytest.raises(ValidationError, match="must be a file path"):
+        read_file(source)

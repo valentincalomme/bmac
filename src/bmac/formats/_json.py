@@ -25,12 +25,16 @@ class JsonFormat:
     icons: bool = True
     dates: bool = True
 
-    def read(self, text: str) -> BookmarkFile:
+    def load(self, text: str) -> object:
+        """Parse the text into the authoring tree, without validating it."""
         try:
             data = json.loads(text)
         except json.JSONDecodeError as exc:
             raise FormatError(f"invalid JSON: {exc}") from None
-        return from_authored(data)
+        return data
+
+    def read(self, text: str) -> BookmarkFile:
+        return from_authored(self.load(text))
 
     def write(self, model: BookmarkFile) -> str:
         data = to_authored(model, icons=self.icons, dates=self.dates)

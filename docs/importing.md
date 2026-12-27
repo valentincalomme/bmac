@@ -30,6 +30,8 @@ not kept. Copy the file somewhere else first if Chrome is running.
 
 ## Updating an import
 
-Browsers import a file next to your existing bookmarks; they never merge. To update, delete
+Browsers import a file next to your existing bookmarks; they never merge. Before
+re-importing, `bmac diff last-import.html bookmarks.yaml` shows what will change
+(see [diff](cli.md#diff)). To update, delete
 the previously imported bookmarks and import the new file. Building with `--root "Name"`
 (or `root: Name` in the file) puts everything in one folder, which makes that one delete.

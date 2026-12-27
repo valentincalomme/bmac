@@ -31,12 +31,16 @@ class TomlFormat:
     icons: bool = True
     dates: bool = True
 
-    def read(self, text: str) -> BookmarkFile:
+    def load(self, text: str) -> object:
+        """Parse the text into the authoring tree, without validating it."""
         try:
             data = tomllib.loads(text)
         except tomllib.TOMLDecodeError as exc:
             raise FormatError(f"invalid TOML: {exc}") from None
-        return from_authored(data)
+        return data
+
+    def read(self, text: str) -> BookmarkFile:
+        return from_authored(self.load(text))
 
     def write(self, model: BookmarkFile) -> str:
         data = to_authored(model, icons=self.icons, dates=self.dates)
