@@ -19,6 +19,7 @@ jobs:
       - uses: extractions/setup-just@v2
       - run: just sync
       - run: just lint
+      - run: just typecheck
       - run: just test
       - run: just build
 

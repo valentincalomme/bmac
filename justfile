@@ -11,11 +11,21 @@ sync:
 test *args:
     uv run pytest {{args}}
 
-# Lint, format check and type check
+# Lint and format check
 lint:
     uv run ruff check .
     uv run ruff format --check .
-    uv run mypy src tests
+
+# Type check
+typecheck:
+    uv run ty check src tests
+
+# Everything the Git hooks run: lint, typecheck and test
+check: lint typecheck test
+
+# Install the Git hooks
+hooks:
+    prek install --prepare-hooks
 
 # Format and auto-fix
 fmt:
