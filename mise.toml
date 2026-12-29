@@ -1,4 +1,5 @@
 # Optional: documents the tools this project expects. No command requires mise.
 [tools]
-uv = "latest"
-just = "latest"
+uv = "0.14.0"
+just = "1.60.0"
+prek = "0.6.2"

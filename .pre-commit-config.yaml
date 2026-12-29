@@ -1,4 +1,4 @@
-# Run with prek (https://github.com/j178/prek) or pre-commit.
+# Run with prek (https://github.com/j178/prek). Install with `just hooks`.
 # Hooks call just, so they always use the same tool versions as CI.
 repos:
   - repo: local
@@ -6,6 +6,11 @@ repos:
       - id: lint
         name: just lint
         entry: just lint
+        language: system
+        pass_filenames: false
+      - id: typecheck
+        name: just typecheck
+        entry: just typecheck
         language: system
         pass_filenames: false
       - id: test

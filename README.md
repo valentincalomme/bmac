@@ -151,12 +151,15 @@ delete the previously imported bookmarks and import the new file. Building with
 ## Development
 
 ```sh
-just sync    # install
-just test    # pytest + hypothesis
-just lint    # ruff + mypy --strict
-just build   # build examples/bookmarks.yaml
-just docs    # serve the documentation locally
+just sync       # install
+just hooks      # install the Git hooks (prek)
+just check      # lint, typecheck and test
+just lint       # ruff
+just typecheck  # ty
+just test       # pytest + hypothesis
+just build      # build examples/bookmarks.yaml
+just docs       # serve the documentation locally
 ```
 
-`mise.toml` lists the tools (uv, just) for anyone using mise; nothing requires it.
+`mise.toml` lists the tools (uv, just, prek) for anyone using mise; nothing requires it.
 Hooks in `.pre-commit-config.yaml` run through [prek](https://github.com/j178/prek) and call `just`.

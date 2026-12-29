@@ -55,7 +55,7 @@ def test_models_are_immutable() -> None:
     # --8<-- [end:immutable]
     assert new.url.startswith("https")
     with pytest.raises(Exception, match="frozen"):
-        old.title = "changed"  # type: ignore[misc]
+        old.title = "changed"  # ty: ignore[invalid-assignment]
 
 
 def test_import_a_browser_export(workdir: Path) -> None:
