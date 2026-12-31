@@ -1,17 +1,16 @@
 name: deploy-docs
-# Publishes the documentation to GitHub Pages. It only starts by hand, because it fails while
-# Settings > Pages > Source is not set to "GitHub Actions", and a private repository may not
-# have Pages at all. Once the site is online, start it on every push to main as well:
-#
-#   push:
-#     branches: [main]
+# Publishes the documentation to GitHub Pages
 on:
+  push:
+    branches: [main]
+
+  # Allows publishing by hand, from the Actions tab
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Let a running deployment finish
+# Let a running deployment finish, and skip the ones in between
 concurrency:
   group: pages
   cancel-in-progress: false

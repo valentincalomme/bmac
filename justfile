@@ -71,6 +71,21 @@ fix:
     uv run ryl format --config-file .config/ryl.toml .
     uv run tombi format --offline
 
+# Check the messages of the commits that are not on main yet
+[group("check")]
+check-commits base="origin/main":
+    uv run cz --config .config/commitizen.toml check --rev-range {{ quote(base + "..HEAD") }}
+
+# Check the title of a pull request, which has the same format as a commit
+[group("check")]
+check-title title:
+    uv run cz --config .config/commitizen.toml check --message={{ quote(title) }}
+
+# Check one commit message. The git hook calls this.
+[private]
+check-message file:
+    @uv run cz --config .config/commitizen.toml check --commit-msg-file {{ quote(file) }}
+
 # Run all tests and check that they cover every line, or run some, such as `just test -k toml`
 [group("test")]
 test *args:

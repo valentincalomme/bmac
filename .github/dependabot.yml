@@ -16,6 +16,8 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    commit-message:
+      prefix: ci
 
   - package-ecosystem: uv
     directory: /
@@ -29,3 +31,5 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    commit-message:
+      prefix: build

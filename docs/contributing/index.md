@@ -57,5 +57,16 @@ extension to `_files.py`. The property tests in `tests/test_roundtrip.py` show w
 
 ## Open a pull request
 
-Start from `main`, and make one change in each pull request. Describe what users will notice in
-`CHANGELOG.md`. Read the [design decisions](decisions.md) first if you change how bmac behaves.
+Start from `main`, and make one change in each pull request. Its title becomes the commit on `main`,
+and its commits are listed below that. Both look like `fix: keep tags when converting to TOML`: a
+type, and what the change does, starting with a lowercase verb and in at most 72 characters.
+
+| Type | For |
+| --- | --- |
+| `feat`, `fix`, `perf` | Changes that users notice. Add `!` if something of theirs can break: `feat!:` |
+| `refactor`, `test` | Changes to the code or tests that users don't notice |
+| `docs` | Documentation |
+| `build`, `ci`, `chore` | Dependencies and packaging, GitHub Actions, and the rest |
+
+Describe what users will notice in `CHANGELOG.md`. Read the
+[design decisions](decisions.md) first if you change how bmac behaves.
