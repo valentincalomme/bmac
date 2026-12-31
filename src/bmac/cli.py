@@ -20,7 +20,7 @@ from bmac import (
 )
 from bmac._build import Status, Target, plan_build
 from bmac._files import INPUT_FORMATS
-from bmac.errors import ValidationError
+from bmac.errors import FormatError, ValidationError
 from bmac.model import BookmarkFile
 
 
@@ -89,16 +89,27 @@ def _add_build_options(command: argparse.ArgumentParser) -> None:
     command.add_argument("--root", metavar="TITLE", help="wrap everything in one folder")
 
 
-def _report(issues: Sequence[Issue]) -> bool:
-    """Print issues to stderr and return whether any of them is an error."""
+def _report(source: Path, issues: Sequence[Issue]) -> bool:
+    """Print the issues of a file to stderr, and return whether any of them is an error."""
     for issue in issues:
-        print(issue, file=sys.stderr)
+        print(f"{source}: {issue}", file=sys.stderr)
     return any(issue.severity is Severity.ERROR for issue in issues)
 
 
+def _load(source: Path, fmt: str | None = None) -> BookmarkFile | None:
+    """Read a file, or print what is wrong with it and return None."""
+    try:
+        return read_file(source, fmt)
+    except ValidationError as exc:
+        _report(source, exc.issues)
+    except FormatError as exc:
+        print(f"{source}: error: {exc}", file=sys.stderr)
+    return None
+
+
 def _load_checked(source: Path) -> BookmarkFile | None:
-    model = read_file(source)
-    return None if _report(check(model)) else model
+    model = _load(source)
+    return None if model is None or _report(source, check(model)) else model
 
 
 def _targets(args: argparse.Namespace) -> list[Target] | None:
@@ -146,12 +157,14 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _convert(args: argparse.Namespace) -> int:
-    model = read_file(args.input, args.input_format)
+    model = _load(args.input, args.input_format)
+    if model is None:
+        return 1
     write_file(model, args.output, icons=args.keep_icons, dates=not args.strip_dates)
     print(f"wrote {args.output}")
     issues = check(model)
     if issues:
-        _report(issues)
+        _report(args.input, issues)
         print("fix these before building, or relax them with allow_* settings", file=sys.stderr)
     return 0
 
@@ -164,8 +177,9 @@ def _links(args: argparse.Namespace) -> int:
 
 
 def _diff(args: argparse.Namespace) -> int:
-    old = read_file(args.old)
-    new = read_file(args.source)
+    old, new = _load(args.old), _load(args.source)
+    if old is None or new is None:
+        return 1
     root = args.root or new.root
     if root:
         new = wrap_in_folder(new, root)
@@ -204,9 +218,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--output works with one source only")
     try:
         return _HANDLERS[args.command](args)
-    except ValidationError as exc:
-        _report(exc.issues)
-        return 1
     except (BmacError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

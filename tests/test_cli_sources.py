@@ -47,8 +47,32 @@ def test_non_utf8_source_is_reported(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert "is not UTF-8 text" in capsys.readouterr().err
 
 
+def test_every_problem_names_its_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """With several sources, the place alone doesn't say where to look."""
+    shape = _write(tmp_path, "items:\n  - nope\n", name="shape.yaml")
+    rules = _write(tmp_path, "items:\n  - A: 'x://a'\n  - B: 'javascript:b'\n", name="rules.yaml")
+    broken = _write(tmp_path, "items: [", name="broken.yaml")
+    assert main(["validate", str(shape), str(rules), str(broken)]) == 1
+    err = capsys.readouterr().err
+    assert f"{shape}: error: items[0]: " in err
+    assert f"{rules}: error: items[0].url: " in err
+    assert f"{rules}: warning: items[1].url: " in err
+    assert f"{broken}: error: invalid YAML: " in err
+
+
+@pytest.mark.parametrize("command", ["diff", "convert"])
+def test_an_unreadable_input_stops_commands_with_two_files(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], command: str
+) -> None:
+    source = _write(tmp_path, "items:\n  - nope\n")
+    other = tmp_path / "other.yaml"
+    assert main([command, str(source), str(other)]) == 1
+    assert f"{source}: error: items[0]: " in capsys.readouterr().err
+    assert not other.exists()
+
+
 def test_errors_have_one_prefix(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     source = _write(tmp_path, "items:\n  - nope\n")
     assert main(["validate", str(source)]) == 1
     err = capsys.readouterr().err
-    assert err.startswith("error: items[0]: ")
+    assert err.startswith(f"{source}: error: items[0]: ")

@@ -25,4 +25,4 @@ $ bmac validate invalid.yaml
 --8<-- "tests/usage/files/invalid.txt"
 ```
 
-Each message starts with the place of the problem. Counting starts at 0, so `items[1].items[0].url` is the URL of the first entry in the second item at the top level.
+Each message names the file, says whether it is an error or a warning, and then gives the place. Counting starts at 0, so `items[1].items[0].url` is the URL of the first entry in the second item at the top level.
