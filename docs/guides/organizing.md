@@ -39,4 +39,24 @@ wrote split/bookmarks.html
 
 The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items`, and a `title` if you like.
 
+### Use one file per folder
+
+Add `as_folder: true`, and the file becomes a folder with the `title` of that file:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/folders/bookmarks.yaml"
+    ```
+
+=== "python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/folders/python.yaml"
+    ```
+
+The folder has only a title. To give it a description or put it on the bookmarks bar, write the folder in the main file, with the `include` in its `items`.
+
+### Find a mistake in an included file
+
 A mistake in an included file is reported at the `include`, with the name of the file and the place in it. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
