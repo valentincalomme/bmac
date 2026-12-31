@@ -58,7 +58,10 @@ lint = [
     "zizmor>=1.34", # Finds security problems in workflows
 ]
 # Not part of dev, because only `just build` needs it
-release = ["twine>=7.0"]
+release = [
+    "slimify>=0.1.0rc3", # Makes the wheel smaller
+    "twine>=7.0",
+]
 # Only this group is needed on every Python version, so keep it small
 test = [
     "hypothesis>=6.111.1",
