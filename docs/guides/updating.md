@@ -21,7 +21,10 @@ By default, a build has the folders that you wrote and no others. Deleting an ea
 
 ```console
 $ bmac build bookmarks.yaml --root "Team"
+bookmarks.yaml: warning: items[0]: 'Python' won't be the toolbar, because it goes in the folder 'Team'
 wrote bookmarks.html
 ```
 
 Now you delete one folder, "Team", and import the file again. To do this in every build, add `root: Team` to the bookmark file.
+
+The warning is about a folder with `toolbar: true`. Inside "Team", a browser can't use it as the bookmarks bar, so bmac builds it as an ordinary folder.
