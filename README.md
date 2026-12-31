@@ -7,6 +7,7 @@
 [![Status](https://img.shields.io/pypi/status/bmac)](https://pypi.org/project/bmac/)
 [![Downloads per month](https://img.shields.io/pypi/dm/bmac)](https://pypistats.org/packages/bmac)
 [![License: MIT](https://img.shields.io/github/license/valentincalomme/bmac)](https://github.com/valentincalomme/bmac/blob/main/LICENSE)
+[![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Fbmac%2Fbadge.json)](https://github.com/valentincalomme/slimify)
 
 [![CI](https://github.com/valentincalomme/bmac/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/valentincalomme/bmac/actions/workflows/ci.yml)
 [![Test coverage](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fbmac%2Fmain%2F.config%2Fcoverage.toml&query=%24.report.fail_under&suffix=%25&label=coverage&color=brightgreen)](https://github.com/valentincalomme/bmac/blob/main/.config/coverage.toml)

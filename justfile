@@ -134,16 +134,25 @@ test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (t
 [group("docs")]
 docs:
     uv run zensical build --clean --strict
+    @# The badge of slimify in the README reads site/badge.json, which is published with the site
+    uv build --wheel --clear --out-dir built
+    uv run --group release slimify badge --config .config/slimify.toml built/*.whl --format json -o site/badge.json
 
 # Show the documentation while you work on it
 [group("docs")]
 serve-docs:
     uv run zensical serve
 
-# Build the package, try the wheel on its own, and check how PyPI will show it
+# Build the package, slim the wheel, try it on its own, and check how PyPI will show it
 [group("release")]
 build:
-    uv build --clear
+    @# The wheel is made from the source distribution, so this fails if a file is missing there
+    uv build --clear --out-dir built
+    uv build --sdist --clear
+    uv run --group release slimify slim --config .config/slimify.toml built/*.whl -o dist
+    uv run --group release slimify verify built/*.whl dist/*.whl
+    @# This fails if the wheel in dist was not slimmed
+    uv run --group release slimify check dist/*.whl --forbid-comments all
     uv run --isolated --no-project --with "{{ justfile_directory() }}/dist/bmac-$(uv version --short)-py3-none-any.whl" bmac validate examples/bookmarks.yaml
     uv run --group release twine check --strict dist/*
 
