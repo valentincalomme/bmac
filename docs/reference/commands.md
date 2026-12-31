@@ -1,6 +1,6 @@
 # Commands
 
-Each command exits with another code than 0 when something needs your attention, so all of them fit in scripts, hooks and CI. `bmac <command> --help` shows the options in your terminal.
+Each command exits with another code than 0 when something needs your attention, so all of them fit in scripts, hooks and CI. `bmac <command> --help` shows the options in your terminal, and `bmac --version` shows which version you have. `python -m bmac` does the same as `bmac`.
 
 ## validate
 
@@ -14,7 +14,7 @@ Checks bookmark files, and writes nothing.
 
 ## build
 
-Checks bookmark files, and writes the HTML. A file that is already up to date isn't touched.
+Checks bookmark files, and writes the HTML. A file that is already up to date isn't touched. With several bookmark files, each needs an output of its own.
 
 ```sh
 --8<-- "tests/usage/files/commands.sh:build"
@@ -47,6 +47,7 @@ Converts between formats. The extension decides which: `.html`, `.yaml`, `.yml`,
 | Option | Meaning |
 | --- | --- |
 | `--from FORMAT` | The format of the input, if the extension doesn't say it: `yaml`, `toml`, `json`, `html`, or `chrome-json` for Chrome's own `Bookmarks` file |
+| `-f`, `--force` | Replace the output if it already exists. Without it, `convert` stops, so that you don't lose edits |
 | `--keep-icons` | Keep the icons in an export |
 | `--strip-dates` | Leave out when bookmarks were added and changed |
 
@@ -69,7 +70,7 @@ $ bmac diff last-import.html bookmarks.yaml
 
 ## links
 
-Checks that every URL still answers. The output and the exit code are those of deadlink, which needs `bmac[links]`.
+Checks that every URL still answers. The output and the exit code are those of lychee, which needs `bmac[links]`.
 
 ```sh
 --8<-- "tests/usage/files/commands.sh:links"

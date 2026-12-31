@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -68,3 +69,13 @@ def plan_build(
         msg = f"building {source} would overwrite it; choose another file with --output"
         raise OutputError(msg)
     return Target(output=output, content=HtmlWriter().write(model))
+
+
+def refuse_shared_outputs(sources: Iterable[Path], targets: Iterable[Target]) -> None:
+    """Raise ``OutputError`` if two sources have the same output, as only the last would survive."""
+    written: dict[Path, Path] = {}
+    for source, target in zip(sources, targets, strict=True):
+        first = written.setdefault(target.output.resolve(), source)
+        if first is not source:
+            msg = f"{first} and {source} would both write {target.output}; build one elsewhere"
+            raise OutputError(msg)

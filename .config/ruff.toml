@@ -30,7 +30,7 @@ ignore = [
     # An exception class for each message would say less than the message does
     "raise-exception-with-message",
 
-    # bmac starts one program, deadlink, with a list of arguments and never through a shell
+    # bmac starts one program, lychee, with a list of arguments and never through a shell
     "subprocess-without-shell-equals-true",
     "suspicious-subprocess-import",
 ]
