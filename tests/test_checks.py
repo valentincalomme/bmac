@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from bmac import Severity, check
+from bmac import Severity, ValidationError, check
 from tests.conftest import Load
 
 
@@ -22,14 +22,74 @@ def test_unknown_scheme_is_an_error(load: Load) -> None:
     assert "gopher" in message
 
 
-def test_allow_schemes_accepts_extra_schemes(load: Load) -> None:
-    source = "allow_schemes: [Gopher]\nitems:\n  - A: gopher://a.example\n"
+def test_a_listed_scheme_is_accepted(load: Load) -> None:
+    source = "rules: {schemes: [Gopher]}\nitems:\n  - A: gopher://a.example\n"
     assert _issues(load, source) == []
+
+
+def test_a_list_of_schemes_replaces_the_usual_ones(load: Load) -> None:
+    """Otherwise a file could never ask for https only."""
+    source = (
+        "rules: {schemes: [https]}\nitems:\n  - A: https://a.example\n  - B: http://b.example\n"
+    )
+    assert _issues(load, source) == [
+        (
+            "items[1].url",
+            Severity.ERROR,
+            "scheme 'http' is not accepted; rules.schemes accepts https",
+        )
+    ]
 
 
 def test_bookmarklets_are_a_warning(load: Load) -> None:
     [(path, severity, _)] = _issues(load, "items:\n  - A: 'javascript:alert(1)'\n")
     assert (path, severity) == ("items[0].url", Severity.WARNING)
+
+
+@pytest.mark.parametrize(
+    ("schemes", "severities"),
+    [
+        pytest.param("[javascript]", [], id="listed, so meant to be there"),
+        pytest.param("[https]", [Severity.ERROR], id="not listed"),
+    ],
+)
+def test_a_list_of_schemes_decides_about_bookmarklets_too(
+    load: Load, schemes: str, severities: list[Severity]
+) -> None:
+    source = f"rules: {{schemes: {schemes}}}\nitems:\n  - A: 'javascript:alert(1)'\n"
+    assert [severity for _, severity, _ in _issues(load, source)] == severities
+
+
+@pytest.mark.parametrize(
+    ("schemes", "message"),
+    [
+        pytest.param("[]", "at least one scheme", id="none, which would refuse every URL"),
+        pytest.param("['https://']", "only the part before the colon", id="more than the name"),
+    ],
+)
+def test_a_list_of_schemes_that_cannot_work_is_refused(
+    load: Load, schemes: str, message: str
+) -> None:
+    with pytest.raises(ValidationError) as caught:
+        load(f"rules: {{schemes: {schemes}}}\nitems: []\n")
+    [issue] = caught.value.issues
+    assert issue.path == "rules.schemes"
+    assert message in issue.message
+
+
+@pytest.mark.parametrize("layout", ["items", "bookmarks"])
+def test_the_settings_of_the_first_release_candidate_name_their_replacement(
+    load: Load, layout: str
+) -> None:
+    with pytest.raises(ValidationError) as caught:
+        load(f"allow_schemes: [gopher]\nallow_duplicates: true\n{layout}: []\n")
+    assert [(issue.path, issue.message) for issue in caught.value.issues] == [
+        ("allow_duplicates", "no longer a setting; write duplicates: warning under rules"),
+        (
+            "allow_schemes",
+            "no longer a setting; list every scheme that you use in schemes, under rules",
+        ),
+    ]
 
 
 def test_duplicate_urls_name_the_first_occurrence(load: Load) -> None:
@@ -41,10 +101,27 @@ def test_duplicate_urls_name_the_first_occurrence(load: Load) -> None:
     assert message == "duplicate of items[0]"
 
 
-def test_allow_duplicates_turns_them_into_warnings(load: Load) -> None:
-    source = "allow_duplicates: true\nitems:\n  - A: https://a.example\n  - B: https://a.example\n"
-    [(_, severity, _)] = _issues(load, source)
-    assert severity is Severity.WARNING
+@pytest.mark.parametrize(
+    ("level", "severities"),
+    [("error", [Severity.ERROR]), ("warning", [Severity.WARNING]), ("allow", [])],
+)
+@pytest.mark.parametrize("layout", ["items", "bookmarks"])
+def test_a_file_decides_how_serious_duplicates_are(
+    load: Load, layout: str, level: str, severities: list[Severity]
+) -> None:
+    source = (
+        f"rules: {{duplicates: {level}}}\n"
+        f"{layout}:\n  - A: https://a.example\n  - B: https://a.example\n"
+    )
+    assert [severity for _, severity, _ in _issues(load, source)] == severities
+
+
+def test_allowed_duplicates_can_be_written_differently_too(load: Load) -> None:
+    source = (
+        "rules: {duplicates: allow}\n"
+        "items:\n  - A: https://example.com\n  - B: https://example.com/\n"
+    )
+    assert _issues(load, source) == []
 
 
 def test_empty_folders_are_errors(load: Load) -> None:
