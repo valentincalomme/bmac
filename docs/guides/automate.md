@@ -38,6 +38,8 @@ If you [split your bookmarks](organizing.md#split-it-into-several-files), build 
         args: [bookmarks/bookmarks.yaml]
 ```
 
+Hooks don't run when you only delete a file. If you [include files with a pattern](organizing.md#include-every-file-in-a-folder), check in CI too, so that the HTML doesn't keep the bookmarks of a file that is gone.
+
 ## Check pull requests
 
 ```yaml title=".github/workflows/bookmarks.yml"

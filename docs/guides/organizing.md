@@ -39,4 +39,25 @@ wrote split/bookmarks.html
 
 The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items`, and a `title` if you like.
 
+### Include every file in a folder
+
+Use a pattern, and a new file is included as soon as it is there:
+
+```yaml title="bookmarks.yaml"
+--8<-- "tests/usage/files/pattern/bookmarks.yaml"
+```
+
+| Pattern | What it matches |
+| --- | --- |
+| `links/*.yaml` | Every YAML file in `links` |
+| `links/**/*.yaml` | Also those in folders inside `links`, at any depth |
+| `team-?.yaml` | One character in place of the question mark |
+| `[ab]*.yaml` | Names that start with a or b |
+
+The files are in the order of their paths, with capitals before small letters. For another order, number them, as in `01-python.yaml`, or write an `include` for each. The file with the pattern and hidden files are left out. A pattern that matches nothing is an error, because it is most likely a typing mistake.
+
+YAML needs quotes around a pattern that starts with `*` or `[`.
+
+### Find a mistake in an included file
+
 A mistake in an included file is reported at the `include`, with the name of the file and the place in it. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).

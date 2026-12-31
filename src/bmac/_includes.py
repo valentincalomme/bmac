@@ -2,12 +2,13 @@
 
 An entry ``{include: other.yaml}`` in any ``items`` list is replaced by the ``items`` of
 that file, which is read relative to the including file. Included files can include
-others. Cycles, missing files and invalid included files fail with the location of the
-``include`` entry.
+others. A pattern such as ``links/*.yaml`` includes every file that it matches. Cycles,
+missing files and invalid included files fail with the location of the ``include`` entry.
 """
 
 from __future__ import annotations
 
+import glob
 from collections.abc import Callable, Collection, Iterable, Mapping
 from pathlib import Path
 from typing import Any, Protocol
@@ -47,6 +48,23 @@ def _with_placeholders(items: Iterable[Any]) -> list[Any]:
     return out
 
 
+def _matches(pattern: str, source: Path) -> list[Path]:
+    """The files that an ``include`` in ``source`` names, always in the same order."""
+    exact = source.parent / pattern
+    if exact.exists() or not glob.has_magic(pattern):
+        return [exact]
+    # Unlike Path.glob, it leaves out hidden files, also those that ** would find
+    # ruff: ignore[glob]
+    names = glob.glob(pattern, root_dir=source.parent, recursive=True)
+    found = {source.parent / name for name in names}
+    itself = source.resolve()
+    # Sorted as text with slashes, because Windows sorts paths without regard to capitals
+    return sorted(
+        (path for path in found if path.is_file() and path.resolve() != itself),
+        key=Path.as_posix,
+    )
+
+
 class _Resolver:
     def __init__(self, loader_for: LoaderFor, read_text: Callable[[Path], str]) -> None:
         self.loader_for = loader_for
@@ -54,6 +72,9 @@ class _Resolver:
 
     def items_of(self, target: Path, where: str, stack: Collection[Path]) -> list[Any]:
         """The validated items of an included file, in the authoring shape."""
+        if target.is_dir():
+            msg = f"{target} is a folder; use a pattern such as {target.name}/*.yaml for its files"
+            raise ValidationError((Issue(where, msg),))
         if not target.is_file():
             raise ValidationError((Issue(where, f"included file {target} does not exist"),))
         resolved = target.resolve()
@@ -93,7 +114,12 @@ class _Resolver:
                 name = entry[INCLUDE]
                 if not isinstance(name, str):
                     raise ValidationError((Issue(f"{here}.include", "must be a file path"),))
-                out.extend(self.items_of(base.parent / name, f"{here}.include", stack))
+                targets = _matches(name, base)
+                if not targets:
+                    msg = f"no file matches {name}"
+                    raise ValidationError((Issue(f"{here}.include", msg),))
+                for target in targets:
+                    out.extend(self.items_of(target, f"{here}.include", stack))
             elif isinstance(entry, Mapping) and isinstance(entry.get("items"), list):
                 children = self.splice(entry["items"], base, f"{here}.items", stack)
                 out.append({**entry, "items": children})

@@ -35,6 +35,7 @@ The shape of an entry decides what it is.
 | Mapping with `items` | Folder | `title`, `items`, and optionally `toolbar`, `description`, `add_date`, `last_modified`, `attrs` |
 | `Title: url` | Bookmark | Short for one with only a title and a URL |
 | `include: other.yaml` | The `items` of that file | |
+| `include: links/*.yaml` | The `items` of [every file that matches](../guides/organizing.md#include-every-file-in-a-folder) | |
 | `---` | Separator | |
 
 In a flat list, a bookmark can also have a `folder`, such as `Python/Tooling`.
