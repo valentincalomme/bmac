@@ -85,4 +85,4 @@ wrote parts/bookmarks.html
 wrote parts/links/python.html
 ```
 
-Settings count only in the file that you build. When `python.yaml` is included, its `output`, `root` and `rules` are not used, and its `title` only names the folder if you add `as_folder`, and the main file decides for the whole collection. So if only `python.yaml` accepts a URL scheme, the main file has to accept it too.
+Settings count only in the file that you build. When `python.yaml` is included, its `output`, `root` and `rules` are not used, because the main file decides for the whole collection. Its `title` is only used with `as_folder`. So if only `python.yaml` accepts a URL scheme, the main file has to accept it too.
