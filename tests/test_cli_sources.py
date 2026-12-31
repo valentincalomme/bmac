@@ -47,11 +47,40 @@ def test_non_utf8_source_is_reported(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert "is not UTF-8 text" in capsys.readouterr().err
 
 
+def test_every_problem_names_its_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """With several sources, the place alone doesn't say where to look."""
+    shape = _write(tmp_path, "items:\n  - nope\n", name="shape.yaml")
+    rules = _write(tmp_path, "items:\n  - A: 'x://a'\n  - B: 'javascript:b'\n", name="rules.yaml")
+    broken = _write(tmp_path, "items: [", name="broken.yaml")
+    assert main(["validate", str(shape), str(rules), str(broken)]) == 1
+    err = capsys.readouterr().err
+    assert f"{shape}: error: items[0]: " in err
+    assert f"{rules}: error: items[0].url: " in err
+    assert f"{rules}: warning: items[1].url: " in err
+    assert f"{broken}: error: invalid YAML: " in err
+
+
+def test_an_unreadable_file_stops_diff(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    old = _write(tmp_path, "items:\n  - nope\n")
+    new = _write(tmp_path, "items: []\n", name="new.yaml")
+    assert main(["diff", str(old), str(new)]) == 1
+    assert f"{old}: error: items[0]: " in capsys.readouterr().err
+
+
+def test_an_unreadable_file_stops_convert(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source, output = _write(tmp_path, "items:\n  - nope\n"), tmp_path / "out.json"
+    assert main(["convert", str(source), str(output)]) == 1
+    assert f"{source}: error: items[0]: " in capsys.readouterr().err
+    assert not output.exists()
+
+
 def test_errors_have_one_prefix(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     source = _write(tmp_path, "items:\n  - nope\n")
     assert main(["validate", str(source)]) == 1
     err = capsys.readouterr().err
-    assert err.startswith("error: items[0]: ")
+    assert err.startswith(f"{source}: error: items[0]: ")
 
 
 @pytest.mark.parametrize("command", [["build"], ["build", "--dry-run"], ["check"]])

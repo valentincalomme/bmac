@@ -25,6 +25,11 @@ bmac convert exported.html imported.toml
 bmac convert --from chrome-json Bookmarks from-chrome.yaml
 # --8<-- [end:chrome]
 
+# --8<-- [start:fmt]
+bmac fmt bookmarks.yaml
+bmac fmt --check bookmarks.yaml
+# --8<-- [end:fmt]
+
 # --8<-- [start:links]
 bmac links bookmarks.yaml
 # --8<-- [end:links]

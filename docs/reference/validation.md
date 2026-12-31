@@ -12,6 +12,7 @@
 | URL with a scheme besides http, https, ftp, file, mailto, about and those in `allow_schemes` | Error |
 | `javascript:` URL | Warning |
 | URL that appears twice | Error, or a warning with `allow_duplicates: true` |
+| Blank `title` | Warning |
 | URL that only differs from an earlier one in the capitals of the host, or a slash after it | Warning |
 | Empty folder | Error |
 | More than one folder with `toolbar: true`, or one inside another folder | Error |
@@ -27,4 +28,4 @@ $ bmac validate invalid.yaml
 --8<-- "tests/usage/files/invalid.txt"
 ```
 
-Each message starts with the place of the problem. Counting starts at 0, so `items[1].items[0].url` is the URL of the first entry in the second item at the top level.
+Each message names the file, says whether it is an error or a warning, and then gives the place. Counting starts at 0, so `items[1].items[0].url` is the URL of the first entry in the second item at the top level.

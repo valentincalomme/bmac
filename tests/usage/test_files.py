@@ -20,10 +20,9 @@ def test_example_is_valid() -> None:
     assert check(read_file(FILES / "bookmarks.yaml")) == ()
 
 
-def test_invalid_example_prints_the_documented_errors(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    assert main(["validate", str(FILES / "invalid.yaml")]) == 1
+@pytest.mark.usefixtures("workdir")
+def test_invalid_example_prints_the_documented_errors(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["validate", "invalid.yaml"]) == 1
     expected = (FILES / "invalid.txt").read_text(encoding="utf-8")
     assert capsys.readouterr().err == expected
 

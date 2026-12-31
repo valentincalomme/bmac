@@ -1,7 +1,4 @@
 # Checks and formats YAML
-# The documentation shows it as bmac writes it, and a test compares the two
-exclude = ["tests/usage/files/imported.yaml"]
-
 [format]
 # As Prettier does it, and Dependabot when it upgrades an action
 brace-spacing = true

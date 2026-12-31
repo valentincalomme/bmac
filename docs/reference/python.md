@@ -42,9 +42,11 @@ Reading raises `ValidationError` with every problem found, each with its path:
 | `read_file`, `write_file` | Read or write any supported format, chosen by extension |
 | `reader_for`, `writer_for` | The reader or writer that a path's extension selects |
 | `YamlFormat`, `TomlFormat`, `JsonFormat`, `HtmlReader`, `HtmlWriter` | The individual formats |
+| `read_file(path, on_skip=...)` | Leaves invalid bookmarks out of a browser export, and calls your function with the `Issue` of each |
 | `read_file(path, "chrome-json")` | Reads Chrome's `Bookmarks` file, which has no extension |
 | `check` | Collection-wide rules; returns `Issue`s with a path, message and `Severity` |
 | `check_links` | Run lychee on the bookmarks in files; returns its exit code (needs `bmac[links]`) |
 | `diff` | Compare two collections by URL; returns `Change`s with a `ChangeKind` |
+| `format_yaml` | Rewrites YAML text in one fixed layout, with its comments (needs `bmac[fmt]`) |
 | `wrap_in_folder` | Put every top-level item in one folder |
 | `BmacError`, `FormatError`, `ValidationError`, `UnsupportedFormatError`, `MissingToolError` | Errors |
