@@ -1,10 +1,13 @@
 """Splitting a collection across files with ``include:`` entries.
 
 An entry ``{include: other.yaml}`` in any ``items`` list is replaced by the ``items`` of
-that file, which is read relative to the including file. Included files can include
-others. With ``as_folder: true`` next to ``include``, the file becomes one folder instead,
-named by its own title. Cycles, missing files and invalid included files fail with the
-location of the ``include`` entry.
+that file, which is read relative to the including file. A flat file gives the folders
+that its ``bookmarks`` name. Included files can include others. With ``as_folder: true``
+next to ``include``, the file becomes one folder instead, named by its own title. Cycles,
+missing files and invalid included files fail with the location of the ``include`` entry.
+
+Settings such as ``output`` and ``rules`` count only in the file that is built, so an
+included file can have its own without changing the whole collection.
 """
 
 from __future__ import annotations
@@ -13,13 +16,14 @@ from collections.abc import Callable, Collection, Iterable, Mapping
 from pathlib import Path
 from typing import Any, Protocol
 
+from bmac._places import Include, Place, Places, Position, places_in
 from bmac.errors import FormatError, Issue, ValidationError
 from bmac.formats._authored import SEPARATOR, from_authored, to_authored
 from bmac.model import BookmarkFile
 
 INCLUDE = "include"
 AS_FOLDER = "as_folder"
-_ALLOWED_IN_INCLUDED = frozenset({"title", "items"})
+_LISTS = frozenset({"items", "bookmarks"})
 
 
 class TreeLoader(Protocol):
@@ -56,8 +60,11 @@ class _Resolver:
 
     def entries_of(
         self, target: Path, where: str, stack: Collection[Path], *, as_folder: bool
-    ) -> list[Any]:
-        """What an included file adds, in the authoring shape: its items, or one folder."""
+    ) -> tuple[list[Any], Places]:
+        """What an included file adds, in the authoring shape: its items, or one folder.
+
+        Also returns the places of its items, by their position in what it adds.
+        """
         if not target.is_file():
             raise ValidationError((Issue(where, f"included file {target} does not exist"),))
         resolved = target.resolve()
@@ -72,33 +79,45 @@ class _Resolver:
             data = loader.load(self.read_text(target))
         except FormatError as exc:
             raise ValidationError((Issue(where, f"in {target.name}: {exc}"),)) from None
-        extra = sorted(set(data) - _ALLOWED_IN_INCLUDED) if isinstance(data, Mapping) else []
-        if not isinstance(data, Mapping) or "items" not in data or extra:
-            msg = f"{target.name} must hold only items (and an optional title) to be included"
+        if not isinstance(data, Mapping) or _LISTS.isdisjoint(data):
+            msg = f"{target.name} needs a list of items or bookmarks to be included"
             raise ValidationError((Issue(where, msg),))
         try:
-            model = self.model(data, target, (*stack, resolved))
+            model, places = self.model(data, target, (*stack, resolved))
         except ValidationError as exc:
             located = tuple(
                 Issue(where, f"in {target.name}: {issue.path}: {issue.message}")
                 for issue in exc.issues
             )
             raise ValidationError(located) from None
+        # Its settings are left behind, as they are for when this file is built by itself
         items: list[Any] = to_authored(model)["items"]
         if not as_folder:
-            return items
+            return items, places
         if "title" not in data:
             # The default title says nothing about this file, so it can't name a folder
             msg = f"{target.name} needs a title to be included as a folder"
             raise ValidationError((Issue(where, msg),))
-        return [{"title": model.title, "items": items}]
+        inside: Places = {(0, *position): place for position, place in places.items()}
+        return [{"title": model.title, "items": items}], inside
 
     def splice(
-        self, items: Iterable[Any], base: Path, where: str, stack: Collection[Path]
-    ) -> list[Any]:
+        self,
+        items: Iterable[Any],
+        base: Path,
+        where: str,
+        stack: Collection[Path],
+        folder: Position = (),
+    ) -> tuple[list[Any], Places]:
+        """The items with every include replaced, and the place of each entry.
+
+        ``where`` is the path of the list as written, and ``folder`` its position when merged.
+        """
         out: list[Any] = []
+        places: dict[Position, Place] = {}
         for index, entry in enumerate(items):
             here = f"{where}[{index}]"
+            position = (*folder, len(out))
             if _is_include(entry):
                 name = entry[INCLUDE]
                 if not isinstance(name, str):
@@ -107,27 +126,50 @@ class _Resolver:
                 if not isinstance(as_folder, bool):
                     raise ValidationError((Issue(f"{here}.as_folder", "must be true or false"),))
                 target = base.parent / name
-                out.extend(self.entries_of(target, f"{here}.include", stack, as_folder=as_folder))
-            elif isinstance(entry, Mapping) and isinstance(entry.get("items"), list):
-                children = self.splice(entry["items"], base, f"{here}.items", stack)
+                included, inner = self.entries_of(
+                    target, f"{here}.include", stack, as_folder=as_folder
+                )
+                if as_folder:
+                    places[position] = Place(here)
+                step = Include(here, target.name)
+                for (first, *rest), place in inner.items():
+                    places[*folder, len(out) + first, *rest] = Place(
+                        place.path, (step, *place.includes)
+                    )
+                out.extend(included)
+                continue
+            places[position] = Place(here)
+            if isinstance(entry, Mapping) and isinstance(entry.get("items"), list):
+                children, inner = self.splice(
+                    entry["items"], base, f"{here}.items", stack, position
+                )
+                places.update(inner)
                 out.append({**entry, "items": children})
             else:
                 out.append(entry)
-        return out
+        return out, places
 
-    def model(self, data: Mapping[str, Any], source: Path, stack: Collection[Path]) -> BookmarkFile:
+    def model(
+        self, data: Mapping[str, Any], source: Path, stack: Collection[Path]
+    ) -> tuple[BookmarkFile, Places]:
         items = data.get("items")
         if not isinstance(items, list):
-            return from_authored(data)
+            # A flat file. Its places say in which file an entry is, once another includes it.
+            model = from_authored(data)
+            return model, places_in(model.items)
         from_authored({**data, "items": _with_placeholders(items)})  # errors at written paths
-        return from_authored({**data, "items": self.splice(items, source, "items", stack)})
+        merged, places = self.splice(items, source, "items", stack)
+        return from_authored({**data, "items": merged}), places
 
 
 def read_with_includes(
     source: Path, loader: TreeLoader, loader_for: LoaderFor, read_text: Callable[[Path], str]
-) -> BookmarkFile:
-    """Read a text source, replacing every ``include`` entry with the included items."""
+) -> tuple[BookmarkFile, Places]:
+    """Read a text source, replacing every ``include`` entry with the included items.
+
+    Also returns where each entry is written, for messages about the merged collection.
+    """
     data = loader.load(read_text(source))
     if not isinstance(data, Mapping):
-        return from_authored(data)
+        return from_authored(data), {}
     return _Resolver(loader_for, read_text).model(data, source, (source.resolve(),))

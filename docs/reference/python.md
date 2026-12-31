@@ -42,6 +42,8 @@ Reading raises `ValidationError` with every problem found, each with its path:
 --8<-- "tests/usage/test_library.py:errors"
 ```
 
+`check` only gets the bookmarks, and not the files that they came from. So if a file includes others, it counts the entries of the whole list. `bmac validate` names the file.
+
 ## Reference
 
 | Name | What it is |

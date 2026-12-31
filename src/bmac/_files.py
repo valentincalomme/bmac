@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from bmac._includes import TreeLoader, read_with_includes
+from bmac._places import Places
 from bmac.errors import FormatError, OnSkip, UnsupportedFormatError
 from bmac.formats import Reader, Writer
 from bmac.formats._chrome_json import ChromeJsonReader
@@ -104,6 +105,14 @@ def read_file(path: Path, fmt: str | None = None, *, on_skip: OnSkip | None = No
     ``ValidationError``, and ``on_skip`` gets the ``Issue`` of each. Other formats don't
     support that, because there the author can correct the file.
     """
+    model, _ = read_with_places(path, fmt, on_skip=on_skip)
+    return model
+
+
+def read_with_places(
+    path: Path, fmt: str | None = None, *, on_skip: OnSkip | None = None
+) -> tuple[BookmarkFile, Places]:
+    """Do what ``read_file`` does, and also say where each entry is written."""
     reader = reader_for(path, fmt)
     if on_skip is not None:
         if not isinstance(reader, HtmlReader | ChromeJsonReader):
@@ -113,7 +122,7 @@ def read_file(path: Path, fmt: str | None = None, *, on_skip: OnSkip | None = No
     loader = _tree_loader(path, fmt)
     if loader is not None:
         return read_with_includes(path, loader, _tree_loader, read_text)
-    return reader.read(read_text(path))
+    return reader.read(read_text(path)), {}
 
 
 def write_file(model: BookmarkFile, path: Path, *, icons: bool = True, dates: bool = True) -> None:

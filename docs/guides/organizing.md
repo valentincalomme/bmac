@@ -37,7 +37,29 @@ $ bmac build split/bookmarks.yaml
 wrote split/bookmarks.html
 ```
 
-The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items`, and a `title` if you like.
+The path is relative to the file that has the `include`. An included file can include others, also in another format. It can also have [settings of its own](#build-a-part-by-itself).
+
+### Include a flat list
+
+A [flat list](#use-a-flat-list) can be a part too, for example a TOML file that someone keeps sorted:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/flat-part/bookmarks.yaml"
+    ```
+
+=== "links.toml"
+
+    ```toml
+    --8<-- "tests/usage/files/flat-part/links.toml"
+    ```
+
+Its folders go where the `include` is. So here the folder Work has a folder Python, with Pydantic and the folder Tooling in it.
+
+- Folders with the same title stay apart. If two files both have a folder Python, you get two.
+- A `toolbar_folder` has to end up at the top level, so include that file there and not in a folder.
+- A flat list can't have an `include` itself.
 
 ### Use one file per folder
 
@@ -57,6 +79,67 @@ Add `as_folder: true`, and the file becomes a folder with the `title` of that fi
 
 The folder has only a title. To give it a description or put it on the bookmarks bar, write the folder in the main file, with the `include` in its `items`.
 
+### Build a part by itself
+
+A file can be a part of another and also have its own HTML:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/parts/bookmarks.yaml"
+    ```
+
+=== "links/python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/parts/links/python.yaml"
+    ```
+
+You can now build either one, or both:
+
+```console
+$ bmac build parts/bookmarks.yaml parts/links/python.yaml
+wrote parts/bookmarks.html
+wrote parts/links/python.html
+```
+
+The bookmarks in `python.html` are in a folder Python Guild, because of `root`. In `bookmarks.html` they are in the folder Python, because settings count only in the file that you build:
+
+| Key in the included file | What happens |
+| --- | --- |
+| `output`, `root` | Used only when you build that file |
+| `rules` | The same. The main file decides for the whole collection |
+| `title` | Used only with [`as_folder`](#use-one-file-per-folder) |
+
+So if `python.yaml` accepts an extra URL scheme in its `rules`, the main file has to accept it too.
+
 ### Find a mistake in an included file
 
-A mistake in an included file is reported at the `include`, with the name of the file and the place in it. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
+You check the main file, and each message leads to the file where the mistake is. Here two teams have the same bookmark:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/bookmarks.yaml"
+    ```
+
+=== "python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/python.yaml"
+    ```
+
+=== "web.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/web.yaml"
+    ```
+
+```console
+$ bmac validate mistake/bookmarks.yaml
+mistake/bookmarks.yaml: error: items[1].include: in web.yaml: items[0].url: duplicate of items[1] in python.yaml
+```
+
+Read it from left to right. The second entry of `bookmarks.yaml` includes `web.yaml`, and the first bookmark in there repeats the second one in `python.yaml`. Counting starts at 0. A duplicate of an entry in the file that you build says "in the main file".
+
+If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).

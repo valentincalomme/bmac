@@ -17,13 +17,13 @@ from bmac import (
     check_links,
     diff,
     format_yaml,
-    read_file,
     wrap_in_folder,
     write_file,
 )
 from bmac._build import Status, Target, plan_build, refuse_shared_outputs
-from bmac._files import INPUT_FORMATS, read_text
+from bmac._files import INPUT_FORMATS, read_text, read_with_places
 from bmac._format import is_yaml
+from bmac._places import Places, place_of
 from bmac.errors import (
     FormatError,
     OnSkip,
@@ -144,10 +144,10 @@ def _report(source: Path, issues: Sequence[Issue]) -> bool:
 
 def _load(
     source: Path, fmt: str | None = None, on_skip: OnSkip | None = None
-) -> BookmarkFile | None:
-    """Read a file, or print what is wrong with it and return None."""
+) -> tuple[BookmarkFile, Places] | None:
+    """Read a file and the places of its entries, or print what is wrong and return None."""
     try:
-        return read_file(source, fmt, on_skip=on_skip)
+        return read_with_places(source, fmt, on_skip=on_skip)
     except ValidationError as exc:
         _report(source, exc.issues)
     except FormatError as exc:
@@ -155,18 +155,18 @@ def _load(
     return None
 
 
-def _load_checked(source: Path) -> BookmarkFile | None:
-    model = _load(source)
-    return None if model is None or _report(source, check(model)) else model
+def _load_checked(source: Path) -> tuple[BookmarkFile, Places] | None:
+    loaded = _load(source)
+    return None if loaded is None or _report(source, check(*loaded)) else loaded
 
 
-def _warn_about_lost_toolbar(source: Path, model: BookmarkFile, root: str) -> None:
+def _warn_about_lost_toolbar(source: Path, model: BookmarkFile, places: Places, root: str) -> None:
     """Say so when the folder for the toolbar ends up inside ``root``, where it can't be one."""
     _report(
         source,
         [
             Issue(
-                f"items[{index}]",
+                str(place_of((index,), places)),
                 f"{item.title!r} won't be the toolbar, because it goes in the folder {root!r}",
                 Severity.WARNING,
             )
@@ -181,12 +181,13 @@ def _targets(args: argparse.Namespace) -> list[Target] | None:
     targets: list[Target] = []
     valid = True
     for source in args.sources:
-        model = _load_checked(source)
-        if model is None:
+        loaded = _load_checked(source)
+        if loaded is None:
             valid = False
             continue
+        model, places = loaded
         if root := args.root or model.root:
-            _warn_about_lost_toolbar(source, model, root)
+            _warn_about_lost_toolbar(source, model, places, root)
         targets.append(plan_build(source, model, output=args.output, root=args.root))
     if not valid:
         return None
@@ -236,12 +237,13 @@ def _convert(args: argparse.Namespace) -> int:
         _report(args.input, [replace(issue, message=message, severity=Severity.WARNING)])
 
     on_skip = report_skipped if args.on_error == "skip" else None
-    model = _load(args.input, args.input_format, on_skip)
-    if model is None:
+    loaded = _load(args.input, args.input_format, on_skip)
+    if loaded is None:
         return 1
+    model, places = loaded
     write_file(model, args.output, icons=args.keep_icons, dates=not args.strip_dates)
     print(f"wrote {args.output}")
-    issues = check(model)
+    issues = check(model, places)
     if issues:
         _report(args.input, issues)
         print("fix these before building, or relax the rules of the file", file=sys.stderr)
@@ -256,9 +258,10 @@ def _links(args: argparse.Namespace) -> int:
 
 
 def _diff(args: argparse.Namespace) -> int:
-    old, new = _load(args.old), _load(args.source)
-    if old is None or new is None:
+    loaded_old, loaded_new = _load(args.old), _load(args.source)
+    if loaded_old is None or loaded_new is None:
         return 1
+    (old, _), (new, _) = loaded_old, loaded_new
     root = args.root or new.root
     if root:
         new = wrap_in_folder(new, root)

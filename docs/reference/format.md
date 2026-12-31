@@ -16,6 +16,8 @@ These keys are at the top level of the file.
 | `bookmarks` | | A flat list, instead of `items` |
 | `toolbar_folder` | none | With `bookmarks`, the folder at the top level that goes on the bookmarks bar |
 
+`output`, `root` and `rules` count only in the file that you build. They do nothing [when another file includes this one](../guides/organizing.md#build-a-part-by-itself).
+
 ## Rules
 
 These keys go under `rules`. [Set rules](../guides/rules.md) shows them in use, and [Validation](validation.md) lists everything that bmac checks.
@@ -54,7 +56,7 @@ The shape of an entry decides what it is.
 | Mapping with `url` | Bookmark | `title`, `url`, and optionally `tags`, `description`, `add_date`, `last_modified`, `icon`, `attrs` |
 | Mapping with `items` | Folder | `title`, `items`, and optionally `toolbar`, `description`, `add_date`, `last_modified`, `attrs` |
 | `Title: url` | Bookmark | Short for one with only a title and a URL |
-| `include: other.yaml` | The `items` of that file, or one folder with them | Optionally `as_folder: true` |
+| `include: other.yaml` | The bookmarks and folders of that file, or one folder with them | Optionally `as_folder: true` |
 | `---` | Separator | |
 
 In a flat list, a bookmark can also have a `folder`, such as `Python/Tooling`.

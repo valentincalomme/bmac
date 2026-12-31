@@ -23,3 +23,12 @@ def test_one_file_per_folder_example_has_a_folder_named_by_the_file() -> None:
         ),
         Bookmark(title="Python Package Index", url="https://pypi.org"),
     )
+
+
+def test_flat_part_example_puts_its_folders_inside_work() -> None:
+    bookmarks = read_file(FILES / "flat-part" / "bookmarks.yaml")
+    assert check(bookmarks) == ()
+    uv = Bookmark(title="uv", url="https://docs.astral.sh/uv")
+    pydantic = Bookmark(title="Pydantic", url="https://docs.pydantic.dev")
+    python = Folder(title="Python", items=(pydantic, Folder(title="Tooling", items=(uv,))))
+    assert bookmarks.items[0] == Folder(title="Work", items=(python,))

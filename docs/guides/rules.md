@@ -8,7 +8,7 @@ bmac checks every bookmark, and refuses to build a file with errors. With `rules
 | [Accept only https, or the links of an app](#choose-the-kinds-of-urls) | `schemes` |
 | [Limit bookmarks to some sites, or keep some out](#allow-or-block-sites) | `allow_urls` and `block_urls` |
 
-They work the same in YAML, TOML and JSON, and in a [flat list](organizing.md#use-a-flat-list). `build`, `check` and `validate` all follow them, so a [hook or CI](automate.md) does too.
+They work the same in YAML, TOML and JSON, and in a [flat list](organizing.md#use-a-flat-list). `build`, `check` and `validate` all follow them, so a [hook or CI](automate.md) does too. If a file [includes others](organizing.md#build-a-part-by-itself), only the rules of the main file count.
 
 ## Allow duplicates
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from bmac import Bookmark, Folder, Separator, ValidationError, read_file
+from bmac import Bookmark, Folder, Separator, ValidationError, check, read_file
 
 
 def _write(folder: Path, name: str, text: str) -> Path:
@@ -35,6 +35,48 @@ def test_include_splices_items_in_place(tmp_path: Path) -> None:
         Separator(),
         Folder(title="Web", items=(Bookmark(title="MDN", url="https://mdn.example"),)),
     )
+
+
+class TestSettingsOfAnIncludedFile:
+    """A file can have its own settings, and they count only when you build it by itself."""
+
+    @pytest.mark.parametrize(
+        "setting",
+        [
+            "title: Part",
+            "output: part.html",
+            "root: Team",
+            "rules: {duplicates: allow, schemes: [https, obsidian]}",
+        ],
+    )
+    def test_they_change_nothing_in_the_main_file(self, tmp_path: Path, setting: str) -> None:
+        items = "items:\n  - A: https://a.example\n"
+        source = _write(tmp_path, "top.yaml", "title: Top\nitems:\n  - include: part.yaml\n")
+        _write(tmp_path, "part.yaml", items)
+        without = read_file(source)
+        _write(tmp_path, "part.yaml", f"{setting}\n{items}")
+        assert read_file(source) == without
+
+    def test_the_main_file_decides_which_schemes_are_accepted(self, tmp_path: Path) -> None:
+        """Otherwise a part could relax the rules for everyone without the main file saying so."""
+        text = "rules: {schemes: [obsidian]}\nitems:\n  - Note: obsidian://open\n"
+        part = _write(tmp_path, "part.yaml", text)
+        top = _write(tmp_path, "top.yaml", "items:\n  - include: part.yaml\n")
+        assert check(read_file(part)) == ()
+        [issue] = check(read_file(top))
+        assert "rules.schemes of the file you build" in issue.message
+
+    def test_stricter_rules_do_not_spread_either(self, tmp_path: Path) -> None:
+        text = "rules: {schemes: [https]}\nitems:\n  - A: https://a.example\n"
+        _write(tmp_path, "part.yaml", text)
+        top = "items:\n  - B: http://b.example\n  - include: part.yaml\n"
+        assert check(read_file(_write(tmp_path, "top.yaml", top))) == ()
+
+    def test_unknown_keys_are_still_refused(self, tmp_path: Path) -> None:
+        _write(tmp_path, "part.yaml", "colour: blue\nitems: []\n")
+        source = _write(tmp_path, "top.yaml", "items:\n  - include: part.yaml\n")
+        with pytest.raises(ValidationError, match=r"in part\.yaml: colour"):
+            read_file(source)
 
 
 class TestAsFolder:
@@ -133,7 +175,7 @@ def test_errors_after_an_include_keep_their_written_index(tmp_path: Path) -> Non
         ({"part.yaml": "items:\n  - include: top.yaml\n"}, "include cycle"),
         ({"part.yaml": "items:\n  - bad entry\n"}, "in part.yaml: items[0]"),
         ({"part.yaml": "items: [unclosed\n"}, "in part.yaml: invalid YAML"),
-        ({"part.yaml": "rules: {duplicates: allow}\nitems: []\n"}, "must hold only items"),
+        ({"part.yaml": "- A: https://a.example\n"}, "needs a list of items or bookmarks"),
     ],
 )
 def test_include_errors_point_at_the_include(
@@ -164,12 +206,82 @@ def test_include_needs_a_path(tmp_path: Path) -> None:
         read_file(source)
 
 
-def test_an_included_file_uses_the_nested_layout(tmp_path: Path) -> None:
-    """A flat file has folders of its own, so it is unclear where they would go."""
-    _write(tmp_path, "part.yaml", "bookmarks:\n  - A: https://a.example\n")
-    source = _write(tmp_path, "top.yaml", "items:\n  - include: part.yaml\n")
-    with pytest.raises(ValidationError, match="must hold only items"):
-        read_file(source)
+FLAT = {
+    "flat.yaml": """
+bookmarks:
+  - {title: Ruff, url: "https://ruff.example", folder: Python}
+  - PyPI: https://pypi.example
+""",
+    "flat.toml": """
+bookmarks = [
+  { title = "Ruff", url = "https://ruff.example", folder = "Python" },
+  { PyPI = "https://pypi.example" },
+]
+""",
+    "flat.json": """
+{"bookmarks": [
+  {"title": "Ruff", "url": "https://ruff.example", "folder": "Python"},
+  {"PyPI": "https://pypi.example"}
+]}
+""",
+}
+
+
+class TestFlatFiles:
+    """A file with ``bookmarks`` can be included as well, and brings its own folders."""
+
+    @pytest.mark.parametrize("name", FLAT)
+    def test_its_folders_go_where_the_include_is(self, tmp_path: Path, name: str) -> None:
+        _write(tmp_path, name, FLAT[name])
+        source = _write(
+            tmp_path,
+            "top.yaml",
+            f"items:\n  - title: Work\n    items:\n      - include: {name}\n",
+        )
+        ruff = Bookmark(title="Ruff", url="https://ruff.example")
+        pypi = Bookmark(title="PyPI", url="https://pypi.example")
+        assert read_file(source).items == (
+            Folder(title="Work", items=(Folder(title="Python", items=(ruff,)), pypi)),
+        )
+
+    def test_folders_with_the_same_title_stay_apart(self, tmp_path: Path) -> None:
+        """As when both are written in one nested file, so an include never moves a bookmark."""
+        for name in "ab":
+            url = f"https://{name}.example"
+            text = f"bookmarks:\n  - {{title: X, url: '{url}', folder: Python}}\n"
+            _write(tmp_path, f"{name}.yaml", text)
+        source = _write(tmp_path, "top.yaml", "items:\n  - include: a.yaml\n  - include: b.yaml\n")
+        titles = [item.title for item in read_file(source).items if isinstance(item, Folder)]
+        assert titles == ["Python", "Python"]
+
+    @pytest.mark.parametrize(
+        ("top", "problems"),
+        [
+            pytest.param("items:\n  - include: flat.yaml\n", [], id="at the top"),
+            pytest.param(
+                "items:\n  - title: Work\n    items:\n      - include: flat.yaml\n",
+                ["only a top-level folder can be the toolbar"],
+                id="in a folder",
+            ),
+        ],
+    )
+    def test_its_toolbar_folder_has_to_end_up_at_the_top(
+        self, tmp_path: Path, top: str, problems: list[str]
+    ) -> None:
+        _write(
+            tmp_path,
+            "flat.yaml",
+            "toolbar_folder: Python\n"
+            "bookmarks:\n  - {title: Ruff, url: 'https://ruff.example', folder: Python}\n",
+        )
+        issues = check(read_file(_write(tmp_path, "top.yaml", top)))
+        assert [issue.message for issue in issues] == problems
+
+    def test_a_mistake_in_it_has_its_place_in_the_flat_list(self, tmp_path: Path) -> None:
+        _write(tmp_path, "flat.yaml", "bookmarks:\n  - {title: A, url: nowhere}\n")
+        source = _write(tmp_path, "top.yaml", "items:\n  - include: flat.yaml\n")
+        with pytest.raises(ValidationError, match=r"in flat\.yaml: bookmarks\[0\]\.url"):
+            read_file(source)
 
 
 def test_a_file_that_bmac_cannot_read_cannot_be_included(tmp_path: Path) -> None:
