@@ -39,6 +39,7 @@ Reading raises `ValidationError` with every problem found, each with its path:
 | Name | What it is |
 | --- | --- |
 | `BookmarkFile`, `Folder`, `Bookmark`, `Separator` | The model; `Item` is any of the last three |
+| `Rules` | What a `BookmarkFile` may contain, in its `rules` |
 | `read_file`, `write_file` | Read or write any supported format, chosen by extension |
 | `reader_for`, `writer_for` | The reader or writer that a path's extension selects |
 | `YamlFormat`, `TomlFormat`, `JsonFormat`, `HtmlReader`, `HtmlWriter` | The individual formats |

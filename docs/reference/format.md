@@ -11,11 +11,19 @@ These keys are at the top level of the file.
 | `title` | `Bookmarks` | The title of the HTML file |
 | `output` | next to the source, as `.html` | Where `bmac build` writes, relative to this file |
 | `root` | none | Put everything in one folder with this title |
-| `allow_schemes` | `[]` | URL schemes to accept besides http, https, ftp, file, mailto and about |
-| `allow_duplicates` | `false` | Report a URL that appears twice as a warning instead of an error |
+| `rules` | | What the file may contain, see [Rules](#rules) |
 | `items` | | Bookmarks, folders and separators, in order |
 | `bookmarks` | | A flat list, instead of `items` |
 | `toolbar_folder` | none | With `bookmarks`, the folder at the top level that goes on the bookmarks bar |
+
+## Rules
+
+These keys go under `rules`. [Validation](validation.md) lists everything that bmac checks.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `duplicates` | `error` | What to do with a URL that appears twice: `error`, `warning`, or `allow` to say nothing |
+| `schemes` | http, https, ftp, file, mailto and about | Every URL scheme to accept. Your list replaces the default |
 
 ## Entries
 
