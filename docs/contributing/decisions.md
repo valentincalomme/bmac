@@ -65,6 +65,10 @@ These are the choices that shape bmac, with their reasons and their price. If yo
 
 *Decided.* `just build` runs [slimify](https://github.com/valentincalomme/slimify), so that people don't download what only we need. `.config/slimify.toml` says what goes: the comments, and the docstrings of private code. Public docstrings stay, because editors show them. The price is that the installed code differs from the repository, so `just build` compares what both wheels offer, and fails if anything is missing.
 
+### Instructions for agents are in the package
+
+*Working choice.* The skill in `src/bmac/.agents/skills/bmac` is installed with bmac, so it describes the version that someone has, and an agent can read it without internet. A link to this site would show the newest version only. `bmac skill` copies it to a project, as `fiche skill` does. The format is that of [Agent Skills](https://agentskills.io), and the place in the package that of [Library Skills](https://library-skills.io), which FastAPI and Typer use too. The price is a few kilobytes in every install, and a text that repeats part of the documentation. So `tests/usage/test_skill.py` runs what it shows.
+
 ## Python versions
 
 *Decided.* bmac supports as many versions as is practical, now 3.11 to 3.15. Every one is tested.

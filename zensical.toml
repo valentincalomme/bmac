@@ -31,6 +31,7 @@ nav = [
             { "Set rules" = "guides/rules.md" },
             { "Use hooks and CI" = "guides/automate.md" },
             { "Find dead links" = "guides/dead-links.md" },
+            { "Coding agents" = "guides/agents.md" },
         ] },
     ] },
     { "Reference" = [
