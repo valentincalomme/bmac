@@ -79,7 +79,7 @@ def _read_text(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
-        msg = f"{path} is not UTF-8 text: {exc.reason} at byte {exc.start}"
+        msg = f"the file is not UTF-8 text: {exc.reason} at byte {exc.start}"
         raise FormatError(msg) from None
 
 
