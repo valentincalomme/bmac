@@ -2,15 +2,20 @@
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
-# The oldest and newest supported version
+# The oldest and newest supported version, and the one without a final release
 
 oldest := "3.11"
 newest := "3.15"
+upcoming := "3.16"
 
 # Runs in an environment of its own, and leaves .venv and uv.lock as they are
 
 isolated := "uv run --isolated --no-default-groups --group test"
 pytest := "pytest -c .config/pytest.toml --rootdir . --cov-config .config/coverage.toml"
+
+# Without --dir, towncrier looks for the changes in .config
+
+towncrier := "--config .config/towncrier.toml --dir ."
 
 # List the commands
 default:
@@ -36,7 +41,7 @@ check: lint typecheck test
 
 # Run what CI runs, except for the other systems and Python versions
 [group("check")]
-ci: check docs build
+ci: check changes docs build
 
 # Run the linters, and all git hooks that check files
 [group("check")]
@@ -81,6 +86,11 @@ check-commits base="origin/main":
 check-title title:
     uv run cz --config .config/commitizen.toml check --message={{ quote(title) }}
 
+# Check that a branch adds or changes an entry for the changelog, or is a release
+[group("check")]
+check-change base="origin/main":
+    uv run towncrier check {{ towncrier }} --compare-with {{ quote(base) }}
+
 # Check one commit message. The git hook calls this.
 [private]
 check-message file:
@@ -111,6 +121,11 @@ test-lowest *args:
 test-highest *args:
     {{ isolated }} --python {{ newest }} --upgrade {{ pytest }} {{ args }}
 
+# Run the tests on the upcoming Python, where using something deprecated is an error
+[group("test")]
+test-upcoming *args:
+    {{ isolated }} --python {{ upcoming }} --upgrade {{ pytest }} {{ args }}
+
 # Run the tests on every supported version, and with the lowest and highest dependencies
 [group("test")]
 test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (test-on "3.15") test-lowest test-highest
@@ -140,3 +155,25 @@ build:
     uv run --group release slimify check dist/*.whl --forbid-comments all
     uv run --isolated --no-project --with "{{ justfile_directory() }}/dist/bmac-$(uv version --short)-py3-none-any.whl" bmac validate examples/bookmarks.yaml
     uv run --group release twine check --strict dist/*
+
+# Describe a change for the changelog, such as `just change added 12` for pull request 12
+[group("release")]
+change type pull="+":
+    uv run towncrier create {{ towncrier }} {{ pull }}.{{ type }}.md
+
+# Show what the changelog will say about the next release
+[group("release")]
+changes:
+    uv run towncrier build {{ towncrier }} --draft --version next
+
+# Set the version and date the changelog, such as `just release 0.1.0`. Publishes nothing.
+[group("release")]
+release version:
+    uv run --group release bump-my-version bump --config-file .config/bumpversion.toml --current-version "$(uv version --short)" --new-version {{ version }}
+    uv lock
+    uv run towncrier build {{ towncrier }} --yes --version "$(uv version --short)"
+
+# Print what the changelog says about a version. A final one includes its trial versions.
+[group("release")]
+notes version:
+    @awk '/^## / { found = index($2 "rc", "{{ version }}rc") == 1; if (found && $2 != "{{ version }}") print; next } found { print; lines++ } END { exit !lines }' CHANGELOG.md

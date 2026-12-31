@@ -1,4 +1,4 @@
-# Checks commit messages and pull request titles. docs/contributing/index.md explains the format.
+# Checks commit messages and pull request titles. docs/contributing/pull-requests.md explains the format.
 [tool.commitizen]
 name = "cz_customize"
 # Git writes these itself, and so does the revert button on GitHub
