@@ -81,3 +81,26 @@ def test_errors_have_one_prefix(tmp_path: Path, capsys: pytest.CaptureFixture[st
     assert main(["validate", str(source)]) == 1
     err = capsys.readouterr().err
     assert err.startswith(f"{source}: error: items[0]: ")
+
+
+@pytest.mark.parametrize("command", [["build"], ["build", "--dry-run"], ["check"]])
+@pytest.mark.parametrize(
+    ("names", "setting"),
+    [
+        pytest.param(("same.yaml", "same.yml"), "", id="names that differ only in extension"),
+        pytest.param(("a.yaml", "b.yaml"), "output: x/../out.html\n", id="the same output setting"),
+    ],
+)
+def test_two_sources_cannot_share_an_output(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    command: list[str],
+    names: tuple[str, str],
+    setting: str,
+) -> None:
+    """The second one would silently replace the first."""
+    one = _write(tmp_path, f"{setting}items:\n  - A: https://a.example\n", name=names[0])
+    two = _write(tmp_path, f"{setting}items:\n  - B: https://b.example\n", name=names[1])
+    assert main([*command, str(one), str(two)]) == 1
+    assert f"{one} and {two} would both write" in capsys.readouterr().err
+    assert list(tmp_path.rglob("*.html")) == []

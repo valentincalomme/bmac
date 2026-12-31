@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import re
+from operator import itemgetter
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 
+from bmac.cli import main
 from tests.usage.conftest import FILES
 
 ROOT = Path(__file__).parents[2]
@@ -29,3 +33,20 @@ def test_workflow_example_uses_real_action_inputs() -> None:
     steps = _load(FILES / "workflow.yml")["jobs"]["bookmarks"]["steps"]
     [step] = [s for s in steps if s.get("uses", "").startswith("valentincalomme/bmac@")]
     assert set(step["with"]) <= inputs
+
+
+@pytest.mark.parametrize("hook", _load(ROOT / ".pre-commit-hooks.yaml"), ids=itemgetter("id"))
+def test_hooks_only_run_on_bookmark_files_by_default(hook: dict[str, Any]) -> None:
+    """A repository has other YAML and TOML files too, which bmac would refuse."""
+    names = ["bookmarks.yaml", "bookmarks.yml", "team/bookmarks.toml", "pyproject.toml", "ci.yml"]
+    assert [name for name in names if re.search(hook["files"], name)] == names[:3]
+
+
+def test_a_bookmark_file_can_have_any_name(workdir: Path) -> None:
+    """The example with another name points the hook at that file, and bmac accepts it."""
+    [repo] = _load(FILES / "other-name-hook.yaml")["repos"]
+    [hook] = repo["hooks"]
+    assert re.search(hook["files"], "team-links.yml")
+    (workdir / "bookmarks.yaml").rename("team-links.yml")
+    assert main(["build", *hook["args"], "team-links.yml", "-o", "team-links.html"]) == 0
+    assert "<H3>Team</H3>" in (workdir / "team-links.html").read_text(encoding="utf-8")

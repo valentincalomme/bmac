@@ -23,4 +23,4 @@ These are not:
 
 - A source file decides with `output:` where `bmac build` writes, and with `include:` which other files it reads. Only build sources that you trust.
 - A bookmark that leads to a harmful site, or a `javascript:` bookmarklet. bmac warns about bookmarklets, but can't tell what a link does.
-- `bmac links` starts deadlink, a separate program that visits every URL. Report problems with that program to its makers.
+- `bmac links` starts lychee, a separate program that visits every URL. Report problems with that program to its makers.

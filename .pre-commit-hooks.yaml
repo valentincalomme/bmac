@@ -1,5 +1,5 @@
 # Hooks for using bmac from other repositories with prek or pre-commit.
-# By default they run on files named bookmarks.yaml or bookmarks.yml; override `files:`
+# By default they run on files named bookmarks.yaml, .yml or .toml; override `files:`
 # in your own config to point at other sources.
 
 - id: bmac-build
@@ -7,7 +7,7 @@
   description: Validate bookmark sources and rebuild their HTML. Fails if any file changed.
   entry: bmac build
   language: python
-  files: (^|/)bookmarks\.ya?ml$
+  files: (^|/)bookmarks\.(ya?ml|toml)$
   require_serial: true
 
 - id: bmac-check
@@ -15,7 +15,7 @@
   description: Fail if a built HTML file is missing or out of date with its source.
   entry: bmac check
   language: python
-  files: (^|/)bookmarks\.ya?ml$
+  files: (^|/)bookmarks\.(ya?ml|toml)$
   require_serial: true
 
 - id: bmac-validate
@@ -23,4 +23,4 @@
   description: Validate bookmark sources without building.
   entry: bmac validate
   language: python
-  files: (^|/)bookmarks\.ya?ml$
+  files: (^|/)bookmarks\.(ya?ml|toml)$

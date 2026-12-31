@@ -67,6 +67,7 @@ class TestVersion:
         "path",
         [
             "README.md",
+            "tests/usage/files/other-name-hook.yaml",
             "tests/usage/files/pre-commit-config.yaml",
             "tests/usage/files/workflow.yml",
         ],
