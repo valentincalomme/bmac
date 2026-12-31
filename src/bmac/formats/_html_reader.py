@@ -22,7 +22,7 @@ from typing import Any
 import pydantic
 
 from bmac.errors import FormatError, Issue, ValidationError
-from bmac.model import Bookmark, BookmarkFile, Folder, Item, Separator
+from bmac.model import Bookmark, BookmarkFile, Folder, Item, Separator, is_attribute_name
 
 _Attrs = dict[str, str]
 
@@ -58,7 +58,8 @@ class _Draft:
     items: list[_Draft | Separator] = field(default_factory=list)
 
     def build(self, path: str) -> Item:
-        attrs = dict(self.attrs)
+        # A damaged attribute is no reason to refuse the bookmark that it is on
+        attrs = {name: value for name, value in self.attrs.items() if is_attribute_name(name)}
         common: dict[str, Any] = {
             "title": self.title,
             "description": self.description,
