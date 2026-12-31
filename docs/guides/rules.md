@@ -65,6 +65,8 @@ $ bmac validate same-page.yaml
 | `fragment` | With and without `#chapter-2` |
 | `tracking` | With and without `gclid`, `fbclid` and everything that starts with `utm_` after the question mark |
 
+You can name several, and they then work together. They only apply to http and https. Everything else still makes another URL, such as another subdomain, port or search term. What happens to the duplicates that this finds is up to [`duplicates`](#allow-duplicates).
+
 On some sites, these are different pages. So nothing is ignored unless you ask for it, and bmac never rewrites a URL this way. Think twice about `fragment` if you bookmark chapters of a long page, or sites that put the whole address after the `#`.
 
 ### Write every URL the same way
