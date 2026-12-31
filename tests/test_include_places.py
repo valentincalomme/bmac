@@ -46,9 +46,8 @@ class TestTheFileWithTheProblem:
             ),
             pytest.param(
                 "{title: Again, url: 'https://TWO.example'}",
-                "warning: {}.url: the same page as items[1] in a.yaml, "
-                "written as https://two.example",
-                id="near duplicate",
+                "error: {}.url: duplicate of items[1] in a.yaml, written as https://two.example",
+                id="duplicate with another spelling",
             ),
             pytest.param(
                 "{title: ' ', url: 'https://b.example'}",
