@@ -20,9 +20,16 @@ from bmac import (
     wrap_in_folder,
     write_file,
 )
-from bmac._build import Status, Target, plan_build, refuse_shared_outputs
+from bmac._build import (
+    Status,
+    Target,
+    plan_build,
+    refuse_overwriting,
+    refuse_shared_outputs,
+)
 from bmac._files import INPUT_FORMATS, read_text, read_with_places
 from bmac._format import is_yaml
+from bmac._merge import merge
 from bmac._places import Places, place_of
 from bmac.errors import (
     FormatError,
@@ -129,6 +136,12 @@ def _add_build_options(command: argparse.ArgumentParser) -> None:
         "Without either, it goes next to the bookmark file",
     )
     command.add_argument(
+        "--merge",
+        action="store_true",
+        help="put all bookmark files in one HTML file, in the order you name them. Needs "
+        "--output, and leaves out the settings in the files",
+    )
+    command.add_argument(
         "--root",
         metavar="TITLE",
         help="put everything in one folder. Wins over root in the file",
@@ -176,8 +189,27 @@ def _warn_about_lost_toolbar(source: Path, model: BookmarkFile, places: Places, 
     )
 
 
+def _merged_target(args: argparse.Namespace) -> list[Target] | None:
+    """Plan one build from all sources, or return None if they are invalid."""
+    for source in args.sources:
+        refuse_overwriting(source, args.output)
+    loaded = [(source, _load(source)) for source in args.sources]
+    files = [(source, *result) for source, result in loaded if result is not None]
+    if len(files) < len(loaded):
+        return None
+    model, places = merge(files)
+    # The messages name the source themselves, so they start with what is being built
+    if _report(args.output, check(model, places)):
+        return None
+    if args.root:
+        _warn_about_lost_toolbar(args.output, model, places, args.root)
+    return [plan_build(args.sources[0], model, output=args.output, root=args.root)]
+
+
 def _targets(args: argparse.Namespace) -> list[Target] | None:
     """Plan every source's build, or return None if any source is invalid."""
+    if args.merge:
+        return _merged_target(args)
     targets: list[Target] = []
     valid = True
     for source in args.sources:
@@ -216,13 +248,16 @@ def _check(args: argparse.Namespace) -> int:
     if targets is None:
         return 1
     failed = False
-    for source, target in zip(args.sources, targets, strict=True):
+    builds = [f"{source}" for source in args.sources]
+    if args.merge:
+        builds = [f"--merge {' '.join(builds)} --output {args.output}"]
+    for build, target in zip(builds, targets, strict=True):
         status = target.status()
         if status is Status.CURRENT:
             print(f"{target.output} is up to date")
         else:
             failed = True
-            print(f"{target.output} is {status}; run: bmac build {source}", file=sys.stderr)
+            print(f"{target.output} is {status}; run: bmac build {build}", file=sys.stderr)
     return 1 if failed else 0
 
 
@@ -324,8 +359,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
     sources = getattr(args, "sources", [])
-    if len(sources) > 1 and getattr(args, "output", None) is not None:
-        parser.error("--output works with one source only")
+    merging = getattr(args, "merge", False)
+    if merging and args.output is None:
+        parser.error("--merge needs --output, as no source is the main one")
+    if len(sources) > 1 and getattr(args, "output", None) is not None and not merging:
+        parser.error("--output works with one source only; add --merge to combine them")
     try:
         return _HANDLERS[args.command](args)
     except (BmacError, OSError) as exc:

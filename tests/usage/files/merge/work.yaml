@@ -1,0 +1,5 @@
+title: Work
+output: work.html
+items:
+  - Pydantic: https://docs.pydantic.dev
+  - Python Package Index: https://pypi.org
