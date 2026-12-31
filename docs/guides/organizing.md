@@ -37,7 +37,7 @@ $ bmac build split/bookmarks.yaml
 wrote split/bookmarks.html
 ```
 
-The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items` or `bookmarks`, and a `title` if you like.
+The path is relative to the file that has the `include`. An included file can include others, also in another format. It can also have [settings of its own](#build-a-part-by-itself).
 
 ### Include a flat list
 
@@ -79,34 +79,39 @@ Add `as_folder: true`, and the file becomes a folder with the `title` of that fi
 
 The folder has only a title. To give it a description or put it on the bookmarks bar, write the folder in the main file, with the `include` in its `items`.
 
-### Merge files without a main file
+### Build a part by itself
 
-To put separate files in one HTML file just once, name them on the command line and add `--merge`:
+A file can be a part of another and also have its own HTML:
 
-=== "work.yaml"
-
-    ```yaml
-    --8<-- "tests/usage/files/merge/work.yaml"
-    ```
-
-=== "home.yaml"
+=== "bookmarks.yaml"
 
     ```yaml
-    --8<-- "tests/usage/files/merge/home.yaml"
+    --8<-- "tests/usage/files/parts/bookmarks.yaml"
     ```
+
+=== "links/python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/parts/links/python.yaml"
+    ```
+
+You can now build either one, or both:
 
 ```console
-$ bmac build --merge merge/work.yaml merge/home.yaml --output all.html
-wrote all.html
+$ bmac build parts/bookmarks.yaml parts/links/python.yaml
+wrote parts/bookmarks.html
+wrote parts/links/python.html
 ```
 
-`all.html` has the three bookmarks in one list, in the order in which you name the files. It is the same as building a file with an `include` for each, so a URL that is in both files is an error.
+The bookmarks in `python.html` are in a folder Python Guild, because of `root`. In `bookmarks.html` they are in the folder Python, because settings count only in the file that you build:
 
-- `--output` is required, because no file is the main one.
-- `--root "All"` puts everything in one folder.
-- Settings in the files, such as `output` and `rules`, are left out. If you need `rules`, write a main file.
+| Key in the included file | What happens |
+| --- | --- |
+| `output`, `root` | Used only when you build that file |
+| `rules` | The same. The main file decides for the whole collection |
+| `title` | Used only with [`as_folder`](#use-one-file-per-folder) |
 
-If you do this more than once, a main file is easier: you can review it, and a git hook can build it. To see whether the HTML is still up to date, run `bmac check` with the same options.
+So if `python.yaml` accepts an extra URL scheme in its `rules`, the main file has to accept it too.
 
 ### Find a mistake in an included file
 
@@ -138,3 +143,32 @@ mistake/bookmarks.yaml: error: items[1].include: in web.yaml: items[0].url: dupl
 Read it from left to right. The second entry of `bookmarks.yaml` includes `web.yaml`, and the first bookmark in there repeats the second one in `python.yaml`. Counting starts at 0. A duplicate of an entry in the file that you build says "in the main file".
 
 If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
+
+### Merge files without a main file
+
+To put separate files in one HTML file just once, name them on the command line and add `--merge`:
+
+=== "work.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/merge/work.yaml"
+    ```
+
+=== "home.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/merge/home.yaml"
+    ```
+
+```console
+$ bmac build --merge merge/work.yaml merge/home.yaml --output all.html
+wrote all.html
+```
+
+`all.html` has the three bookmarks in one list, in the order in which you name the files. It is the same as building a file with an `include` for each, so a URL that is in both files is an error.
+
+- `--output` is required, because no file is the main one.
+- `--root "All"` puts everything in one folder.
+- Settings in the files, such as `output` and `rules`, are left out. If you need `rules`, write a main file.
+
+If you do this more than once, a main file is easier: you can review it, and a git hook can build it. To see whether the HTML is still up to date, run `bmac check` with the same options.

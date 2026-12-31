@@ -5,6 +5,9 @@ that file, which is read relative to the including file. A flat file gives the f
 that its ``bookmarks`` name. Included files can include others. With ``as_folder: true``
 next to ``include``, the file becomes one folder instead, named by its own title. Cycles,
 missing files and invalid included files fail with the location of the ``include`` entry.
+
+Settings such as ``output`` and ``rules`` count only in the file that is built, so an
+included file can have its own without changing the whole collection.
 """
 
 from __future__ import annotations
@@ -21,7 +24,6 @@ from bmac.model import BookmarkFile
 INCLUDE = "include"
 AS_FOLDER = "as_folder"
 _LISTS = frozenset({"items", "bookmarks"})
-_ALLOWED_IN_INCLUDED = _LISTS | {"title", "toolbar_folder"}
 
 
 class TreeLoader(Protocol):
@@ -77,9 +79,8 @@ class _Resolver:
             data = loader.load(self.read_text(target))
         except FormatError as exc:
             raise ValidationError((Issue(where, f"in {target.name}: {exc}"),)) from None
-        extra = sorted(set(data) - _ALLOWED_IN_INCLUDED) if isinstance(data, Mapping) else []
-        if not isinstance(data, Mapping) or _LISTS.isdisjoint(data) or extra:
-            msg = f"{target.name} must hold only items or bookmarks (and a title) to be included"
+        if not isinstance(data, Mapping) or _LISTS.isdisjoint(data):
+            msg = f"{target.name} needs a list of items or bookmarks to be included"
             raise ValidationError((Issue(where, msg),))
         try:
             model, places = self.model(data, target, (*stack, resolved))
@@ -89,6 +90,7 @@ class _Resolver:
                 for issue in exc.issues
             )
             raise ValidationError(located) from None
+        # Its settings are left behind, as they are for when this file is built by itself
         items: list[Any] = to_authored(model)["items"]
         if not as_folder:
             return items, places
