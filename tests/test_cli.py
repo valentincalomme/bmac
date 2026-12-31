@@ -201,3 +201,16 @@ def test_an_invalid_source_fails_every_command_that_reads_it(
     source = _write(tmp_path, "items:\n  - A: https://a.example\n  - B: https://a.example\n")
     assert main([command, str(source)]) == 1
     assert "items[1].url: duplicate of items[0]" in capsys.readouterr().err
+
+
+def test_convert_only_replaces_a_file_when_asked(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The file may hold edits and comments that a new conversion would lose."""
+    out = _write(tmp_path, "# My notes\nitems: []\n")
+    command = ["convert", str(FIXTURES / "chrome.html"), str(out)]
+    assert main(command) == 1
+    assert "add --force to replace it" in capsys.readouterr().err
+    assert out.read_text(encoding="utf-8").startswith("# My notes")
+    assert main([*command, "--force"]) == 0
+    assert "Bookmarks bar" in out.read_text(encoding="utf-8")

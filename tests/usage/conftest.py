@@ -15,6 +15,8 @@ def workdir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A scratch copy of tests/usage/files, made the current directory."""
     target = tmp_path / "work"
     shutil.copytree(FILES, target)
-    (target / "bookmarks.html").unlink(missing_ok=True)
+    # The commands in the docs make these, and convert refuses to replace a file
+    (target / "bookmarks.html").unlink()
+    (target / "imported.yaml").unlink()
     monkeypatch.chdir(target)
     return target

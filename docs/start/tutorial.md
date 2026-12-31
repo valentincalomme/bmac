@@ -43,7 +43,7 @@ Commit both files. People who only want the bookmarks can then download the HTML
 
 ## 4. Build with every commit
 
-Someone will edit the YAML and forget to build. A git hook does it for them. The hooks look for a file called `bookmarks.yaml`, so rename yours, and add this file:
+Someone will edit the YAML and forget to build. A git hook does it for them. The hooks look for a file called `bookmarks.yaml`, so rename yours, or [tell them its name](../guides/automate.md#use-other-file-names). Then add this file:
 
 ```yaml title=".pre-commit-config.yaml"
 --8<-- "tests/usage/files/pre-commit-config.yaml:1:5"

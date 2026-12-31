@@ -49,8 +49,8 @@ lint:
     uv run actionlint
     uv run ast-grep scan --rule .config/ast-grep.yml src tests docs/commands.py
     just --fmt --check
-    @# deadlink is a program that bmac starts, so nothing imports it
-    uv run deptry src --per-rule-ignores DEP002=deadlink
+    @# lychee is a program that bmac starts, so nothing imports it
+    uv run deptry src --per-rule-ignores DEP002=lychee-bin
     uv run ruff check --no-fix src tests docs/commands.py
     uv run ruff format --check src tests docs/commands.py
     uv run rumdl check .
@@ -142,6 +142,11 @@ docs:
 [group("docs")]
 serve-docs:
     uv run python -m zensical serve
+
+# Find dead links in the documentation and the README, on the internet too
+[group("docs")]
+links: docs
+    uv run lychee --config .config/lychee.toml --remap "^https://valentincalomme.github.io/bmac file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md
 
 # Build the package, slim the wheel, try it on its own, and check how PyPI will show it
 [group("release")]
