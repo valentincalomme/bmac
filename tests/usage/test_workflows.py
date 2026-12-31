@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 from operator import itemgetter
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,23 @@ def test_pre_commit_example_uses_published_hooks() -> None:
     used = {line.split("id:")[1].strip() for line in text.splitlines() if "- id:" in line}
     assert used == {"bmac-build", "bmac-check", "bmac-validate"}
     assert used <= published
+
+
+def test_hooks_for_parts_build_both_the_part_and_the_whole(workdir: Path) -> None:
+    """When a part changes, its own HTML and that of the main file have to follow."""
+    [repo] = _load(FILES / "parts-hooks.yaml")["repos"]
+    parts, everything = repo["hooks"]
+    assert [parts["id"], everything["id"]] == ["bmac-build", "bmac-build"]
+    changed = "links/python.yaml"
+    assert re.search(parts["files"], changed)
+    assert re.search(everything["files"], changed)
+    assert not re.search(parts["files"], "bookmarks.yaml")
+    assert re.search(everything["files"], "bookmarks.yaml")
+    shutil.copytree(FILES / "parts", workdir, dirs_exist_ok=True)
+    assert main(["build", changed]) == 0
+    assert main(["build", *everything["args"]]) == 0
+    for output in ("links/python.html", "bookmarks.html"):
+        assert "Pydantic" in (workdir / output).read_text(encoding="utf-8"), output
 
 
 def test_workflow_example_uses_real_action_inputs() -> None:

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from bmac import Bookmark, Folder, Separator, ValidationError, read_file
+from bmac import Bookmark, Folder, Separator, ValidationError, check, read_file
 
 
 def _write(folder: Path, name: str, text: str) -> Path:
@@ -37,6 +37,48 @@ def test_include_splices_items_in_place(tmp_path: Path) -> None:
     )
 
 
+class TestSettingsOfAnIncludedFile:
+    """A file can have its own settings, and they count only when you build it by itself."""
+
+    @pytest.mark.parametrize(
+        "setting",
+        [
+            "title: Part",
+            "output: part.html",
+            "root: Team",
+            "rules: {duplicates: allow, schemes: [https, obsidian]}",
+        ],
+    )
+    def test_they_change_nothing_in_the_main_file(self, tmp_path: Path, setting: str) -> None:
+        items = "items:\n  - A: https://a.example\n"
+        source = _write(tmp_path, "top.yaml", "title: Top\nitems:\n  - include: part.yaml\n")
+        _write(tmp_path, "part.yaml", items)
+        without = read_file(source)
+        _write(tmp_path, "part.yaml", f"{setting}\n{items}")
+        assert read_file(source) == without
+
+    def test_the_main_file_decides_which_schemes_are_accepted(self, tmp_path: Path) -> None:
+        """Otherwise a part could relax the rules for everyone without the main file saying so."""
+        text = "rules: {schemes: [obsidian]}\nitems:\n  - Note: obsidian://open\n"
+        part = _write(tmp_path, "part.yaml", text)
+        top = _write(tmp_path, "top.yaml", "items:\n  - include: part.yaml\n")
+        assert check(read_file(part)) == ()
+        [issue] = check(read_file(top))
+        assert "rules.schemes of the file you build" in issue.message
+
+    def test_stricter_rules_do_not_spread_either(self, tmp_path: Path) -> None:
+        text = "rules: {schemes: [https]}\nitems:\n  - A: https://a.example\n"
+        _write(tmp_path, "part.yaml", text)
+        top = "items:\n  - B: http://b.example\n  - include: part.yaml\n"
+        assert check(read_file(_write(tmp_path, "top.yaml", top))) == ()
+
+    def test_unknown_keys_are_still_refused(self, tmp_path: Path) -> None:
+        _write(tmp_path, "part.yaml", "colour: blue\nitems: []\n")
+        source = _write(tmp_path, "top.yaml", "items:\n  - include: part.yaml\n")
+        with pytest.raises(ValidationError, match=r"in part\.yaml: colour"):
+            read_file(source)
+
+
 def test_nested_includes_are_relative_to_each_file(tmp_path: Path) -> None:
     _write(tmp_path, "a/b/leaf.yaml", "items:\n  - Leaf: https://leaf.example\n")
     _write(tmp_path, "a/middle.yaml", "items:\n  - include: b/leaf.yaml\n")
@@ -65,7 +107,7 @@ def test_errors_after_an_include_keep_their_written_index(tmp_path: Path) -> Non
         ({"part.yaml": "items:\n  - include: top.yaml\n"}, "include cycle"),
         ({"part.yaml": "items:\n  - bad entry\n"}, "in part.yaml: items[0]"),
         ({"part.yaml": "items: [unclosed\n"}, "in part.yaml: invalid YAML"),
-        ({"part.yaml": "rules: {duplicates: allow}\nitems: []\n"}, "must hold only items"),
+        ({"part.yaml": "- A: https://a.example\n"}, "must be a mapping with an items list"),
     ],
 )
 def test_include_errors_point_at_the_include(
@@ -100,7 +142,7 @@ def test_an_included_file_uses_the_nested_layout(tmp_path: Path) -> None:
     """A flat file has folders of its own, so it is unclear where they would go."""
     _write(tmp_path, "part.yaml", "bookmarks:\n  - A: https://a.example\n")
     source = _write(tmp_path, "top.yaml", "items:\n  - include: part.yaml\n")
-    with pytest.raises(ValidationError, match="must hold only items"):
+    with pytest.raises(ValidationError, match="must be a mapping with an items list"):
         read_file(source)
 
 
