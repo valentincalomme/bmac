@@ -36,3 +36,9 @@ def test_example_builds_the_documented_html(workdir: Path) -> None:
     assert main(["build", "bookmarks.yaml", "-o", "built.html"]) == 0
     expected = (FILES / "bookmarks.html").read_text(encoding="utf-8")
     assert Path("built.html").read_text(encoding="utf-8") == expected
+
+
+def test_the_example_of_one_spelling_gives_the_file_that_the_guide_shows(workdir: Path) -> None:
+    assert main(["fmt", "--urls", "spelling.yaml"]) == 0
+    fixed = (FILES / "spelling-fixed.yaml").read_text(encoding="utf-8")
+    assert (workdir / "spelling.yaml").read_text(encoding="utf-8") == fixed

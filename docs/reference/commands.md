@@ -73,6 +73,8 @@ Rewrites YAML files in one fixed layout, so that a diff only shows real changes.
 
 {{ options("fmt") }}
 
+[Write every URL the same way](../guides/rules.md#write-every-url-the-same-way) shows what `--urls` changes.
+
 There are good general formatters for TOML and JSON, so this is only for YAML.
 
 ## links

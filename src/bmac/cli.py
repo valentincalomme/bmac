@@ -117,6 +117,12 @@ def _parser() -> argparse.ArgumentParser:
     fmt.add_argument(
         "--check", action="store_true", help="fail if a file would change, and write nothing"
     )
+    fmt.add_argument(
+        "--urls",
+        action="store_true",
+        help="also write each URL as a browser does, such as https://example.org/ for "
+        "https://Example.org:443",
+    )
 
     validate = commands.add_parser("validate", help="check source files without building")
     validate.add_argument("sources", nargs="+", type=Path, metavar="SOURCE")
@@ -317,7 +323,7 @@ def _fmt(args: argparse.Namespace) -> int:
             raise UnsupportedFormatError(msg)
         try:
             text = read_text(source)
-            results.append((source, text, format_yaml(text)))
+            results.append((source, text, format_yaml(text, urls=args.urls)))
         except FormatError as exc:
             print(f"{source}: error: {exc}", file=sys.stderr)
             failed = True
@@ -326,7 +332,8 @@ def _fmt(args: argparse.Namespace) -> int:
     changed = [(source, new) for source, old, new in results if new != old]
     for source, new in changed:
         if args.check:
-            print(f"{source} would change; run: bmac fmt {source}", file=sys.stderr)
+            command = "bmac fmt --urls" if args.urls else "bmac fmt"
+            print(f"{source} would change; run: {command} {source}", file=sys.stderr)
         else:
             source.write_text(new, encoding="utf-8", newline="\n")
             print(f"formatted {source}")

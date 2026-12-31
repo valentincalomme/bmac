@@ -43,6 +43,35 @@ $ bmac validate duplicates-warning.yaml
 
 bmac only ignores differences that a browser ignores too. `http` and `https`, or an address with and without `www.`, count as different URLs. [Validation](../reference/validation.md#the-same-url-written-differently) has the full list. The HTML always has each URL as you wrote it.
 
+### Write every URL the same way
+
+`bmac fmt --urls` removes those differences from a YAML file, so that everyone's URLs look the same. It needs `bmac[fmt]`.
+
+=== "Before"
+
+    ```yaml title="spelling.yaml"
+    --8<-- "tests/usage/files/spelling.yaml"
+    ```
+
+=== "After"
+
+    ```yaml title="spelling.yaml"
+    --8<-- "tests/usage/files/spelling-fixed.yaml"
+    ```
+
+```console
+$ bmac fmt --urls spelling.yaml
+formatted spelling.yaml
+```
+
+Your browser makes the same changes when it opens a URL, so this can't break a link. Comments and quotes stay. Duplicates stay too, because only you know which one to remove.
+
+To do this with every commit, add the option to the [hook](automate.md#build-with-every-commit):
+
+```yaml title=".pre-commit-config.yaml"
+--8<-- "tests/usage/files/urls-hook.yaml"
+```
+
 ## Choose the kinds of URLs
 
 The part before the colon of a URL is its scheme. To accept nothing but https, list only that one:
