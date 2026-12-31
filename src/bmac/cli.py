@@ -42,7 +42,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_build_options(up_to_date)
 
     links = commands.add_parser(
-        "links", help="check that every URL still answers (needs the links extra: deadlink)"
+        "links", help="check that every URL still answers (needs the links extra)"
     )
     links.add_argument("sources", nargs="+", type=Path, metavar="SOURCE")
 

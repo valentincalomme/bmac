@@ -49,8 +49,8 @@ lint:
     uv run actionlint
     uv run ast-grep scan --rule .config/ast-grep.yml src tests
     just --fmt --check
-    @# deadlink is a program that bmac starts, so nothing imports it
-    uv run deptry src --per-rule-ignores DEP002=deadlink
+    @# lychee is a program that bmac starts, so nothing imports it
+    uv run deptry src --per-rule-ignores DEP002=lychee-bin
     uv run ruff check --no-fix src tests
     uv run ruff format --check src tests
     uv run rumdl check .
