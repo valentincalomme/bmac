@@ -6,6 +6,7 @@ import argparse
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import replace
+from importlib.metadata import version
 from pathlib import Path
 
 from bmac import (
@@ -19,14 +20,15 @@ from bmac import (
     wrap_in_folder,
     write_file,
 )
-from bmac._build import Status, Target, plan_build
+from bmac._build import Status, Target, plan_build, refuse_shared_outputs
 from bmac._files import INPUT_FORMATS
-from bmac.errors import ValidationError
+from bmac.errors import OutputError, ValidationError
 from bmac.model import BookmarkFile
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bmac", description="Bookmarks as code.")
+    parser.add_argument("--version", action="version", version=f"bmac {version('bmac')}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     build = commands.add_parser("build", help="validate source files and write browser HTML")
@@ -41,7 +43,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_build_options(up_to_date)
 
     links = commands.add_parser(
-        "links", help="check that every URL still answers (needs the links extra: deadlink)"
+        "links", help="check that every URL still answers (needs the links extra)"
     )
     links.add_argument("sources", nargs="+", type=Path, metavar="SOURCE")
 
@@ -59,6 +61,9 @@ def _parser() -> argparse.ArgumentParser:
     convert.add_argument("output", type=Path, help="e.g. bookmarks.yaml")
     convert.add_argument(
         "--keep-icons", action="store_true", help="keep embedded favicons (dropped by default)"
+    )
+    convert.add_argument(
+        "-f", "--force", action="store_true", help="replace the output if it already exists"
     )
     convert.add_argument(
         "--on-error",
@@ -119,7 +124,10 @@ def _targets(args: argparse.Namespace) -> list[Target] | None:
             valid = False
             continue
         targets.append(plan_build(source, model, output=args.output, root=args.root))
-    return targets if valid else None
+    if not valid:
+        return None
+    refuse_shared_outputs(args.sources, targets)
+    return targets
 
 
 def _build(args: argparse.Namespace) -> int:
@@ -158,6 +166,10 @@ def _report_skipped(issue: Issue) -> None:
 
 
 def _convert(args: argparse.Namespace) -> int:
+    # Someone may have edited it by hand, and no format keeps the comments
+    if args.output.exists() and not args.force:
+        msg = f"{args.output} already exists; add --force to replace it"
+        raise OutputError(msg)
     on_skip = _report_skipped if args.on_error == "skip" else None
     model = read_file(args.input, args.input_format, on_skip=on_skip)
     write_file(model, args.output, icons=args.keep_icons, dates=not args.strip_dates)

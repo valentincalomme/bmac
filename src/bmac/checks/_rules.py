@@ -30,6 +30,29 @@ def _schemes(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue
             )
 
 
+def _page(url: str) -> tuple[str, ...]:
+    """The URL without differences that never matter: capitals in the host, and an empty path."""
+    parts = urlsplit(url)
+    if not parts.netloc:
+        return (url,)
+    # A user name and password come before the host, and there capitals do matter
+    user, at, host = parts.netloc.rpartition("@")
+    netloc = user + at + host.lower()
+    return (parts.scheme, netloc, parts.path or "/", parts.query, parts.fragment)
+
+
+def _near_duplicates(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
+    first_seen: dict[tuple[str, ...], tuple[str, str]] = {}
+    for entry in located:
+        if not isinstance(entry.item, Bookmark):
+            continue
+        url = entry.item.url
+        path, first = first_seen.setdefault(_page(url), (entry.path, url))
+        if url != first:
+            message = f"the same page as {path}, written as {first}"
+            yield Issue(f"{entry.path}.url", message, Severity.WARNING)
+
+
 def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     severity = Severity.WARNING if root.allow_duplicates else Severity.ERROR
     first_seen: dict[str, str] = {}
@@ -58,7 +81,7 @@ def _toolbar(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issu
         yield Issue(entry.path, f"only one folder can be the toolbar; {toolbars[0].path} is")
 
 
-RULES: tuple[Rule, ...] = (_schemes, _duplicates, _empty_folders, _toolbar)
+RULES: tuple[Rule, ...] = (_schemes, _duplicates, _near_duplicates, _empty_folders, _toolbar)
 
 
 def check(root: BookmarkFile) -> tuple[Issue, ...]:

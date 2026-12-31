@@ -6,6 +6,7 @@
 [![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fbmac%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/bmac/blob/main/pyproject.toml)
 [![Status](https://img.shields.io/pypi/status/bmac)](https://pypi.org/project/bmac/)
 [![Downloads per month](https://img.shields.io/pypi/dm/bmac)](https://pypistats.org/packages/bmac)
+[![Used by](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpackages.ecosyste.ms%2Fapi%2Fv1%2Fregistries%2Fpypi.org%2Fpackages%2Fbmac&query=%24.dependent_repos_count&suffix=%20repositories&label=used%20by&color=blue)](https://github.com/valentincalomme/bmac/network/dependents)
 [![License: MIT](https://img.shields.io/github/license/valentincalomme/bmac)](https://github.com/valentincalomme/bmac/blob/main/LICENSE)
 [![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Fbmac%2Fbadge.json)](https://github.com/valentincalomme/slimify)
 
@@ -93,7 +94,7 @@ In GitHub Actions, this fails when someone changed the source without building i
 - `bmac validate` finds duplicates, empty folders, unknown keys and unusable URLs, and says where each one is.
 - `bmac convert` reads a browser's HTML export, or Chrome's own `Bookmarks` file, and converts between all formats.
 - `bmac diff` shows what was added, removed, moved or renamed since your last import.
-- `bmac links` finds dead links. It needs `bmac[links]`, which installs [deadlink](https://pypi.org/project/deadlink/), a separate program that is not open source.
+- `bmac links` finds dead links. It needs `bmac[links]`, which installs [lychee](https://lychee.cli.rs).
 - Everything also works [from Python](https://valentincalomme.github.io/bmac/reference/python/), with types.
 
 ## What to expect

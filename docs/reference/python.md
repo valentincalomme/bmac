@@ -45,7 +45,7 @@ Reading raises `ValidationError` with every problem found, each with its path:
 | `read_file(path, on_skip=...)` | Leaves invalid bookmarks out of a browser export, and calls your function with the `Issue` of each |
 | `read_file(path, "chrome-json")` | Reads Chrome's `Bookmarks` file, which has no extension |
 | `check` | Collection-wide rules; returns `Issue`s with a path, message and `Severity` |
-| `check_links` | Run deadlink on files; returns its exit code (needs `bmac[links]`) |
+| `check_links` | Run lychee on the bookmarks in files; returns its exit code (needs `bmac[links]`) |
 | `diff` | Compare two collections by URL; returns `Change`s with a `ChangeKind` |
 | `wrap_in_folder` | Put every top-level item in one folder |
 | `BmacError`, `FormatError`, `ValidationError`, `UnsupportedFormatError`, `MissingToolError` | Errors |

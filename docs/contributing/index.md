@@ -24,6 +24,7 @@ just check     # runs the linters, type checker and tests
 | `just test-on 3.11` | Runs the tests on another Python version, in an environment of its own |
 | `just explore` | Runs the property tests with thousands of new examples |
 | `just serve-docs` | Shows this site while you work on it |
+| `just links` | Finds dead links, also on other sites. This runs every week, and not on each pull request |
 | `just ci` | Runs what CI runs, except for the other systems and Python versions |
 
 ## Find your way
