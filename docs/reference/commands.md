@@ -103,7 +103,7 @@ If a file has errors, bmac shows those and doesn't start lychee. [Find dead link
 
 ## skill
 
-Writes instructions for AI agents to `.agents/skills` and `.claude/skills` in the current folder. It replaces what it wrote earlier, and stops if one of the files is your own.
+Writes instructions for AI agents to `.agents/skills` and `.claude/skills` in the current folder. It replaces what it wrote earlier, and stops if one of the files is your own or a link.
 
 ```sh
 bmac skill

@@ -78,6 +78,27 @@ class TestWritingItToAProject:
         assert own.read_text(encoding="utf-8") == "My own advice"
         assert not Path(self.copies[0]).exists()
 
+    @pytest.mark.parametrize("linked", ["bmac", "bmac/SKILL.md"])
+    @pytest.mark.parametrize("folder", [".agents/skills", ".claude/skills"])
+    def test_never_writes_through_a_link(
+        self, folder: str, linked: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """Library Skills links to the installed package, which may be another version."""
+        installed = tmp_path / "site-packages" / "bmac"
+        installed.mkdir(parents=True)
+        original = f"{TEXT}Of another version"
+        (installed / "SKILL.md").write_text(original, encoding="utf-8")
+        link = Path(folder, linked)
+        link.parent.mkdir(parents=True)
+        target = installed if linked == "bmac" else installed / "SKILL.md"
+        link.symlink_to(target, target_is_directory=target.is_dir())
+
+        assert main(["skill"]) == 1
+        assert "is a link" in capsys.readouterr().err
+        assert (installed / "SKILL.md").read_text(encoding="utf-8") == original
+        copies = [Path(copy) for copy in self.copies]
+        assert [c for c in copies if c.exists() and not c.is_relative_to(folder)] == []
+
 
 class TestWhatItSaysIsTrue:
     """Everything that an agent could copy from it works."""

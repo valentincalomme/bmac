@@ -28,7 +28,7 @@ This is the whole text. The test suite runs its example and commands, as it does
 ## Other ways to find it
 
 - `bmac --help` ends with the address of this site and the place of the skill on your computer, for an agent in a project without the files.
-- If bmac is a dependency of your project, [Library Skills](https://library-skills.io) finds the skill in the package. `uvx library-skills` links to the skills of all your packages at once.
+- If bmac is a dependency of your project, [Library Skills](https://library-skills.io) finds the skill in the package. `uvx library-skills` links to the skills of all your packages at once. Use either that or `bmac skill`, which refuses to write through such a link.
 
 ## Don't rely on it alone
 
