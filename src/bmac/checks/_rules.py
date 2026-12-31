@@ -82,6 +82,17 @@ def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Is
         yield Issue(f"{entry.path}.url", f"duplicate of {where}{spelling}", severity)
 
 
+def _required(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
+    for entry in located:
+        if not isinstance(entry.item, Bookmark):
+            continue
+        for key in root.rules.require:
+            if not getattr(entry.item, key):
+                # The short form has no room for it, so say where it goes
+                message = f"no {key}, which rules.require asks for next to title and url"
+                yield Issue(entry.path, message)
+
+
 def _blank_titles(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     # Not an error, because browsers export bookmarks that are only an icon without a title
     for entry in located:
@@ -109,6 +120,7 @@ RULES: tuple[Rule, ...] = (
     _schemes,
     _url_lists,
     _duplicates,
+    _required,
     _blank_titles,
     _empty_folders,
     _toolbar,

@@ -14,6 +14,7 @@
 | URL that matches `rules.block_urls`, or nothing in `rules.allow_urls` | Error |
 | Pattern in those lists that bmac can't read | Error |
 | URL that appears twice, also when it is [written differently](#the-same-url-written-differently) | Error, or what `rules.duplicates` says |
+| Bookmark without a key that `rules.require` lists | Error |
 | Blank `title` | Warning |
 | Empty folder | Error |
 | More than one folder with `toolbar: true`, or one inside another folder | Error |

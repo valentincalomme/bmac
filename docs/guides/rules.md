@@ -7,8 +7,9 @@ bmac checks every bookmark, and refuses to build a file with errors. With `rules
 | [Have the same URL in two places](#allow-duplicates) | `duplicates` |
 | [Accept only https, or the links of an app](#choose-the-kinds-of-urls) | `schemes` |
 | [Limit bookmarks to some sites, or keep some out](#allow-or-block-sites) | `allow_urls` and `block_urls` |
+| [Have a description for every bookmark](#require-a-description) | `require` |
 
-They work the same in YAML, TOML and JSON, and in a [flat list](organizing.md#use-a-flat-list). `build`, `check` and `validate` all follow them, so a [hook or CI](automate.md) does too. If a file [includes others](organizing.md#build-a-part-by-itself), only the rules of the main file count.
+They work the same in YAML, TOML and JSON, and in a [flat list](organizing.md#use-a-flat-list). `build`, `check` and `validate` all follow them, so a [hook or CI](automate.md) does too. If a file [includes others](several-files.md#build-a-part-by-itself), only the rules of the main file count.
 
 ## Allow duplicates
 
@@ -86,3 +87,20 @@ $ bmac validate team-rules.yaml
 [URL patterns](../reference/format.md#url-patterns) explains everything that a pattern can do. To block a few sites and accept all others, leave out `allow_urls`.
 
 These rules catch mistakes. They can't stop a site from sending a visitor on to another one.
+
+## Require a description
+
+In a shared collection, a title often isn't enough to know what a link is for. This rule asks everyone to explain it:
+
+```yaml title="descriptions.yaml"
+--8<-- "tests/usage/files/descriptions.yaml"
+```
+
+```console
+$ bmac validate descriptions.yaml
+--8<-- "tests/usage/files/descriptions.txt"
+```
+
+The short form `Pydantic: https://docs.pydantic.dev` has no room for a description, so write that bookmark in full, as the first one.
+
+`require` accepts `description` and `tags`, so `require: [description, tags]` asks for both. It is only about bookmarks. Folders never need a description.

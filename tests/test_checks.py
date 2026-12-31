@@ -221,3 +221,34 @@ def test_an_unreadable_pattern_is_reported_at_its_own_place(load: Load) -> None:
     [(path, severity, message)] = _issues(load, source)
     assert (path, severity) == ("rules.block_urls[1]", Severity.ERROR)
     assert "'https://'" in message
+
+
+def test_a_missing_description_is_reported_at_the_bookmark(load: Load) -> None:
+    """A blank one says as little as none. Folders need no description."""
+    source = (
+        "rules: {require: [description]}\n"
+        "items:\n  - A: https://a.example\n  - title: Folder\n    items:\n"
+        "      - {title: B, url: 'https://b.example', description: ' '}\n"
+        "      - {title: C, url: 'https://c.example', description: What it is for}\n"
+    )
+    message = "no description, which rules.require asks for next to title and url"
+    assert _issues(load, source) == [
+        ("items[0]", Severity.ERROR, message),
+        ("items[1].items[0]", Severity.ERROR, message),
+    ]
+
+
+def test_each_missing_key_has_its_own_message(load: Load) -> None:
+    source = "rules: {require: [description, tags]}\nitems:\n  - A: https://a.example\n"
+    assert [message.split(",")[0] for _, _, message in _issues(load, source)] == [
+        "no description",
+        "no tags",
+    ]
+
+
+def test_only_keys_that_people_write_can_be_required(load: Load) -> None:
+    with pytest.raises(ValidationError) as caught:
+        load("rules: {require: [icon]}\nitems: []\n")
+    [issue] = caught.value.issues
+    assert issue.path == "rules.require[0]"
+    assert "'description' or 'tags'" in issue.message

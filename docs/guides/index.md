@@ -40,7 +40,7 @@ Each guide answers one question. If bmac is new to you, [get started](../start/i
 
 - :lucide-list-checks:{ .lg .middle } **[Set rules](rules.md)**
 
-    Allow duplicates, accept only https, or limit bookmarks to some sites.
+    Allow duplicates, accept only https, limit bookmarks to some sites, or require a description.
 
 - :lucide-refresh-cw:{ .lg .middle } **[Use hooks and CI](automate.md)**
 
