@@ -22,7 +22,7 @@ You write bookmarks in a file, bmac checks it, and your browser imports the resu
     pip install bmac
     ```
 
-bmac runs on Python 3.11 to 3.15. Two features need an extra: `bmac[toml]` writes TOML files, and `bmac[links]` finds dead links.
+bmac runs on Python 3.11 to 3.15. Three features need an extra: `bmac[toml]` writes TOML files, `bmac[fmt]` formats YAML files, and `bmac[links]` finds dead links.
 
 ## Write some bookmarks
 

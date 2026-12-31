@@ -24,3 +24,11 @@
   entry: bmac validate
   language: python
   files: (^|/)bookmarks\.ya?ml$
+
+- id: bmac-fmt
+  name: format bookmarks (bmac)
+  description: Rewrite YAML bookmark sources in a fixed layout. Fails if any file changed.
+  entry: bmac fmt
+  language: python
+  files: (^|/)bookmarks\.ya?ml$
+  additional_dependencies: ["ruamel.yaml>=0.18"]

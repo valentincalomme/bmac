@@ -92,6 +92,13 @@ class TestReadme:
         assert shown, "the README shows no commands"
         assert [line for line in shown if line not in tested] == []
 
+    def test_formats_in_a_hook_with_the_library_of_the_extra(self) -> None:
+        [hook] = [
+            h for h in yaml.safe_load(read(".pre-commit-hooks.yaml")) if h["id"] == "bmac-fmt"
+        ]
+        extras = tomllib.loads(read("pyproject.toml"))["project"]["optional-dependencies"]
+        assert hook["additional_dependencies"] == extras["fmt"]
+
     def test_uses_hooks_and_inputs_that_exist(self) -> None:
         blocks = [
             yaml.safe_load(block)

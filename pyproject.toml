@@ -29,6 +29,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+fmt = ["ruamel.yaml>=0.18"]
 links = ["deadlink>=0.6"]
 toml = ["tomli-w>=1.0"]
 
@@ -69,6 +70,7 @@ test = [
     "hypothesis>=6.111.1",
     "pytest>=9.0",
     "pytest-cov>=7.0",
+    "ruamel.yaml>=0.18",
     "tomli-w>=1.0",
 ]
 

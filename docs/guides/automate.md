@@ -15,6 +15,7 @@ The hooks work with [prek](https://prek.j178.dev) and [pre-commit](https://pre-c
 | `bmac-build` | Checks the source and builds the HTML |
 | `bmac-check` | Fails if the HTML in the commit is missing or out of date |
 | `bmac-validate` | Only checks the source, for when you don't commit the HTML |
+| `bmac-fmt` | Rewrites YAML in one [fixed layout](../reference/commands.md#fmt), and fails if anything changed |
 
 ### Use other file names
 

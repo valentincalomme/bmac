@@ -50,4 +50,4 @@ def test_every_command_succeeds_in_order(workdir: Path) -> None:
 
 @pytest.mark.parametrize("line", COMMANDS)
 def test_commands_are_bmac_commands(line: str) -> None:
-    assert shlex.split(line)[1] in {"build", "check", "convert", "validate", "links"}
+    assert shlex.split(line)[1] in {"build", "check", "convert", "validate", "links", "fmt"}
