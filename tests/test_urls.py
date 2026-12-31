@@ -6,7 +6,7 @@ import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
-from bmac._urls import normalize_url
+from bmac._urls import comparable_url, normalize_url
 
 
 @pytest.mark.parametrize(
@@ -63,3 +63,43 @@ def test_everything_else_stays_because_it_can_be_another_page(url: str) -> None:
 def test_doing_it_twice_changes_nothing(url: str) -> None:
     once = normalize_url(url)
     assert normalize_url(once) == once
+
+
+PAGE = "https://a.example/docs"
+DIFFERENCES = [
+    pytest.param("http", "http://a.example/docs", id="http"),
+    pytest.param("www", "https://www.a.example/docs", id="www"),
+    pytest.param("trailing_slash", "https://a.example/docs/", id="slash at the end"),
+    pytest.param("fragment", "https://a.example/docs#top", id="fragment"),
+    pytest.param("tracking", "https://a.example/docs?UTM_source=x&gclid=1&fbclid", id="tracking"),
+]
+ALL = ("http", "www", "trailing_slash", "fragment", "tracking")
+
+
+@pytest.mark.parametrize(("name", "url"), DIFFERENCES)
+def test_a_difference_is_ignored_only_when_it_is_named(name: str, url: str) -> None:
+    others = [other for other in ALL if other != name]
+    assert comparable_url(url, [name]) == comparable_url(PAGE, [name])
+    assert comparable_url(url, others) != comparable_url(PAGE, others)
+
+
+def test_all_differences_can_be_ignored_together() -> None:
+    url = "http://www.a.example:80/docs/?utm_source=x#top"
+    assert comparable_url(url, ALL) == comparable_url(PAGE, ALL)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        pytest.param("https://a.example/docs?q=1&utm_source=x", id="the rest of a query"),
+        pytest.param("https://a.example/docs?my_utm_source=x", id="a name that contains utm_"),
+        pytest.param("https://wwwa.example/docs", id="a host that starts with www"),
+        pytest.param("https://docs.a.example/docs", id="another subdomain"),
+        pytest.param("https://a.example/Docs", id="capitals in the path"),
+        pytest.param("https://a.example:8443/docs", id="another port"),
+        pytest.param("ftp://a.example/docs", id="another scheme"),
+        pytest.param("mailto:docs@a.example", id="no host"),
+    ],
+)
+def test_other_differences_count_even_when_everything_is_ignored(url: str) -> None:
+    assert comparable_url(url, ALL) != comparable_url(PAGE, ALL)

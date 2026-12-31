@@ -150,14 +150,18 @@ Item = Annotated[Bookmark | Folder | Separator, Field(discriminator="type")]
 class Rules(_Node):
     """What a collection may contain.
 
-    ``duplicates`` says what to do with a URL that appears twice. ``schemes`` holds every
-    accepted URL scheme. ``None`` stands for the usual ones, plus ``javascript`` with a warning.
-    ``allow_urls`` and ``block_urls`` hold patterns such as ``example.org/docs``. A URL has to
-    match one of the first, if there are any, and none of the second. ``require`` names what
-    every bookmark needs besides a title and a URL.
+    ``duplicates`` says what to do with a URL that appears twice, and ``duplicates_ignore``
+    which differences between two URLs don't count. ``schemes`` holds every accepted URL scheme.
+    ``None`` stands for the usual ones, plus ``javascript`` with a warning. ``allow_urls`` and
+    ``block_urls`` hold patterns such as ``example.org/docs``. A URL has to match one of the
+    first, if there are any, and none of the second. ``require`` names what every bookmark needs
+    besides a title and a URL.
     """
 
     duplicates: Literal["error", "warning", "allow"] = "error"
+    duplicates_ignore: tuple[
+        Literal["http", "www", "trailing_slash", "fragment", "tracking"], ...
+    ] = ()
     schemes: tuple[str, ...] | None = None
     allow_urls: tuple[str, ...] = ()
     block_urls: tuple[str, ...] = ()

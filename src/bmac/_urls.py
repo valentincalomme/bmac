@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Container
 from typing import NamedTuple
 
 _DEFAULT_PORTS = {"http": 80, "https": 443, "ftp": 21}
@@ -47,6 +48,32 @@ def normalize_url(url: str) -> str:
         host += f":{int(port)}"
     path = _without_dots(path.replace("\\", "/") or "/")
     return f"{scheme}://{user}{host.lower()}{path}{rest}"
+
+
+_PAGE = re.compile(r"https?://(.*@)?([^/@]+)(/[^?#]*)(?:\?([^#]*))?(#.*)?", re.DOTALL)
+_TRACKING = re.compile(r"(utm_[^=]*|gclid|fbclid)(=.*)?", re.DOTALL | re.IGNORECASE)
+
+
+def comparable_url(url: str, ignore: Container[str]) -> str:
+    """The normal form without the differences to ignore. Only for comparing, never to open.
+
+    These often lead to the same page, but not always, so nothing is ignored unless asked.
+    """
+    normal = normalize_url(url)
+    found = _PAGE.fullmatch(normal)
+    if not found:
+        return normal
+    user, host, path, query, fragment = found.groups(default="")
+    scheme = "https" if "http" in ignore else normal.partition(":")[0]
+    if "www" in ignore:
+        host = host.removeprefix("www.")
+    if "trailing_slash" in ignore:
+        path = path.removesuffix("/")
+    if "tracking" in ignore:
+        query = "&".join(part for part in query.split("&") if not _TRACKING.fullmatch(part))
+    if "fragment" in ignore:
+        fragment = ""
+    return f"{scheme}://{user}{host}{path}?{query}{fragment}"
 
 
 class Address(NamedTuple):

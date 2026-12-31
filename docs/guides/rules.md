@@ -5,6 +5,7 @@ bmac checks every bookmark, and refuses to build a file with errors. With `rules
 | You want to | Rule |
 | --- | --- |
 | [Have the same URL in two places](#allow-duplicates) | `duplicates` |
+| [Find duplicates with small differences](#find-more-duplicates) | `duplicates_ignore` |
 | [Accept only https, or the links of an app](#choose-the-kinds-of-urls) | `schemes` |
 | [Limit bookmarks to some sites, or keep some out](#allow-or-block-sites) | `allow_urls` and `block_urls` |
 | [Have a description for every bookmark](#require-a-description) | `require` |
@@ -41,7 +42,32 @@ $ bmac validate duplicates-warning.yaml
 --8<-- "tests/usage/files/duplicates-warning.txt"
 ```
 
-bmac only ignores differences that a browser ignores too. `http` and `https`, or an address with and without `www.`, count as different URLs. [Validation](../reference/validation.md#the-same-url-written-differently) has the full list. The HTML always has each URL as you wrote it.
+bmac only ignores differences that a browser ignores too. `http` and `https`, or an address with and without `www.`, count as different URLs, unless you [say otherwise](#find-more-duplicates). [Validation](../reference/validation.md#the-same-url-written-differently) has the full list. The HTML always has each URL as you wrote it.
+
+### Find more duplicates
+
+A link from a newsletter or a chat often has extra parts, and still opens the page that you already have. `duplicates_ignore` names the differences that don't matter to you:
+
+```yaml title="same-page.yaml"
+--8<-- "tests/usage/files/same-page.yaml"
+```
+
+```console
+$ bmac validate same-page.yaml
+--8<-- "tests/usage/files/same-page.txt"
+```
+
+| Value | What counts as the same URL |
+| --- | --- |
+| `http` | `http://example.org` and `https://example.org` |
+| `www` | With and without `www.` |
+| `trailing_slash` | `/guide` and `/guide/` |
+| `fragment` | With and without `#chapter-2` |
+| `tracking` | With and without `gclid`, `fbclid` and everything that starts with `utm_` after the question mark |
+
+You can name several, and they then work together. They only apply to http and https. Everything else still makes another URL, such as another subdomain, port or search term. What happens to the duplicates that this finds is up to [`duplicates`](#allow-duplicates).
+
+On some sites, these are different pages. So nothing is ignored unless you ask for it, and bmac never rewrites a URL this way. Think twice about `fragment` if you bookmark chapters of a long page, or sites that put the whole address after the `#`.
 
 ### Write every URL the same way
 

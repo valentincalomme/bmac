@@ -1,0 +1,5 @@
+rules:
+  duplicates_ignore: [http, www, trailing_slash, tracking]
+items:
+  - Guide: https://example.org/guide
+  - Guide from the newsletter: http://www.example.org/guide/?utm_source=newsletter

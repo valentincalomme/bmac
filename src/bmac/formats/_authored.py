@@ -172,6 +172,7 @@ def _item(item: Item, *, icons: bool, dates: bool) -> object:
 def _rules(rules: Rules) -> dict[str, Any]:
     out: dict[str, Any] = {}
     _put(out, "duplicates", rules.duplicates, "error")
+    _put(out, "duplicates_ignore", rules.duplicates_ignore, ())
     _put(out, "schemes", rules.schemes)
     _put(out, "allow_urls", rules.allow_urls, ())
     _put(out, "block_urls", rules.block_urls, ())

@@ -27,6 +27,7 @@ These keys go under `rules`. [Set rules](../guides/rules.md) shows them in use, 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `duplicates` | `error` | What to do with a URL that appears twice: `error`, `warning`, or `allow` to say nothing |
+| `duplicates_ignore` | `[]` | Differences between URLs that don't count: `http`, `www`, `trailing_slash`, `fragment` and `tracking`. [The guide](../guides/rules.md#find-more-duplicates) explains each |
 | `schemes` | http, https, ftp, file, mailto and about | Every URL scheme to accept. Your list replaces the default |
 | `allow_urls` | `[]` | If there are any, every URL has to match one of these [patterns](#url-patterns) |
 | `block_urls` | `[]` | No URL may match one of these patterns, not even one that `allow_urls` accepts |

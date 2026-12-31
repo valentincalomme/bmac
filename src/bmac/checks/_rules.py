@@ -6,7 +6,7 @@ from collections.abc import Callable, Collection, Iterable, Iterator, MutableSeq
 from urllib.parse import urlsplit
 
 from bmac._places import Place, Places
-from bmac._urls import UrlPattern, address, normalize_url
+from bmac._urls import UrlPattern, address, comparable_url
 from bmac.checks._walk import Located, walk
 from bmac.errors import Issue, Severity
 from bmac.model import Bookmark, BookmarkFile, Folder
@@ -72,11 +72,12 @@ def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Is
     for entry in located:
         if not isinstance(entry.item, Bookmark):
             continue
-        url, normal = entry.item.url, normalize_url(entry.item.url)
-        if normal not in first_seen:
-            first_seen[normal] = (entry.place, url)
+        url = entry.item.url
+        page = comparable_url(url, root.rules.duplicates_ignore)
+        if page not in first_seen:
+            first_seen[page] = (entry.place, url)
             continue
-        place, first = first_seen[normal]
+        place, first = first_seen[page]
         where = place.seen_from(entry.place)
         spelling = "" if url == first else f", written as {first}"
         yield Issue(f"{entry.path}.url", f"duplicate of {where}{spelling}", severity)
