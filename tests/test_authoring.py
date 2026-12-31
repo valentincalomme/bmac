@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from bmac import Bookmark, Folder, FormatError, Separator, ValidationError, YamlFormat
+from bmac import Bookmark, Folder, FormatError, Item, Separator, ValidationError, YamlFormat
 from tests.conftest import Load
 
 
@@ -142,3 +142,23 @@ def test_attr_names_are_upper_cased(load: Load) -> None:
     assert bookmark.items[0] == Bookmark(
         title="A", url="https://a.example", attrs={"SHORTCUT": "s"}
     )
+
+
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        pytest.param(
+            "{type: bookmark, title: A, url: 'https://a.example'}",
+            Bookmark(title="A", url="https://a.example"),
+            id="bookmark",
+        ),
+        pytest.param("{type: folder, title: A}", Folder(title="A"), id="folder without items"),
+    ],
+)
+def test_entries_can_name_their_type(load: Load, entry: str, expected: Item) -> None:
+    assert load(f"items:\n  - {entry}\n").items == (expected,)
+
+
+def test_an_entry_with_too_little_says_what_is_expected(load: Load) -> None:
+    with pytest.raises(ValidationError, match="expected url"):
+        load("items:\n  - {title: A, tags: [b]}\n")

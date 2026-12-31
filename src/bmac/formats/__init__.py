@@ -2,18 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Protocol
+from bmac.formats._protocols import Reader, Writer
 
-from bmac.model import BookmarkFile
-
-
-class Reader(Protocol):
-    """Turns source text into a validated model."""
-
-    def read(self, text: str) -> BookmarkFile: ...
-
-
-class Writer(Protocol):
-    """Turns a model into text."""
-
-    def write(self, model: BookmarkFile) -> str: ...
+__all__ = ["Reader", "Writer"]

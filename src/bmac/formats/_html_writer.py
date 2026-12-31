@@ -6,6 +6,7 @@ written that the model does not hold, in particular no current timestamps.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from html import escape
@@ -25,7 +26,7 @@ def _timestamp(value: datetime) -> str:
     return str(int(value.timestamp()))
 
 
-def _attributes(pairs: list[tuple[str, str | None]], extra: dict[str, str]) -> str:
+def _attributes(pairs: Iterable[tuple[str, str | None]], extra: Mapping[str, str]) -> str:
     """Known attributes in a fixed order, then the preserved ones sorted by name."""
     known = [(name, value) for name, value in pairs if value is not None]
     names = {name for name, _ in known}
@@ -75,7 +76,7 @@ def _item(item: Item, pad: str) -> list[str]:
     return _bookmark(item, pad)
 
 
-def _list(items: tuple[Item, ...], pad: str) -> list[str]:
+def _list(items: Iterable[Item], pad: str) -> list[str]:
     inner = pad + _INDENT
     body = [line for item in items for line in _item(item, inner)]
     return [f"{pad}<DL><p>", *body, f"{pad}</DL><p>"]

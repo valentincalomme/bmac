@@ -27,7 +27,8 @@ class YamlFormat:
         try:
             data = yaml.safe_load(text)
         except yaml.YAMLError as exc:
-            raise FormatError(f"invalid YAML: {exc}") from None
+            msg = f"invalid YAML: {exc}"
+            raise FormatError(msg) from None
         return data
 
     def read(self, text: str) -> BookmarkFile:

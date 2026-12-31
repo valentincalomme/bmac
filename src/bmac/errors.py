@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -22,6 +23,7 @@ class Issue:
     severity: Severity = Severity.ERROR
 
     def __str__(self) -> str:
+        """Format the issue as one line, the way the command line prints it."""
         location = self.path or "<root>"
         return f"{self.severity}: {location}: {self.message}"
 
@@ -45,6 +47,7 @@ class OutputError(BmacError):
 class ValidationError(BmacError):
     """The source was readable but did not describe a valid bookmark file."""
 
-    def __init__(self, issues: tuple[Issue, ...]) -> None:
-        self.issues = issues
-        super().__init__("\n".join(str(issue) for issue in issues))
+    def __init__(self, issues: Iterable[Issue]) -> None:
+        """Keep the issues, and use them as the message too."""
+        self.issues = tuple(issues)
+        super().__init__("\n".join(str(issue) for issue in self.issues))

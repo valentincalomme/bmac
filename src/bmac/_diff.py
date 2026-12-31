@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -46,7 +46,7 @@ class _Seen:
     title: str
 
 
-def _bookmarks(items: Sequence[Item], folders: tuple[str, ...] = ()) -> Iterator[tuple[str, _Seen]]:
+def _bookmarks(items: Sequence[Item], folders: Collection[str] = ()) -> Iterator[tuple[str, _Seen]]:
     for item in items:
         if isinstance(item, Folder):
             yield from _bookmarks(item.items, (*folders, item.title))

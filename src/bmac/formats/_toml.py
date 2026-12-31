@@ -17,7 +17,9 @@ from bmac.model import BookmarkFile
 
 def _tomli_w() -> ModuleType:
     try:
-        import tomli_w  # noqa: PLC0415  (optional dependency, imported on demand)
+        # An optional dependency, so everything except writing TOML has to work without it
+        # ruff: ignore[import-outside-top-level]
+        import tomli_w
     except ImportError:
         msg = "writing TOML needs the toml extra: pip install 'bmac[toml]'"
         raise UnsupportedFormatError(msg) from None
@@ -36,7 +38,8 @@ class TomlFormat:
         try:
             data = tomllib.loads(text)
         except tomllib.TOMLDecodeError as exc:
-            raise FormatError(f"invalid TOML: {exc}") from None
+            msg = f"invalid TOML: {exc}"
+            raise FormatError(msg) from None
         return data
 
     def read(self, text: str) -> BookmarkFile:

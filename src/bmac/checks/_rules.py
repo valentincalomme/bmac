@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from urllib.parse import urlsplit
 
 from bmac.checks._walk import Located, walk
@@ -12,10 +12,10 @@ from bmac.model import Bookmark, BookmarkFile, Folder
 ALLOWED_SCHEMES = frozenset({"http", "https", "ftp", "file", "mailto", "about"})
 """Schemes accepted without configuration. ``javascript`` is accepted with a warning."""
 
-Rule = Callable[[BookmarkFile, tuple[Located, ...]], Iterator[Issue]]
+Rule = Callable[[BookmarkFile, Collection[Located]], Iterator[Issue]]
 
 
-def _schemes(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue]:
+def _schemes(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     allowed = ALLOWED_SCHEMES | {scheme.lower() for scheme in root.allow_schemes}
     for entry in located:
         if not isinstance(entry.item, Bookmark):
@@ -30,7 +30,7 @@ def _schemes(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue
             )
 
 
-def _duplicates(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue]:
+def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     severity = Severity.WARNING if root.allow_duplicates else Severity.ERROR
     first_seen: dict[str, str] = {}
     for entry in located:
@@ -43,13 +43,13 @@ def _duplicates(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Is
             first_seen[url] = entry.path
 
 
-def _empty_folders(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue]:
+def _empty_folders(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     for entry in located:
         if isinstance(entry.item, Folder) and not entry.item.items:
             yield Issue(entry.path, f"folder {entry.item.title!r} is empty")
 
 
-def _toolbar(root: BookmarkFile, located: tuple[Located, ...]) -> Iterator[Issue]:
+def _toolbar(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     toolbars = [e for e in located if isinstance(e.item, Folder) and e.item.toolbar]
     for entry in toolbars:
         if entry.depth > 0:

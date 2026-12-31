@@ -1,3 +1,5 @@
+"""Fixtures for the examples that the documentation shows."""
+
 from __future__ import annotations
 
 import shutil

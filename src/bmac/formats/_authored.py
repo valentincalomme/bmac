@@ -12,7 +12,7 @@ Errors are reported with paths into the authored structure, such as ``items[1].i
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping, MutableMapping, MutableSequence
 from typing import Any
 
 import pydantic
@@ -34,7 +34,7 @@ def _is_shorthand(entry: Mapping[Any, Any]) -> bool:
     return title_ok and str(key) not in _FIELDS and isinstance(value, str)
 
 
-def _normalize_entry(entry: object, path: str, issues: list[Issue]) -> object:
+def _normalize_entry(entry: object, path: str, issues: MutableSequence[Issue]) -> object:
     """Rewrite one authored entry into the model's tagged form, collecting shape errors."""
     if entry == SEPARATOR:
         return {"type": "separator"}
@@ -44,7 +44,9 @@ def _normalize_entry(entry: object, path: str, issues: list[Issue]) -> object:
     return entry
 
 
-def _normalize_mapping(entry: Mapping[Any, Any], path: str, issues: list[Issue]) -> object:
+def _normalize_mapping(
+    entry: Mapping[Any, Any], path: str, issues: MutableSequence[Issue]
+) -> object:
     if "type" in entry:
         return _with_items(dict(entry), path, issues)
     has_url, has_items = "url" in entry, "items" in entry
@@ -62,7 +64,9 @@ def _normalize_mapping(entry: Mapping[Any, Any], path: str, issues: list[Issue])
     return entry
 
 
-def _with_items(node: dict[str, Any], path: str, issues: list[Issue]) -> dict[str, Any]:
+def _with_items(
+    node: MutableMapping[str, Any], path: str, issues: MutableSequence[Issue]
+) -> MutableMapping[str, Any]:
     if "items" not in node:
         return node
     items = node["items"]
@@ -78,7 +82,7 @@ def _with_items(node: dict[str, Any], path: str, issues: list[Issue]) -> dict[st
     return node
 
 
-def _format_loc(loc: tuple[int | str, ...]) -> str:
+def _format_loc(loc: Iterable[int | str]) -> str:
     parts: list[str] = []
     previous: int | str | None = None
     for element in loc:
@@ -113,7 +117,7 @@ def from_authored(data: object) -> BookmarkFile:
         raise ValidationError(located) from None
 
 
-def _put(out: dict[str, Any], key: str, value: object, default: object = None) -> None:
+def _put(out: MutableMapping[str, Any], key: str, value: object, default: object = None) -> None:
     if value != default:
         out[key] = list(value) if isinstance(value, tuple) else value
 
@@ -135,7 +139,7 @@ def _bookmark(item: Bookmark, *, icons: bool, dates: bool) -> object:
 
 def _folder(item: Folder, *, icons: bool, dates: bool) -> dict[str, Any]:
     out: dict[str, Any] = {"title": item.title}
-    _put(out, "toolbar", item.toolbar, False)
+    _put(out, "toolbar", item.toolbar, default=False)
     _put(out, "description", item.description)
     if dates:
         _put(out, "add_date", item.add_date)
@@ -159,7 +163,7 @@ def to_authored(model: BookmarkFile, *, icons: bool = True, dates: bool = True) 
     _put(out, "output", model.output)
     _put(out, "root", model.root)
     _put(out, "allow_schemes", model.allow_schemes, ())
-    _put(out, "allow_duplicates", model.allow_duplicates, False)
+    _put(out, "allow_duplicates", model.allow_duplicates, default=False)
     out["items"] = [_item(item, icons=icons, dates=dates) for item in model.items]
     return out
 

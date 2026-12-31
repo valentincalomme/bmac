@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 from bmac import Bookmark, BookmarkFile, Folder, HtmlWriter, wrap_in_folder
 from tests.conftest import Load
 
@@ -65,3 +67,9 @@ def test_wrap_in_folder_nests_everything() -> None:
     model = BookmarkFile(items=(Bookmark(title="B", url="https://b.example"),))
     wrapped = wrap_in_folder(model, "Team")
     assert wrapped.items == (Folder(title="Team", items=model.items),)
+
+
+@pytest.mark.xfail(raises=AssertionError, reason="names in attrs are not checked, see #35")
+def test_attribute_names_cannot_add_html() -> None:
+    bookmark = Bookmark(title="A", url="https://a.example", attrs={"X><SCRIPT": "y"})
+    assert "<SCRIPT" not in HtmlWriter().write(BookmarkFile(items=(bookmark,)))

@@ -111,3 +111,13 @@ def test_every_bookmark_error_is_reported(load: Load) -> None:
     with pytest.raises(ValidationError) as caught:
         load("bookmarks:\n  - {title: A, url: x}\n  - {title: B, url: y}\n")
     assert [i.path for i in caught.value.issues] == ["bookmarks[0].url", "bookmarks[1].url"]
+
+
+def test_a_blank_folder_is_the_top_level(load: Load) -> None:
+    model = load("bookmarks:\n  - {title: A, url: 'https://a.example', folder: ' '}\n")
+    assert model == load("items:\n  - A: https://a.example\n")
+
+
+def test_the_toolbar_folder_is_a_title(load: Load) -> None:
+    with pytest.raises(ValidationError, match="must be a folder title"):
+        load("toolbar_folder: [Python]\nbookmarks:\n  - A: https://a.example\n")
