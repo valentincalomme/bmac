@@ -1,0 +1,7 @@
+rules:
+  require: [description]
+items:
+  - title: Ruff
+    url: https://docs.astral.sh/ruff
+    description: Finds mistakes in Python code, and formats it
+  - Pydantic: https://docs.pydantic.dev

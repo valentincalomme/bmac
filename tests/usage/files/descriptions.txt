@@ -1,0 +1,1 @@
+descriptions.yaml: error: items[1]: no description, which rules.require asks for next to title and url
