@@ -1,4 +1,8 @@
 # Checks and formats YAML
+
+# The guide shows how `bmac fmt` corrects this file
+ignore = ["tests/usage/files/untidy.yaml"]
+
 [format]
 # As Prettier does it, and Dependabot when it upgrades an action
 brace-spacing = true

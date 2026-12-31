@@ -36,7 +36,7 @@ $ bmac build split/bookmarks.yaml
 wrote split/bookmarks.html
 ```
 
-The path is relative to the file that has the `include`. An included file can include others, also in another format. It can also have [settings of its own](#build-a-part-by-itself).
+The path is relative to the file that has the `include`. An included file can include others, and can be YAML, TOML or JSON, whatever the main file is. It can also have [settings of its own](#build-a-part-by-itself).
 
 ## Use one file per folder
 
@@ -210,6 +210,21 @@ mistake/bookmarks.yaml: error: items[1].include: in web.yaml: items[0].url: dupl
 ```
 
 Read it from left to right. The second entry of `bookmarks.yaml` includes `web.yaml`, and the first bookmark in there repeats the second one in `python.yaml`. Counting starts at 0. A duplicate of an entry in the file that you build says "in the main file".
+
+### When a file can't be included
+
+These are errors too, with the place of the `include`:
+
+| Problem | What to do |
+| --- | --- |
+| The file doesn't exist, or no file matches the pattern | Check the path. It starts from the file with the `include` |
+| It is a folder | Use a pattern, such as `links/*.yaml` |
+| It is HTML, or another format | [Convert it](importing.md) first |
+| It has no `items` or `bookmarks` | Add the list, even if it is empty: `items: []` |
+| It has no `title`, and you use `as_folder` | Add a `title`, because that becomes the name of the folder |
+| Files include each other in a circle | Remove one of the `include` entries. The message shows the circle |
+
+Next to `include`, only `as_folder` is allowed. For a folder with another title or a description, [write the folder yourself](#use-one-file-per-folder).
 
 ## Keep the HTML up to date
 

@@ -1,0 +1,7 @@
+# Links for new colleagues
+items:
+  - Handbook: https://example.org/handbook
+  - title: "Python"
+    items:
+      - uv: https://docs.astral.sh/uv
+      - Ruff: https://docs.astral.sh/ruff
