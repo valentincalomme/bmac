@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Callable, Sequence
+from importlib.metadata import version
 from pathlib import Path
 
 from bmac import (
@@ -26,6 +27,7 @@ from bmac.model import BookmarkFile
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bmac", description="Bookmarks as code.")
+    parser.add_argument("--version", action="version", version=f"bmac {version('bmac')}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     build = commands.add_parser("build", help="validate source files and write browser HTML")

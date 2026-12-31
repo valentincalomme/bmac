@@ -1,6 +1,6 @@
 # Commands
 
-Each command exits with another code than 0 when something needs your attention, so all of them fit in scripts, hooks and CI. `bmac <command> --help` shows the options in your terminal.
+Each command exits with another code than 0 when something needs your attention, so all of them fit in scripts, hooks and CI. `bmac <command> --help` shows the options in your terminal, and `bmac --version` shows which version you have. `python -m bmac` does the same as `bmac`.
 
 ## validate
 
