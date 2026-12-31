@@ -37,6 +37,8 @@ class TestPythonVersions:
         text = read("justfile")
         assert f'oldest := "{self.oldest}"' in text
         assert f'newest := "{self.newest}"' in text
+        minor = int(self.newest.removeprefix("3."))
+        assert f'upcoming := "3.{minor + 1}"' in text
         assert re.findall(r'\(test-on "([^"]+)"\)', text) == self.supported
 
     @pytest.mark.parametrize("workflow", ["ci", "full-tests"])
@@ -59,12 +61,7 @@ class TestPythonVersions:
 
 
 class TestVersion:
-    """The version in pyproject.toml is the one that is released."""
-
-    def test_the_changelog_describes_it(self) -> None:
-        # The changelog has no trial versions, only the final one that they lead to
-        final, _, _ = PROJECT["version"].partition("rc")
-        assert f"\n## {final}\n" in read("CHANGELOG.md")
+    """`just release` sets the version in pyproject.toml, and in the examples."""
 
     @pytest.mark.parametrize(
         "path",
@@ -75,10 +72,9 @@ class TestVersion:
         ],
     )
     def test_the_examples_use_it(self, path: str) -> None:
-        final, _, _ = PROJECT["version"].partition("rc")
         used = re.findall(r"(?:rev: |valentincalomme/bmac@)v([\w.]+)", read(path))
         assert used, f"{path} uses no version"
-        assert set(used) == {final}
+        assert set(used) == {PROJECT["version"]}
 
 
 class TestReadme:

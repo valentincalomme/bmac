@@ -35,6 +35,10 @@
 !/.github/**/*.yml
 !/.github/SECURITY.md
 
+# Changes for the next release
+!/changes/
+!/changes/*.md
+
 # Documentation
 !/docs/
 !/docs/**/
