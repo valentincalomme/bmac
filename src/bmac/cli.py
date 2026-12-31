@@ -18,7 +18,7 @@ from bmac import (
     wrap_in_folder,
     write_file,
 )
-from bmac._build import Status, Target, plan_build
+from bmac._build import Status, Target, plan_build, refuse_shared_outputs
 from bmac._files import INPUT_FORMATS
 from bmac.errors import ValidationError
 from bmac.model import BookmarkFile
@@ -111,7 +111,10 @@ def _targets(args: argparse.Namespace) -> list[Target] | None:
             valid = False
             continue
         targets.append(plan_build(source, model, output=args.output, root=args.root))
-    return targets if valid else None
+    if not valid:
+        return None
+    refuse_shared_outputs(args.sources, targets)
+    return targets
 
 
 def _build(args: argparse.Namespace) -> int:
