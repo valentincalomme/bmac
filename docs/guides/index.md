@@ -34,6 +34,10 @@ Each guide answers one question. If bmac is new to you, [get started](../start/i
 
 <div class="grid cards" markdown>
 
+- :lucide-list-checks:{ .lg .middle } **[Set rules](rules.md)**
+
+    Allow duplicates, accept only https, or limit bookmarks to some sites.
+
 - :lucide-refresh-cw:{ .lg .middle } **[Use hooks and CI](automate.md)**
 
     Build with every commit, and check every pull request.

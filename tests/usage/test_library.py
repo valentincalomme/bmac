@@ -64,6 +64,19 @@ def test_models_are_immutable() -> None:
         old.title = "changed"
 
 
+def test_check_with_other_rules(workdir: Path) -> None:
+    # --8<-- [start:rules]
+    from pathlib import Path
+
+    from bmac import Rules, check, read_file
+
+    team = Rules(schemes=("https",), block_urls=("pypi.org",))
+    bookmarks = read_file(Path("bookmarks.yaml"))
+    issues = check(bookmarks.model_copy(update={"rules": team}))
+    # --8<-- [end:rules]
+    assert [issue.message for issue in issues] == ["blocked by 'pypi.org' in rules.block_urls"]
+
+
 def test_import_a_browser_export(workdir: Path) -> None:
     # --8<-- [start:import]
     from pathlib import Path

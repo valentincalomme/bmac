@@ -1,0 +1,88 @@
+# Set rules
+
+bmac checks every bookmark, and refuses to build a file with errors. With `rules` at the top of a bookmark file, you decide what counts as an error:
+
+| You want to | Rule |
+| --- | --- |
+| [Have the same URL in two places](#allow-duplicates) | `duplicates` |
+| [Accept only https, or the links of an app](#choose-the-kinds-of-urls) | `schemes` |
+| [Limit bookmarks to some sites, or keep some out](#allow-or-block-sites) | `allow_urls` and `block_urls` |
+
+They work the same in YAML, TOML and JSON, and in a [flat list](organizing.md#use-a-flat-list). `build`, `check` and `validate` all follow them, so a [hook or CI](automate.md) does too.
+
+## Allow duplicates
+
+A URL that appears twice is often a mistake, so it is an error. It doesn't have to be written the same way. In this file, all three URLs open the same page:
+
+```yaml title="duplicates.yaml"
+--8<-- "tests/usage/files/duplicates.yaml"
+```
+
+```console
+$ bmac validate duplicates.yaml
+--8<-- "tests/usage/files/duplicates.txt"
+```
+
+Sometimes you want a bookmark in two folders. Choose how strict bmac is:
+
+| `duplicates` | What happens |
+| --- | --- |
+| `error` | The file isn't built. This is the default |
+| `warning` | The file is built, and you see a message for each duplicate |
+| `allow` | The file is built, without a message |
+
+```yaml title="duplicates-warning.yaml" hl_lines="1 2"
+--8<-- "tests/usage/files/duplicates-warning.yaml"
+```
+
+```console
+$ bmac validate duplicates-warning.yaml
+--8<-- "tests/usage/files/duplicates-warning.txt"
+```
+
+bmac only ignores differences that a browser ignores too. `http` and `https`, or an address with and without `www.`, count as different URLs. [Validation](../reference/validation.md#the-same-url-written-differently) has the full list. The HTML always has each URL as you wrote it.
+
+## Choose the kinds of URLs
+
+The part before the colon of a URL is its scheme. To accept nothing but https, list only that one:
+
+```yaml title="https-only.yaml"
+--8<-- "tests/usage/files/https-only.yaml"
+```
+
+```console
+$ bmac validate https-only.yaml
+--8<-- "tests/usage/files/https-only.txt"
+```
+
+Some apps have links of their own, such as `obsidian://`. Your list replaces the default one, so name the usual schemes that you need as well:
+
+```yaml
+rules:
+  schemes: [http, https, obsidian]
+```
+
+Without this rule, bmac accepts http, https, ftp, file, mailto and about. It also accepts a `javascript:` URL, with a warning. With your own list, that needs to be in it too.
+
+## Allow or block sites
+
+A team can limit where its bookmarks lead:
+
+```yaml title="team-rules.yaml"
+--8<-- "tests/usage/files/team-rules.yaml"
+```
+
+```console
+$ bmac validate team-rules.yaml
+--8<-- "tests/usage/files/team-rules.txt"
+```
+
+- With `allow_urls`, every URL has to match one of the patterns.
+- A URL that matches one in `block_urls` is refused, even if `allow_urls` accepts it.
+- `example.org` includes its subdomains, such as `docs.example.org`.
+- `github.com/acme` includes everything below that page, but not `github.com/acme-fans`.
+- `*?*token=*` finds a word in the part after the question mark, on every site. For example, to keep out links that hold a key.
+
+[URL patterns](../reference/format.md#url-patterns) explains everything that a pattern can do. To block a few sites and accept all others, leave out `allow_urls`.
+
+These rules catch mistakes. They can't stop a site from sending a visitor on to another one.

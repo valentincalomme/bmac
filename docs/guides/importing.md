@@ -22,7 +22,7 @@ If you build the converted file, a browser imports the same bookmarks. The HTML 
 
 An export can hold bookmarks that bmac can't read, for example without a full URL. `convert` then lists all of them and stops. Correct them in the browser, or leave them out with `--on-error skip`, which shows a warning for each.
 
-An old collection often has duplicates and empty folders. `convert` mentions them, but still writes the file. `bmac build` refuses it until you fix them, or [allow them](writing.md#accept-what-bmac-refuses).
+An old collection often has duplicates and empty folders. `convert` mentions them, but still writes the file. `bmac build` refuses it until you fix them, or [allow the duplicates](rules.md#allow-duplicates).
 
 ## Read Chrome's own file
 

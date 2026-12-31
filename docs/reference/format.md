@@ -18,7 +18,7 @@ These keys are at the top level of the file.
 
 ## Rules
 
-These keys go under `rules`. [Validation](validation.md) lists everything that bmac checks.
+These keys go under `rules`. [Set rules](../guides/rules.md) shows them in use, and [Validation](validation.md) lists everything that bmac checks.
 
 | Key | Default | Meaning |
 | --- | --- | --- |

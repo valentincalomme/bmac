@@ -23,6 +23,10 @@ These are the choices that shape bmac, with their reasons and their price. If yo
 
 *Working choice.* It keeps comments and quotes. Only `bmac fmt` needs it, so it is an extra, `bmac[fmt]`. The two libraries follow different versions of YAML, so `bmac fmt` reads its result again with PyYAML, and leaves the file alone if anything but the layout changed.
 
+### URLs are compared, not corrected
+
+*Working choice.* bmac finds the same URL written in two ways, but builds each one as you wrote it. Only differences that a browser removes by itself are ignored, so two different pages never count as one. The price is that `www.` and `http` can hide a duplicate.
+
 ## The output
 
 ### The same source always gives the same bytes

@@ -1,0 +1,5 @@
+rules:
+  schemes: [https]
+items:
+  - Docs: https://docs.example.org
+  - Printer: http://printer.example.org

@@ -1,0 +1,3 @@
+team-rules.yaml: error: items[2].url: blocked by 'wiki.example.org' in rules.block_urls
+team-rules.yaml: error: items[3].url: blocked by '*?*token=*' in rules.block_urls
+team-rules.yaml: error: items[4].url: matches no pattern in rules.allow_urls

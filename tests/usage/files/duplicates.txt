@@ -1,0 +1,2 @@
+duplicates.yaml: error: items[1].items[0].url: duplicate of items[0]
+duplicates.yaml: error: items[1].items[1].url: duplicate of items[0], written as https://docs.example.org/start

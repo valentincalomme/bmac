@@ -21,7 +21,7 @@ def test_example_is_valid() -> None:
 
 
 @pytest.mark.usefixtures("workdir")
-@pytest.mark.parametrize("name", ["invalid", "rules"])
+@pytest.mark.parametrize("name", ["invalid", "duplicates", "https-only", "team-rules"])
 def test_refused_examples_print_the_documented_errors(
     capsys: pytest.CaptureFixture[str], name: str
 ) -> None:
