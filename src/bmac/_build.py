@@ -46,6 +46,13 @@ def _same_file(source: Path, output: Path) -> bool:
     return source.exists() and output.exists() and source.samefile(output)
 
 
+def refuse_overwriting(source: Path, output: Path) -> None:
+    """Raise ``OutputError`` if the output is the source itself, which a build would destroy."""
+    if _same_file(source, output):
+        msg = f"building {source} would overwrite it; choose another file with --output"
+        raise OutputError(msg)
+
+
 def plan_build(
     source: Path,
     model: BookmarkFile,
@@ -65,9 +72,7 @@ def plan_build(
         model = wrap_in_folder(model, root)
     if output is None:
         output = source.parent / model.output if model.output else source.with_suffix(".html")
-    if _same_file(source, output):
-        msg = f"building {source} would overwrite it; choose another file with --output"
-        raise OutputError(msg)
+    refuse_overwriting(source, output)
     return Target(output=output, content=HtmlWriter().write(model))
 
 

@@ -184,3 +184,32 @@ mistake/bookmarks.yaml: error: items[1].include: in web.yaml: items[0].url: dupl
 Read it from left to right. The second entry of `bookmarks.yaml` includes `web.yaml`, and the first bookmark in there repeats the second one in `python.yaml`. Counting starts at 0. A duplicate of an entry in the file that you build says "in the main file".
 
 If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
+
+### Merge files without a main file
+
+To put separate files in one HTML file just once, name them on the command line and add `--merge`:
+
+=== "work.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/merge/work.yaml"
+    ```
+
+=== "home.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/merge/home.yaml"
+    ```
+
+```console
+$ bmac build --merge merge/work.yaml merge/home.yaml --output all.html
+wrote all.html
+```
+
+`all.html` has the three bookmarks in one list, in the order in which you name the files. It is the same as building a file with an `include` for each, so a URL that is in both files is an error.
+
+- `--output` is required, because no file is the main one.
+- `--root "All"` puts everything in one folder.
+- Settings in the files, such as `output` and `rules`, are left out. If you need `rules`, write a main file.
+
+If you do this more than once, a main file is easier: you can review it, and a git hook can build it. To see whether the HTML is still up to date, run `bmac check` with the same options.

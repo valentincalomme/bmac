@@ -9,6 +9,7 @@ bmac validate bookmarks.yaml
 bmac build bookmarks.yaml
 bmac build bookmarks.yaml -o site/links.html --root "Team"
 bmac build --dry-run bookmarks.yaml
+bmac build --merge merge/work.yaml merge/home.yaml -o all.html
 # --8<-- [end:build]
 
 # --8<-- [start:check]

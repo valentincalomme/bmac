@@ -17,10 +17,18 @@ Position = tuple[int, ...]
 
 @dataclass(frozen=True, slots=True)
 class Include:
-    """An ``include`` entry: its path in the file that has it, and the file that it names."""
+    """An ``include`` entry: its path in the file that has it, and the file that it names.
 
-    path: str
+    There is no path if the file was named on the command line, and not in another file.
+    """
+
+    path: str | None
     file: str
+
+    def __str__(self) -> str:
+        """Lead into the file, as the first part of the location of an issue."""
+        entry = "" if self.path is None else f"{self.path}.include: "
+        return f"{entry}in {self.file}: "
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,8 +40,7 @@ class Place:
 
     def __str__(self) -> str:
         """Lead from the main file to the entry, as errors in an included file do."""
-        steps = (f"{step.path}.include: in {step.file}: " for step in self.includes)
-        return "".join(steps) + self.path
+        return "".join(str(step) for step in self.includes) + self.path
 
     def seen_from(self, other: Place) -> str:
         """Name this place in a message about ``other``, with the file only if it differs."""
