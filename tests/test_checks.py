@@ -73,6 +73,15 @@ def test_toolbar_must_be_top_level(load: Load) -> None:
     assert "top-level" in message
 
 
+def test_blank_titles_are_a_warning(load: Load) -> None:
+    """They are hard to find in a browser, but exports can have bookmarks that are only an icon."""
+    source = "items:\n  - title: ' '\n    items:\n      - {title: '', url: 'https://a.example'}\n"
+    assert _issues(load, source) == [
+        ("items[0].title", Severity.WARNING, "the title is blank"),
+        ("items[0].items[0].title", Severity.WARNING, "the title is blank"),
+    ]
+
+
 def test_the_same_page_written_differently_is_a_warning(load: Load) -> None:
     source = (
         "items:\n  - A: https://example.com\n  - B: https://example.com/\n"
