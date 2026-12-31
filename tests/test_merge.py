@@ -85,7 +85,8 @@ class TestMistakes:
             ),
             pytest.param(
                 "bookmarks:\n  - {title: Again, url: 'https://wiki.example'}\n",
-                "all.html: error: in home.yaml: bookmarks[0].url: duplicate of items[1] in work.yaml",
+                "all.html: error: in home.yaml: bookmarks[0].url: "
+                "duplicate of items[1] in work.yaml",
                 id="the same in a flat file",
             ),
             pytest.param(
