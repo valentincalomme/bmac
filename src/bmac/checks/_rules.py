@@ -10,25 +10,27 @@ from bmac.checks._walk import Located, walk
 from bmac.errors import Issue, Severity
 from bmac.model import Bookmark, BookmarkFile, Folder
 
-ALLOWED_SCHEMES = frozenset({"http", "https", "ftp", "file", "mailto", "about"})
-"""Schemes accepted without configuration. ``javascript`` is accepted with a warning."""
+DEFAULT_SCHEMES = ("http", "https", "ftp", "file", "mailto", "about")
+"""Schemes accepted without a rule. ``javascript`` is then accepted with a warning."""
 
 Rule = Callable[[BookmarkFile, Collection[Located]], Iterator[Issue]]
 
 
 def _schemes(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
-    allowed = ALLOWED_SCHEMES | {scheme.lower() for scheme in root.allow_schemes}
+    listed = root.rules.schemes
+    advice = (
+        "to accept it, list it in rules.schemes with the others that you use"
+        if listed is None
+        else f"rules.schemes accepts {', '.join(listed)}"
+    )
     for entry in located:
         if not isinstance(entry.item, Bookmark):
             continue
         scheme = urlsplit(entry.item.url).scheme.lower()
-        if scheme == "javascript":
+        if listed is None and scheme == "javascript":
             yield Issue(f"{entry.path}.url", "bookmarklet (javascript: URL)", Severity.WARNING)
-        elif scheme not in allowed:
-            yield Issue(
-                f"{entry.path}.url",
-                f"scheme {scheme!r} is not allowed; add it to allow_schemes to accept it",
-            )
+        elif scheme not in (listed or DEFAULT_SCHEMES):
+            yield Issue(f"{entry.path}.url", f"scheme {scheme!r} is not accepted; {advice}")
 
 
 def _page(url: str) -> tuple[str, ...]:
@@ -42,7 +44,9 @@ def _page(url: str) -> tuple[str, ...]:
     return (parts.scheme, netloc, parts.path or "/", parts.query, parts.fragment)
 
 
-def _near_duplicates(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
+def _near_duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
+    if root.rules.duplicates == "allow":
+        return
     first_seen: dict[tuple[str, ...], tuple[Place, str]] = {}
     for entry in located:
         if not isinstance(entry.item, Bookmark):
@@ -55,7 +59,9 @@ def _near_duplicates(_root: BookmarkFile, located: Collection[Located]) -> Itera
 
 
 def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
-    severity = Severity.WARNING if root.allow_duplicates else Severity.ERROR
+    if root.rules.duplicates == "allow":
+        return
+    severity = Severity(root.rules.duplicates)
     first_seen: dict[str, Place] = {}
     for entry in located:
         if not isinstance(entry.item, Bookmark):

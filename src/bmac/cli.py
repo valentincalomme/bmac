@@ -246,7 +246,7 @@ def _convert(args: argparse.Namespace) -> int:
     issues = check(model, places)
     if issues:
         _report(args.input, issues)
-        print("fix these before building, or relax them with allow_* settings", file=sys.stderr)
+        print("fix these before building, or relax the rules of the file", file=sys.stderr)
     return 0
 
 

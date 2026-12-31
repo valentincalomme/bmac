@@ -65,7 +65,7 @@ def test_errors_after_an_include_keep_their_written_index(tmp_path: Path) -> Non
         ({"part.yaml": "items:\n  - include: top.yaml\n"}, "include cycle"),
         ({"part.yaml": "items:\n  - bad entry\n"}, "in part.yaml: items[0]"),
         ({"part.yaml": "items: [unclosed\n"}, "in part.yaml: invalid YAML"),
-        ({"part.yaml": "allow_duplicates: true\nitems: []\n"}, "must hold only items"),
+        ({"part.yaml": "rules: {duplicates: allow}\nitems: []\n"}, "must hold only items"),
     ],
 )
 def test_include_errors_point_at_the_include(
