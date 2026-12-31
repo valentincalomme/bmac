@@ -18,3 +18,10 @@ def test_dates_are_written_as_text_and_read_back(load: Load) -> None:
 def test_malformed_json_says_where_it_breaks() -> None:
     with pytest.raises(FormatError, match=r"invalid JSON: .* line 1 column 2"):
         JsonFormat().read("{")
+
+
+def test_a_key_that_appears_twice_is_refused() -> None:
+    """Python keeps the last one, so bookmarks would disappear without a word."""
+    text = '{"items": [{"A": "https://a.example"}], "items": []}'
+    with pytest.raises(FormatError, match="key 'items' appears twice"):
+        JsonFormat().read(text)

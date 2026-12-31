@@ -19,13 +19,13 @@ The hooks work with [prek](https://prek.j178.dev) and [pre-commit](https://pre-c
 
 ### Use other file names
 
-The hooks look for `bookmarks.yaml` and `bookmarks.yml`. Set `files` to match other names, and `args` to pass options:
+bmac reads any YAML, TOML or JSON file, whatever its name. Only the hooks look for `bookmarks.yaml`, `bookmarks.yml` or `bookmarks.toml`, because a repository usually has other YAML files too. Set `files` to the name of yours, and `args` to pass options:
 
-```yaml
-      - id: bmac-build
-        files: ^team\.toml$
-        args: ["--root", "Team"]
+```yaml title=".pre-commit-config.yaml"
+--8<-- "tests/usage/files/other-name-hook.yaml"
 ```
+
+`files` is a regular expression, so a dot needs a backslash. To use every file in a folder, write `files: ^links/.*\.ya?ml$`. In the [GitHub Action](#check-pull-requests), set `files` to the name itself, as in `files: team-links.yml`.
 
 ### Watch files that are included
 
