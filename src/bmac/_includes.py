@@ -16,7 +16,7 @@ from collections.abc import Callable, Collection, Iterable, Mapping
 from pathlib import Path
 from typing import Any, Protocol
 
-from bmac._places import Include, Place, Places, Position
+from bmac._places import Include, Place, Places, Position, places_in
 from bmac.errors import FormatError, Issue, ValidationError
 from bmac.formats._authored import SEPARATOR, from_authored, to_authored
 from bmac.model import BookmarkFile
@@ -154,7 +154,9 @@ class _Resolver:
     ) -> tuple[BookmarkFile, Places]:
         items = data.get("items")
         if not isinstance(items, list):
-            return from_authored(data), {}
+            # A flat file. Its places say in which file an entry is, once another includes it.
+            model = from_authored(data)
+            return model, places_in(model.items)
         from_authored({**data, "items": _with_placeholders(items)})  # errors at written paths
         merged, places = self.splice(items, source, "items", stack)
         return from_authored({**data, "items": merged}), places
