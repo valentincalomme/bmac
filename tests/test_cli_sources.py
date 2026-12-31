@@ -60,15 +60,20 @@ def test_every_problem_names_its_file(tmp_path: Path, capsys: pytest.CaptureFixt
     assert f"{broken}: error: invalid YAML: " in err
 
 
-@pytest.mark.parametrize("command", ["diff", "convert"])
-def test_an_unreadable_input_stops_commands_with_two_files(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], command: str
+def test_an_unreadable_file_stops_diff(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    old = _write(tmp_path, "items:\n  - nope\n")
+    new = _write(tmp_path, "items: []\n", name="new.yaml")
+    assert main(["diff", str(old), str(new)]) == 1
+    assert f"{old}: error: items[0]: " in capsys.readouterr().err
+
+
+def test_an_unreadable_file_stops_convert(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    source = _write(tmp_path, "items:\n  - nope\n")
-    other = tmp_path / "other.yaml"
-    assert main([command, str(source), str(other)]) == 1
+    source, output = _write(tmp_path, "items:\n  - nope\n"), tmp_path / "out.json"
+    assert main(["convert", str(source), str(output)]) == 1
     assert f"{source}: error: items[0]: " in capsys.readouterr().err
-    assert not other.exists()
+    assert not output.exists()
 
 
 def test_errors_have_one_prefix(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
