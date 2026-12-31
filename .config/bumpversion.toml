@@ -9,7 +9,9 @@ optional_value = "none" # A version without rc
 
 [[tool.bumpversion.files]]
 filename = "../pyproject.toml"
-key_path = "project.version"
+# With `key_path`, it also changes the same number in the version of a dependency
+search = "\nversion = \"{current_version}\""
+replace = "\nversion = \"{new_version}\""
 
 # The version in the examples for the action and the hooks
 [[tool.bumpversion.files]]
