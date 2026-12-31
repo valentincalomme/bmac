@@ -39,7 +39,27 @@ wrote split/bookmarks.html
 
 The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items` or `bookmarks`, and a `title` if you like.
 
-A [flat list](#use-a-flat-list) brings its own folders, which go where the `include` is. Folders with the same title stay apart. A flat list can be included, but can't have an `include` itself.
+### Include a flat list
+
+A [flat list](#use-a-flat-list) can be a part too, for example a TOML file that someone keeps sorted:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/flat-part/bookmarks.yaml"
+    ```
+
+=== "links.toml"
+
+    ```toml
+    --8<-- "tests/usage/files/flat-part/links.toml"
+    ```
+
+Its folders go where the `include` is. So here the folder Work has a folder Python, with Pydantic and the folder Tooling in it.
+
+- Folders with the same title stay apart. If two files both have a folder Python, you get two.
+- A `toolbar_folder` has to end up at the top level, so include that file there and not in a folder.
+- A flat list can't have an `include` itself.
 
 ### Use one file per folder
 
