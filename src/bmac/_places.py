@@ -6,8 +6,10 @@ number in the file itself, so that a message can lead the author there.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+
+from bmac.model import Folder, Item
 
 Position = tuple[int, ...]
 """The index of an entry in the merged collection, after those of the folders around it."""
@@ -48,3 +50,14 @@ Places = Mapping[Position, Place]
 def place_of(position: Position, places: Places) -> Place:
     """The known place of an entry, or else its position, for a file without includes."""
     return places.get(position) or Place(".".join(f"items[{index}]" for index in position))
+
+
+def places_in(items: Iterable[Item], folder: Position = ()) -> dict[Position, Place]:
+    """The place of each entry of one file by itself, counted as in the model."""
+    places: dict[Position, Place] = {}
+    for index, item in enumerate(items):
+        position = (*folder, index)
+        places[position] = place_of(position, {})
+        if isinstance(item, Folder):
+            places.update(places_in(item.items, position))
+    return places
