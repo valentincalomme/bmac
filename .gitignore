@@ -43,6 +43,8 @@
 !/docs/
 !/docs/**/
 !/docs/**/*.md
+!/docs/.ruff.toml
+!/docs/commands.py
 !/docs/assets/extra.css
 !/docs/assets/logo.png
 

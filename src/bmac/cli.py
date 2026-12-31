@@ -42,7 +42,7 @@ def _parser() -> argparse.ArgumentParser:
     build = commands.add_parser("build", help="validate source files and write browser HTML")
     _add_build_options(build)
     build.add_argument(
-        "-n", "--dry-run", action="store_true", help="show what would be written, write nothing"
+        "-n", "--dry-run", action="store_true", help="say what would be written, and write nothing"
     )
 
     up_to_date = commands.add_parser(
@@ -64,23 +64,32 @@ def _parser() -> argparse.ArgumentParser:
         "--from",
         dest="input_format",
         choices=INPUT_FORMATS,
-        help="input format, when the extension doesn't say (chrome-json for Chrome's Bookmarks)",
+        metavar="FORMAT",
+        help="the format of the input, if the extension doesn't say it: %(choices)s. "
+        "chrome-json is Chrome's own Bookmarks file",
     )
     convert.add_argument("output", type=Path, help="e.g. bookmarks.yaml")
+    convert.add_argument("--keep-icons", action="store_true", help="keep the icons in an export")
     convert.add_argument(
-        "--keep-icons", action="store_true", help="keep embedded favicons (dropped by default)"
+        "--strip-dates",
+        action="store_true",
+        help="leave out when bookmarks were added and changed",
     )
     convert.add_argument(
-        "-f", "--force", action="store_true", help="replace the output if it already exists"
+        "-f",
+        "--force",
+        action="store_true",
+        help="replace the output if it already exists. Without it, convert stops, so that you "
+        "don't lose edits",
     )
     convert.add_argument(
         "--on-error",
         choices=("fail", "skip"),
         default="fail",
-        help="what to do with invalid bookmarks in a browser export: fail and list them all "
-        "(the default), or skip them with a warning",
+        metavar="ACTION",
+        help="what to do with invalid bookmarks in a browser export: fail lists them all and "
+        "writes nothing, skip leaves them out with a warning. The default is %(default)s",
     )
-    convert.add_argument("--strip-dates", action="store_true", help="drop added/modified dates")
 
     compare = commands.add_parser(
         "diff", help="list bookmarks added, removed, moved or retitled since an earlier file"
@@ -88,7 +97,10 @@ def _parser() -> argparse.ArgumentParser:
     compare.add_argument("old", type=Path, help="earlier file, e.g. the HTML you last imported")
     compare.add_argument("source", type=Path, help="current source, e.g. bookmarks.yaml")
     compare.add_argument(
-        "--root", metavar="TITLE", help="wrap the source in one folder first, as build does"
+        "--root",
+        metavar="TITLE",
+        help="put the bookmarks in one folder before comparing, as build does. Wins over root "
+        "in the file",
     )
 
     fmt = commands.add_parser(
@@ -96,7 +108,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     fmt.add_argument("sources", nargs="+", type=Path, metavar="SOURCE")
     fmt.add_argument(
-        "--check", action="store_true", help="fail if a file would change, write nothing"
+        "--check", action="store_true", help="fail if a file would change, and write nothing"
     )
 
     validate = commands.add_parser("validate", help="check source files without building")
@@ -112,10 +124,15 @@ def _add_build_options(command: argparse.ArgumentParser) -> None:
         "-o",
         "--output",
         type=Path,
-        help="output file; only with one source (default: the file's output setting, "
-        "else next to the source as .html)",
+        metavar="FILE",
+        help="where the HTML goes, if there is one bookmark file. Wins over output in the file. "
+        "Without either, it goes next to the bookmark file",
     )
-    command.add_argument("--root", metavar="TITLE", help="wrap everything in one folder")
+    command.add_argument(
+        "--root",
+        metavar="TITLE",
+        help="put everything in one folder. Wins over root in the file",
+    )
 
 
 def _report(source: Path, issues: Sequence[Issue]) -> bool:
