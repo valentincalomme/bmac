@@ -1,0 +1,6 @@
+title: Platform Team Bookmarks
+items:
+  - title: Python
+    items:
+      - include: links/python.yaml
+  - Python Package Index: https://pypi.org

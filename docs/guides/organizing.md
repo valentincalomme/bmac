@@ -37,7 +37,7 @@ $ bmac build split/bookmarks.yaml
 wrote split/bookmarks.html
 ```
 
-The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items` or `bookmarks`, and a `title` if you like.
+The path is relative to the file that has the `include`. An included file can include others, also in another format. It can also have [settings of its own](#build-a-part-by-itself).
 
 ### Include a flat list
 
@@ -78,6 +78,40 @@ Add `as_folder: true`, and the file becomes a folder with the `title` of that fi
     ```
 
 The folder has only a title. To give it a description or put it on the bookmarks bar, write the folder in the main file, with the `include` in its `items`.
+
+### Build a part by itself
+
+A file can be a part of another and also have its own HTML:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/parts/bookmarks.yaml"
+    ```
+
+=== "links/python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/parts/links/python.yaml"
+    ```
+
+You can now build either one, or both:
+
+```console
+$ bmac build parts/bookmarks.yaml parts/links/python.yaml
+wrote parts/bookmarks.html
+wrote parts/links/python.html
+```
+
+The bookmarks in `python.html` are in a folder Python Guild, because of `root`. In `bookmarks.html` they are in the folder Python, because settings count only in the file that you build:
+
+| Key in the included file | What happens |
+| --- | --- |
+| `output`, `root` | Used only when you build that file |
+| `rules` | The same. The main file decides for the whole collection |
+| `title` | Used only with [`as_folder`](#use-one-file-per-folder) |
+
+So if `python.yaml` accepts an extra URL scheme in its `rules`, the main file has to accept it too.
 
 ### Find a mistake in an included file
 

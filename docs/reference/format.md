@@ -16,6 +16,8 @@ These keys are at the top level of the file.
 | `bookmarks` | | A flat list, instead of `items` |
 | `toolbar_folder` | none | With `bookmarks`, the folder at the top level that goes on the bookmarks bar |
 
+`output`, `root` and `rules` count only in the file that you build. They do nothing [when another file includes this one](../guides/organizing.md#build-a-part-by-itself).
+
 ## Rules
 
 These keys go under `rules`. [Validation](validation.md) lists everything that bmac checks.
