@@ -47,6 +47,7 @@ lint = [
     "ast-grep-cli>=0.51.4", # Checks what Ruff has no rule for, see .config/ast-grep.yml
     "commitizen>=4.21.3", # Checks commit messages and titles of pull requests
     "deptry>=0.25.1", # Finds imports in the package that users don't have, such as tests
+    "lychee-bin>=0.24.2", # Finds dead links
     "prek>=0.6.2", # Runs the git hooks
     "ruff>=0.17",
     "rumdl>=0.4.5", # Checks and formats Markdown

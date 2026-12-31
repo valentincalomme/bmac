@@ -143,6 +143,11 @@ docs:
 serve-docs:
     uv run zensical serve
 
+# Find dead links in the documentation and the README, on the internet too
+[group("docs")]
+links: docs
+    uv run lychee --config .config/lychee.toml --remap "^https://valentincalomme.github.io/bmac file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md
+
 # Build the package, slim the wheel, try it on its own, and check how PyPI will show it
 [group("release")]
 build:
