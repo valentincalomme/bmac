@@ -56,7 +56,7 @@ class TestPythonVersions:
 
     def test_the_documentation_names_them(self) -> None:
         assert f"You need Python {self.oldest} or later." in read("README.md")
-        for page in ("docs/index.md", "docs/contributing/decisions.md"):
+        for page in ("docs/start/index.md", "docs/contributing/decisions.md"):
             assert f"{self.oldest} to {self.newest}" in read(page), page
 
 
@@ -137,6 +137,6 @@ class TestSite:
 
     def test_every_example_of_the_library_is_shown(self) -> None:
         sections = re.findall(r"\[start:(\w+)\]", read("tests/usage/test_library.py"))
-        page = read("docs/python.md")
+        page = read("docs/reference/python.md")
         assert sections, "test_library.py marks no sections"
         assert [s for s in sections if f"test_library.py:{s}" not in page] == []

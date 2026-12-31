@@ -39,7 +39,7 @@ If people who use bmac will notice your change, describe it in the same pull req
 
 You can also write the file by hand, without installing anything: `changes/12.added.md`, with one line in [this format](#changelog-entries).
 
-`just changes` shows what the changelog will say. That text becomes the release notes on GitHub, and the [changelog page](../changelog.md) of the documentation.
+`just changes` shows what the changelog will say. That text becomes the release notes on GitHub, and the [changelog page](../reference/changelog.md) of the documentation.
 
 ### Changelog entries
 

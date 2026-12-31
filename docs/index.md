@@ -1,43 +1,98 @@
+---
+title: bmac
+hide:
+  - navigation
+  - toc
+  - path
+---
+
+<div class="hero" markdown>
+
+![Logo of bmac: a box with code on the front, filled with coloured bookmarks](assets/logo.png)
+
 # bmac
 
-![Logo of bmac: a box with code on the front, filled with coloured bookmarks](assets/logo.png){ width="180" }
+**Bookmarks as code.** Write your bookmarks in a text file, and build one HTML file that Chrome, Firefox, Safari, Edge and Brave can import.
 
-**Bookmarks as code.** Keep your bookmarks in a YAML file you can diff, review and share,
-validate them, and build one HTML file that Chrome, Firefox, Safari, Edge or Brave can import.
+[Get started](start/index.md){ .md-button .md-button--primary }
+[Guides](guides/index.md){ .md-button }
+
+</div>
+
+You write this:
 
 ```yaml title="bookmarks.yaml"
 --8<-- "tests/usage/files/bookmarks.yaml"
 ```
 
-```sh
-bmac build bookmarks.yaml   # writes bookmarks.html, ready to import
+And bmac makes the file that your browser imports:
+
+```console
+$ bmac build bookmarks.yaml
+wrote bookmarks.html
 ```
 
-## Why
+## What it does
 
-Browser bookmark managers can't be reviewed, diffed or shared as a team asset. The only
-format every browser imports is the Netscape bookmark HTML file, which has no formal spec
-and is unpleasant to edit by hand. bmac treats that file as a build artifact: you edit text,
-bmac checks it and produces the HTML.
+<div class="grid cards" markdown>
 
-## Install
+- :lucide-git-compare:{ .lg .middle } **Makes bookmarks reviewable**
 
-```sh
-uv tool install bmac
-# or: pipx install bmac
-```
+    ---
 
-bmac runs on Python 3.11 to 3.15. Optional extras: `bmac[toml]` to write TOML,
-`bmac[links]` for dead-link checking.
+    A browser can't show who changed a bookmark, or let a team review it. A text file in a repository can.
 
-## Where next
+    [Write bookmarks](guides/writing.md)
 
-- [Writing bookmarks](authoring.md): the file format.
-- [Command line](cli.md): `build`, `check`, `validate`, `convert`, `diff`, `links`.
-- [Hooks and CI](workflows.md): keep a repository's bookmarks valid and built.
-- [Python API](python.md): use bmac as a library.
-- [Contributing](contributing/index.md): report a problem, or help to build bmac.
+- :lucide-import:{ .lg .middle } **Starts from what you have**
 
-!!! note "Every example is tested"
-    The examples on this site are included from `tests/usage/` in the repository and
-    run by the test suite, so they can't drift from what bmac really does.
+    ---
+
+    Convert the export of any browser, or read the file that Chrome keeps in your profile.
+
+    [Import from a browser](guides/importing.md)
+
+- :lucide-list-checks:{ .lg .middle } **Finds mistakes**
+
+    ---
+
+    Duplicates, empty folders, unknown keys and unusable URLs are reported with the place where they are.
+
+    [Validation rules](reference/validation.md)
+
+- :lucide-refresh-cw:{ .lg .middle } **Stays up to date**
+
+    ---
+
+    A git hook builds the HTML with each commit, and a GitHub Action fails when someone forgot.
+
+    [Use hooks and CI](guides/automate.md)
+
+- :lucide-diff:{ .lg .middle } **Shows what changed**
+
+    ---
+
+    See what was added, removed, moved or renamed since the last time you imported.
+
+    [Update your browser](guides/updating.md)
+
+- :lucide-code:{ .lg .middle } **Works from Python**
+
+    ---
+
+    Everything that the commands do is also a typed function.
+
+    [Use it from Python](reference/python.md)
+
+</div>
+
+## Where to start
+
+- **New here?** The [quick start](start/index.md) is one file and one command. The [tutorial](start/tutorial.md) goes from the bookmarks in your browser to a repository that a team can share.
+- **Something to do?** Each [guide](guides/index.md) answers one question.
+- **Looking something up?** The [reference](reference/index.md) has every command, key and rule.
+- **Want to help?** [Contributing](contributing/index.md) explains how to report a problem or change something.
+
+## Every example runs
+
+The files on this site are kept in `tests/usage`, and included when the site is built. The test suite also runs the commands on each page from top to bottom, and compares what they print. An example that stops working fails a test.

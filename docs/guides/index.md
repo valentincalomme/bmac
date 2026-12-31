@@ -1,0 +1,45 @@
+# Guides
+
+Each guide answers one question. If bmac is new to you, [get started](../start/index.md) first.
+
+## Write your bookmarks
+
+<div class="grid cards" markdown>
+
+- :lucide-pencil:{ .lg .middle } **[Write bookmarks](writing.md)**
+
+    Bookmarks, folders and separators, in YAML, TOML or JSON.
+
+- :lucide-folder-tree:{ .lg .middle } **[Organize a long file](organizing.md)**
+
+    Use a flat list instead of nested folders, or split the file.
+
+</div>
+
+## Work with browsers
+
+<div class="grid cards" markdown>
+
+- :lucide-import:{ .lg .middle } **[Import from a browser](importing.md)**
+
+    Start from an export, or from the file in Chrome's profile.
+
+- :lucide-diff:{ .lg .middle } **[Update your browser](updating.md)**
+
+    See what changed since the last import, and replace it in one step.
+
+</div>
+
+## Keep them correct
+
+<div class="grid cards" markdown>
+
+- :lucide-refresh-cw:{ .lg .middle } **[Use hooks and CI](automate.md)**
+
+    Build with every commit, and check every pull request.
+
+- :lucide-unlink:{ .lg .middle } **[Find dead links](dead-links.md)**
+
+    Check that every URL still answers.
+
+</div>

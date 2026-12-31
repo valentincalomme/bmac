@@ -15,12 +15,9 @@
 [![Ruff](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fruff%2Fmain%2Fassets%2Fbadge%2Fv2.json)](https://github.com/astral-sh/ruff)
 [![uv](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fuv%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/uv)
 
-Bookmarks as code: write your bookmarks in a text file, and build one HTML file that Chrome,
-Firefox, Safari, Edge and Brave can import.
+Bookmarks as code: write your bookmarks in a text file, and build one HTML file that Chrome, Firefox, Safari, Edge and Brave can import.
 
-Browsers can't show who changed a bookmark, or let a team review it. A text file in a repository
-can. bmac checks that file, finds mistakes such as duplicates and empty folders, and builds the
-HTML for you.
+Browsers can't show who changed a bookmark, or let a team review it. A text file in a repository can. bmac checks that file, finds mistakes such as duplicates and empty folders, and builds the HTML for you.
 
 ## Install
 
@@ -67,8 +64,7 @@ bmac convert exported.html imported.yaml
 
 ## Keep it up to date in a repository
 
-With [prek](https://prek.j178.dev) or [pre-commit](https://pre-commit.com), every commit rebuilds
-the HTML:
+With [prek](https://prek.j178.dev) or [pre-commit](https://pre-commit.com), every commit rebuilds the HTML:
 
 ```yaml
 repos:
@@ -87,43 +83,34 @@ In GitHub Actions, this fails when someone changed the source without building i
     files: bookmarks.yaml
 ```
 
-[Hooks and CI](https://valentincalomme.github.io/bmac/workflows/) lists the other hooks and inputs.
+[Use hooks and CI](https://valentincalomme.github.io/bmac/guides/automate/) lists the other hooks and inputs.
 
 ## Features
 
-- Write bookmarks in YAML, TOML or JSON, nested or as a flat list, and split them over several
-  files.
+- Write bookmarks in YAML, TOML or JSON, nested or as a flat list, and split them over several files.
 - `bmac build` writes the HTML. The same source always gives the same file.
 - `bmac check` fails when the HTML is missing or out of date.
-- `bmac validate` finds duplicates, empty folders, unknown keys and unusable URLs, and says where
-  each one is.
-- `bmac convert` reads a browser's HTML export, or Chrome's own `Bookmarks` file, and converts
-  between all formats.
+- `bmac validate` finds duplicates, empty folders, unknown keys and unusable URLs, and says where each one is.
+- `bmac convert` reads a browser's HTML export, or Chrome's own `Bookmarks` file, and converts between all formats.
 - `bmac diff` shows what was added, removed, moved or renamed since your last import.
-- `bmac links` finds dead links. It needs `bmac[links]`, which installs
-  [deadlink](https://pypi.org/project/deadlink/), a separate program that is not open source.
-- Everything also works [from Python](https://valentincalomme.github.io/bmac/python/), with types.
+- `bmac links` finds dead links. It needs `bmac[links]`, which installs [deadlink](https://pypi.org/project/deadlink/), a separate program that is not open source.
+- Everything also works [from Python](https://valentincalomme.github.io/bmac/reference/python/), with types.
 
 ## What to expect
 
-- Browsers never merge an import with the bookmarks you have. To update, delete the earlier import
-  first. With `--root "Team"`, everything is in one folder, so that is a single step.
-- Converting an export keeps titles, folders, tags, descriptions and dates. It leaves out the icons
-  unless you add `--keep-icons`, because they make the file hard to read.
+- Browsers never merge an import with the bookmarks you have. To update, delete the earlier import first. With `--root "Team"`, everything is in one folder, so that is a single step.
+- Converting an export keeps titles, folders, tags, descriptions and dates. It leaves out the icons unless you add `--keep-icons`, because they make the file hard to read.
 - Writing TOML needs `bmac[toml]`. Reading it doesn't.
 
 ## Documentation
 
-- [Writing bookmarks](https://valentincalomme.github.io/bmac/authoring/)
-- [Importing from a browser](https://valentincalomme.github.io/bmac/importing/)
-- [Command line](https://valentincalomme.github.io/bmac/cli/)
-- [Python API](https://valentincalomme.github.io/bmac/python/)
+- [Get started](https://valentincalomme.github.io/bmac/start/): a quick start, and a tutorial from your browser to a repository
+- [Guides](https://valentincalomme.github.io/bmac/guides/): writing, importing, updating and checking bookmarks
+- [Reference](https://valentincalomme.github.io/bmac/reference/): every command, key and rule, and the Python functions
 
 ## Contributing
 
-[How to help](https://valentincalomme.github.io/bmac/contributing/) explains how to report a problem
-or change something. Report vulnerabilities
-[in private](https://github.com/valentincalomme/bmac/security/policy).
+[How to help](https://valentincalomme.github.io/bmac/contributing/) explains how to report a problem or change something. Report vulnerabilities [in private](https://github.com/valentincalomme/bmac/security/policy).
 
 ## License
 
