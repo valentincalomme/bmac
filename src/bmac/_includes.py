@@ -2,8 +2,9 @@
 
 An entry ``{include: other.yaml}`` in any ``items`` list is replaced by the ``items`` of
 that file, which is read relative to the including file. A flat file gives the folders
-that its ``bookmarks`` name. Included files can include others. With ``as_folder: true``
-next to ``include``, the file becomes one folder instead, named by its own title. Cycles,
+that its ``bookmarks`` name. Included files can include others. A pattern such as
+``links/*.yaml`` includes every file that it matches. With ``as_folder: true`` next to
+``include``, each file becomes one folder instead, named by its own title. Cycles,
 missing files and invalid included files fail with the location of the ``include`` entry.
 
 Settings such as ``output`` and ``rules`` count only in the file that is built, so an
@@ -12,6 +13,7 @@ included file can have its own without changing the whole collection.
 
 from __future__ import annotations
 
+import glob
 from collections.abc import Callable, Collection, Iterable, Mapping
 from pathlib import Path
 from typing import Any, Protocol
@@ -53,6 +55,23 @@ def _with_placeholders(items: Iterable[Any]) -> list[Any]:
     return out
 
 
+def _matches(pattern: str, source: Path) -> list[Path]:
+    """The files that an ``include`` in ``source`` names, always in the same order."""
+    exact = source.parent / pattern
+    if exact.exists() or not glob.has_magic(pattern):
+        return [exact]
+    # Unlike Path.glob, it leaves out hidden files, also those that ** would find
+    # ruff: ignore[glob]
+    names = glob.glob(pattern, root_dir=source.parent, recursive=True)
+    found = {source.parent / name for name in names}
+    itself = source.resolve()
+    # Sorted as text with slashes, because Windows sorts paths without regard to capitals
+    return sorted(
+        (path for path in found if path.is_file() and path.resolve() != itself),
+        key=Path.as_posix,
+    )
+
+
 class _Resolver:
     def __init__(self, loader_for: LoaderFor, read_text: Callable[[Path], str]) -> None:
         self.loader_for = loader_for
@@ -65,6 +84,9 @@ class _Resolver:
 
         Also returns the places of its items, by their position in what it adds.
         """
+        if target.is_dir():
+            msg = f"{target} is a folder; use a pattern such as {target.name}/*.yaml for its files"
+            raise ValidationError((Issue(where, msg),))
         if not target.is_file():
             raise ValidationError((Issue(where, f"included file {target} does not exist"),))
         resolved = target.resolve()
@@ -125,18 +147,22 @@ class _Resolver:
                 as_folder = entry.get(AS_FOLDER, False)
                 if not isinstance(as_folder, bool):
                     raise ValidationError((Issue(f"{here}.as_folder", "must be true or false"),))
-                target = base.parent / name
-                included, inner = self.entries_of(
-                    target, f"{here}.include", stack, as_folder=as_folder
-                )
-                if as_folder:
-                    places[position] = Place(here)
-                step = Include(here, target.name)
-                for (first, *rest), place in inner.items():
-                    places[*folder, len(out) + first, *rest] = Place(
-                        place.path, (step, *place.includes)
+                targets = _matches(name, base)
+                if not targets:
+                    msg = f"no file matches {name}"
+                    raise ValidationError((Issue(f"{here}.include", msg),))
+                for target in targets:
+                    included, inner = self.entries_of(
+                        target, f"{here}.include", stack, as_folder=as_folder
                     )
-                out.extend(included)
+                    if as_folder:
+                        places[*folder, len(out)] = Place(here)
+                    step = Include(here, target.name)
+                    for (first, *rest), place in inner.items():
+                        places[*folder, len(out) + first, *rest] = Place(
+                            place.path, (step, *place.includes)
+                        )
+                    out.extend(included)
                 continue
             places[position] = Place(here)
             if isinstance(entry, Mapping) and isinstance(entry.get("items"), list):

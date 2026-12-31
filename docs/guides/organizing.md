@@ -79,6 +79,47 @@ Add `as_folder: true`, and the file becomes a folder with the `title` of that fi
 
 The folder has only a title. To give it a description or put it on the bookmarks bar, write the folder in the main file, with the `include` in its `items`.
 
+### Include every file in a folder
+
+Use a pattern, and a new file is included as soon as it is there:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/pattern/bookmarks.yaml"
+    ```
+
+=== "links/python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/pattern/links/python.yaml"
+    ```
+
+=== "links/web.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/pattern/links/web.yaml"
+    ```
+
+This gives one list with all three bookmarks. To get the folders Python and Web instead, add `as_folder`, as for [a single file](#use-one-file-per-folder):
+
+```yaml
+--8<-- "tests/usage/files/pattern/folders.yaml"
+```
+
+| Pattern | What it matches |
+| --- | --- |
+| `links/*.yaml` | Every YAML file in `links` |
+| `links/**/*.yaml` | Also those in folders inside `links`, at any depth |
+| `team-?.yaml` | One character in place of the question mark |
+| `[ab]*.yaml` | Names that start with a or b |
+
+#### Order and exceptions
+
+The files are in the order of their paths, with capitals before small letters. For another order, number them, as in `01-python.yaml`, or write an `include` for each. The file with the pattern and hidden files are left out. A pattern that matches nothing is an error, because it is most likely a typing mistake.
+
+YAML needs quotes around a pattern that starts with `*` or `[`.
+
 ### Build a part by itself
 
 A file can be a part of another and also have its own HTML:

@@ -10,6 +10,13 @@ def test_split_example_matches_the_single_file() -> None:
     assert read_file(FILES / "split" / "bookmarks.yaml") == read_file(FILES / "bookmarks.yaml")
 
 
+def test_pattern_example_includes_every_file_in_the_folder() -> None:
+    bookmarks = read_file(FILES / "pattern" / "bookmarks.yaml")
+    assert check(bookmarks) == ()
+    titles = [item.title for item in bookmarks.items if isinstance(item, Bookmark)]
+    assert titles == ["Pydantic", "uv", "MDN"]
+
+
 def test_one_file_per_folder_example_has_a_folder_named_by_the_file() -> None:
     bookmarks = read_file(FILES / "folders" / "bookmarks.yaml")
     assert check(bookmarks) == ()
@@ -23,6 +30,13 @@ def test_one_file_per_folder_example_has_a_folder_named_by_the_file() -> None:
         ),
         Bookmark(title="Python Package Index", url="https://pypi.org"),
     )
+
+
+def test_pattern_example_with_as_folder_has_a_folder_for_each_file() -> None:
+    bookmarks = read_file(FILES / "pattern" / "folders.yaml")
+    assert check(bookmarks) == ()
+    titles = [item.title for item in bookmarks.items if isinstance(item, Folder)]
+    assert titles == ["Python", "Web"]
 
 
 def test_flat_part_example_puts_its_folders_inside_work() -> None:
