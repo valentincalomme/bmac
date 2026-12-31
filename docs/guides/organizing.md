@@ -57,10 +57,6 @@ Add `as_folder: true`, and the file becomes a folder with the `title` of that fi
 
 The folder has only a title. To give it a description or put it on the bookmarks bar, write the folder in the main file, with the `include` in its `items`.
 
-### Find a mistake in an included file
-
-A mistake in an included file is reported at the `include`, with the name of the file and the place in it. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
-
 ### Build a part by itself
 
 A file can be a part of another and also have its own HTML:
@@ -94,3 +90,34 @@ The bookmarks in `python.html` are in a folder Python Guild, because of `root`. 
 | `title` | Used only with [`as_folder`](#use-one-file-per-folder) |
 
 So if `python.yaml` accepts an extra URL scheme in its `rules`, the main file has to accept it too.
+
+### Find a mistake in an included file
+
+You check the main file, and each message leads to the file where the mistake is. Here two teams have the same bookmark:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/bookmarks.yaml"
+    ```
+
+=== "python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/python.yaml"
+    ```
+
+=== "web.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/web.yaml"
+    ```
+
+```console
+$ bmac validate mistake/bookmarks.yaml
+mistake/bookmarks.yaml: error: items[1].include: in web.yaml: items[0].url: duplicate of items[1] in python.yaml
+```
+
+Read it from left to right. The second entry of `bookmarks.yaml` includes `web.yaml`, and the first bookmark in there repeats the second one in `python.yaml`. Counting starts at 0. A duplicate of an entry in the file that you build says "in the main file".
+
+If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
