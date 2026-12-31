@@ -1,0 +1,9 @@
+toolbar_folder: Tooling
+bookmarks:
+  - title: uv
+    url: https://docs.astral.sh/uv
+    folder: Python/Tooling
+  - title: Ruff
+    url: https://docs.astral.sh/ruff
+    folder: Python//Tooling
+  - ---

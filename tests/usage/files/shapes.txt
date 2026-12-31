@@ -1,0 +1,4 @@
+shapes.yaml: error: items[0]: expected url (bookmark), items (folder) or 'Title: url'
+shapes.yaml: error: items[1]: expected url (bookmark), items (folder) or 'Title: url'
+shapes.yaml: error: items[2]: an entry cannot have both url and items
+shapes.yaml: error: items[3]: expected a bookmark, a folder or '---', got 'https://pypi.org'

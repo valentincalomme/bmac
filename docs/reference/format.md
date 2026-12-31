@@ -2,6 +2,8 @@
 
 A bookmark file is YAML, TOML or JSON. [Write bookmarks](../guides/writing.md) explains it step by step.
 
+The extension says which one it is: `.yaml`, `.yml`, `.toml` or `.json`, in small letters or capitals. The text has to be UTF-8, and the top level has to be keys with values, not a list. In YAML, anchors, aliases and merge keys (`<<`) work.
+
 ## Settings
 
 These keys are at the top level of the file.
@@ -61,9 +63,36 @@ The shape of an entry decides what it is.
 | `include: links/*.yaml` | The same for [every file that matches](../guides/several-files.md#include-every-file-in-a-folder) | Optionally `as_folder: true` |
 | `---` | Separator | |
 
-In a flat list, a bookmark can also have a `folder`, such as `Python/Tooling`.
+Any other key is an error. You can add `type`, with `bookmark`, `folder` or `separator`, but you never need it.
 
-`attrs` holds attributes that only one browser knows, such as `SHORTCUTURL` in Firefox. Their names become upper case. They can't replace the keys above, or have spaces, quotes, `<`, `>`, `/` or `=`. Any other unknown key is an error.
+The short form can't have the name of a key as its title, such as `description` or `url`. Write such a bookmark in full.
+
+### Values
+
+| Key | What it takes |
+| --- | --- |
+| `title` | Text. In the full form, a title that is only a number needs quotes |
+| `url` | A URL with its scheme. Spaces around it are removed |
+| `tags` | A list, also for one tag. A tag can't be empty or have a comma, because browsers separate tags with commas |
+| `description` | Text. If it is blank, there is no description |
+| `add_date`, `last_modified` | A date, a date with a time, or a Unix timestamp. Without a time zone, it is in UTC. JSON has no dates, so write them as text there |
+| `icon` | The image itself, as a `data:` URL. `bmac convert --keep-icons` writes these |
+| `toolbar` | `true` or `false` |
+| `attrs` | Attributes that only one browser knows, such as `SHORTCUTURL` in Firefox. See [below](#attributes-of-one-browser) |
+
+This file has the less common ones:
+
+```yaml title="values.yaml"
+--8<-- "tests/usage/files/values.yaml"
+```
+
+### Attributes of one browser
+
+The names in `attrs` become upper case, so two names can't differ only in capitals. They can't have spaces, quotes, `<`, `>`, `/` or `=`. What has a key of its own can't be in `attrs`: `HREF`, `ADD_DATE`, `LAST_MODIFIED`, `ICON`, `TAGS` and `PERSONAL_TOOLBAR_FOLDER`. The values are text, so a number needs quotes.
+
+### Folders in a flat list
+
+In a [flat list](../guides/organizing.md#use-a-flat-list), a bookmark can also have a `folder`, such as `Python/Tooling`. Spaces around a slash don't count. Without a `folder`, or with a blank one, the bookmark is at the top level. `Python//Tooling` is an error, because one of the names is missing. These folders only have a title. For a description or dates, use `items`.
 
 ## The HTML
 

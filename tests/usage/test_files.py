@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
-from bmac import check, read_file
+from bmac import Bookmark, check, read_file
 from bmac.cli import main
 from tests.usage.conftest import FILES
 
@@ -42,3 +43,21 @@ def test_the_example_of_one_spelling_gives_the_file_that_the_guide_shows(workdir
     assert main(["fmt", "--urls", "spelling.yaml"]) == 0
     fixed = (FILES / "spelling-fixed.yaml").read_text(encoding="utf-8")
     assert (workdir / "spelling.yaml").read_text(encoding="utf-8") == fixed
+
+
+def test_the_example_of_values_is_read_as_the_reference_says() -> None:
+    model = read_file(FILES / "values.yaml")
+    assert check(model) == ()
+    assert model.items == (
+        Bookmark(
+            title="2024",
+            url="https://example.org/2024",
+            add_date=datetime(2024, 5, 1, 10, tzinfo=UTC),
+            last_modified=datetime(2024, 6, 1, tzinfo=UTC),
+            tags=("report",),
+            description="What we did in 2024",
+            attrs={"SHORTCUTURL": "report"},
+        ),
+        Bookmark(title="description", url="https://example.org/description"),
+        Bookmark(title="2025", url="https://example.org/2025"),
+    )

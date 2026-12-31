@@ -1,0 +1,9 @@
+items:
+  - Docs: docs.example.org
+  - title: Ruff
+    url: https://docs.astral.sh/ruff
+    tags: ["python, lint"]
+  - title: Pydantic
+    url: https://docs.pydantic.dev
+    attrs:
+      icon: data:image/png;base64,AA==
