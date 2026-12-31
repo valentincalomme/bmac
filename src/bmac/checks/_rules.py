@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection, Iterator
 from urllib.parse import urlsplit
 
+from bmac._places import Place, Places
 from bmac._urls import normalize_url
 from bmac.checks._walk import Located, walk
 from bmac.errors import Issue, Severity
@@ -37,17 +38,18 @@ def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Is
     if root.rules.duplicates == "allow":
         return
     severity = Severity(root.rules.duplicates)
-    first_seen: dict[str, tuple[str, str]] = {}
+    first_seen: dict[str, tuple[Place, str]] = {}
     for entry in located:
         if not isinstance(entry.item, Bookmark):
             continue
         url, normal = entry.item.url, normalize_url(entry.item.url)
         if normal not in first_seen:
-            first_seen[normal] = (entry.path, url)
+            first_seen[normal] = (entry.place, url)
             continue
-        path, first = first_seen[normal]
+        place, first = first_seen[normal]
+        where = place.seen_from(entry.place)
         spelling = "" if url == first else f", written as {first}"
-        yield Issue(f"{entry.path}.url", f"duplicate of {path}{spelling}", severity)
+        yield Issue(f"{entry.path}.url", f"duplicate of {where}{spelling}", severity)
 
 
 def _blank_titles(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
@@ -69,7 +71,8 @@ def _toolbar(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issu
         if entry.depth > 0:
             yield Issue(entry.path, "only a top-level folder can be the toolbar")
     for entry in toolbars[1:]:
-        yield Issue(entry.path, f"only one folder can be the toolbar; {toolbars[0].path} is")
+        first = toolbars[0].place.seen_from(entry.place)
+        yield Issue(entry.path, f"only one folder can be the toolbar; {first} is")
 
 
 RULES: tuple[Rule, ...] = (
@@ -81,7 +84,11 @@ RULES: tuple[Rule, ...] = (
 )
 
 
-def check(root: BookmarkFile) -> tuple[Issue, ...]:
-    """Run every collection-wide rule and return the issues, in document order per rule."""
-    located = tuple(walk(root.items))
+def check(root: BookmarkFile, places: Places | None = None) -> tuple[Issue, ...]:
+    """Run every collection-wide rule and return the issues, in document order per rule.
+
+    ``places`` says where each entry is written, which the model doesn't know. Without it,
+    issues count the entries of the model, also if they came from several files.
+    """
+    located = tuple(walk(root.items, places or {}))
     return tuple(issue for rule in RULES for issue in rule(root, located))
