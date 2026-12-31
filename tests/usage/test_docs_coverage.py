@@ -5,10 +5,17 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import bmac
-from bmac.cli import _parser
+import pytest
+import yaml
+from pydantic import BaseModel
 
-DOCS = Path(__file__).parents[2] / "docs"
+import bmac
+from bmac._files import INPUT_FORMATS
+from bmac.cli import _parser
+from bmac.model import RESERVED_ATTRS
+
+ROOT = Path(__file__).parents[2]
+DOCS = ROOT / "docs"
 RULE_PAGES = ("reference/format.md", "guides/rules.md")
 
 
@@ -53,3 +60,28 @@ def test_every_public_name_is_in_the_python_reference() -> None:
     reference = (DOCS / "reference/python.md").read_text(encoding="utf-8")
     missing = [name for name in bmac.__all__ if f"`{name}`" not in reference]
     assert missing == []
+
+
+@pytest.mark.parametrize("model", [bmac.BookmarkFile, bmac.Folder, bmac.Bookmark])
+def test_every_key_of_a_file_is_in_the_reference(model: type[BaseModel]) -> None:
+    reference = (DOCS / "reference/format.md").read_text(encoding="utf-8")
+    assert [key for key in model.model_fields if f"`{key}`" not in reference] == []
+
+
+def test_every_attribute_with_a_key_of_its_own_is_in_the_reference() -> None:
+    reference = (DOCS / "reference/format.md").read_text(encoding="utf-8")
+    assert [name for name in sorted(RESERVED_ATTRS) if f"`{name}`" not in reference] == []
+
+
+def test_every_input_format_is_in_the_import_guide_or_the_file_format() -> None:
+    pages = ("reference/format.md", "guides/importing.md")
+    text = "".join((DOCS / page).read_text(encoding="utf-8") for page in pages).lower()
+    assert [name for name in INPUT_FORMATS if name not in text] == []
+
+
+def test_every_hook_and_input_of_the_action_is_in_the_guide() -> None:
+    guide = (DOCS / "guides/automate.md").read_text(encoding="utf-8")
+    hooks = yaml.safe_load((ROOT / ".pre-commit-hooks.yaml").read_text(encoding="utf-8"))
+    action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
+    names = [*(hook["id"] for hook in hooks), *action["inputs"]]
+    assert [name for name in names if f"| `{name}` |" not in guide] == []

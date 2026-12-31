@@ -1,0 +1,3 @@
+flat-mistakes.yaml: error: bookmarks[1].folder: folder path 'Python//Tooling' has an empty part
+flat-mistakes.yaml: error: bookmarks[2]: expected a bookmark: a mapping with url, or 'Title: url'
+flat-mistakes.yaml: error: toolbar_folder: no top-level folder is called 'Tooling'

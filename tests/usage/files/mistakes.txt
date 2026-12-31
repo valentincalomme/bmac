@@ -1,0 +1,3 @@
+mistakes.yaml: error: items[0].url: URL 'docs.example.org' has no scheme, for example https://
+mistakes.yaml: error: items[1].tags: tags must be non-empty and cannot contain commas
+mistakes.yaml: error: items[2].attrs: attrs cannot set ICON; use the matching field instead

@@ -1,0 +1,7 @@
+items:
+  - title: Ruff
+  - description: https://example.org/description
+  - title: Python
+    url: https://www.python.org
+    items: []
+  - https://pypi.org
