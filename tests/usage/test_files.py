@@ -71,3 +71,17 @@ def test_the_example_of_values_is_read_as_the_reference_says() -> None:
         Bookmark(title="description", url="https://example.org/description"),
         Bookmark(title="2025", url="https://example.org/2025"),
     )
+
+
+def test_the_example_of_a_layout_gives_the_file_that_the_guide_shows(workdir: Path) -> None:
+    assert main(["fmt", "untidy.yaml"]) == 0
+    tidy = (FILES / "tidy.yaml").read_text(encoding="utf-8")
+    assert (workdir / "untidy.yaml").read_text(encoding="utf-8") == tidy
+
+
+@pytest.mark.usefixtures("workdir")
+@pytest.mark.parametrize("name", ["bookmarks.yaml", "split/bookmarks.yaml"])
+def test_another_format_has_the_same_bookmarks_and_settings(name: str) -> None:
+    """The guide says so, also for a file that includes others."""
+    assert main(["convert", name, "switched.json"]) == 0
+    assert read_file(Path("switched.json")) == read_file(Path(name))

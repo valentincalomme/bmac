@@ -52,7 +52,12 @@ If the parts have [their own HTML](several-files.md#build-a-part-by-itself) too,
 --8<-- "tests/usage/files/workflow.yml"
 ```
 
-This fails when the source has a mistake, or when the HTML is out of date.
+This fails when the source has a mistake, or when the HTML is missing or out of date. The log says what to do:
+
+```console
+$ bmac check bookmarks.yaml
+bookmarks.html is missing; run: bmac build bookmarks.yaml
+```
 
 | Input | Default | Meaning |
 | --- | --- | --- |
@@ -61,5 +66,7 @@ This fails when the source has a mistake, or when the HTML is out of date.
 | `output` | | Where the HTML goes, if there is one bookmark file |
 | `root` | | Put everything in one folder with this title |
 | `dry-run` | `false` | With `build`, write nothing |
+
+`validate` ignores `output`, `root` and `dry-run`. The names of the files can't have spaces. For anything else that bmac can do, such as [`--merge`](several-files.md#merge-files-without-a-main-file), run it in a step of your own.
 
 With another CI system, install bmac and run `bmac check bookmarks.yaml`.

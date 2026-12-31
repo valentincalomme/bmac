@@ -45,6 +45,50 @@ You never say what kind of entry something is. With a `url` it is a bookmark, an
 
 Add `toolbar: true` to a folder at the top level. Only one folder can have it.
 
+## Keep the layout the same
+
+When several people edit a file, everyone indents it in another way. `bmac fmt` gives a YAML file one layout, and keeps the comments, the quotes and the order. It needs `bmac[fmt]`.
+
+=== "Before"
+
+    ```yaml title="untidy.yaml"
+    --8<-- "tests/usage/files/untidy.yaml"
+    ```
+
+=== "After"
+
+    ```yaml title="untidy.yaml"
+    --8<-- "tests/usage/files/tidy.yaml"
+    ```
+
+With `--check`, it only says what would change:
+
+```console
+$ bmac fmt --check untidy.yaml
+untidy.yaml would change; run: bmac fmt untidy.yaml
+$ bmac fmt untidy.yaml
+formatted untidy.yaml
+$ bmac fmt untidy.yaml
+nothing to format
+```
+
+A [hook](automate.md#build-with-every-commit) can do this with every commit.
+
+## Switch to another format
+
+`bmac convert` also works between YAML, TOML and JSON:
+
+```console
+$ bmac convert bookmarks.yaml switched.json
+wrote switched.json
+```
+
+Your bookmarks and settings stay the same, but the way you wrote them doesn't:
+
+- Comments are lost.
+- Files that you [include](several-files.md) become part of the new file.
+- A [flat list](organizing.md#use-a-flat-list) becomes nested folders.
+
 ## Decide what is accepted
 
 bmac refuses some bookmarks, such as a URL that appears twice. [Set rules](rules.md) shows how to allow them, or how to be stricter, for example with https only.
