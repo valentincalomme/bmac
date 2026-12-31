@@ -10,6 +10,8 @@ bmac checks every bookmark, and refuses to build a file with errors. With `rules
 | [Limit bookmarks to some sites, or keep some out](#allow-or-block-sites) | `allow_urls` and `block_urls` |
 | [Have a description for every bookmark](#require-a-description) | `require` |
 
+Each of these can also count [for one folder](#set-rules-for-one-folder) only.
+
 They work the same in YAML, TOML and JSON, and in a [flat list](organizing.md#use-a-flat-list). `build`, `check` and `validate` all follow them, so a [hook or CI](automate.md) does too. If a file [includes others](several-files.md#build-a-part-by-itself), only the rules of the main file count.
 
 ## Allow duplicates
@@ -159,3 +161,68 @@ $ bmac validate descriptions.yaml
 The short form `Pydantic: https://docs.pydantic.dev` has no room for a description, so write that bookmark in full, as the first one.
 
 `require` accepts `description` and `tags`, so `require: [description, tags]` asks for both. It is only about bookmarks. Folders never need a description.
+
+## Set rules for one folder
+
+A folder can have `rules` too. Here, the whole file accepts only https and asks for descriptions. Favourites is a list of shortcuts, so it needs no descriptions and may repeat a URL from elsewhere:
+
+```yaml title="folder-rules.yaml" hl_lines="6 7 8"
+--8<-- "tests/usage/files/folder-rules.yaml"
+```
+
+```console
+$ bmac validate folder-rules.yaml
+--8<-- "tests/usage/files/folder-rules.txt"
+```
+
+A folder follows the rules around it, and replaces only those that it names. So `schemes` still counts in Favourites, which is why the printer is refused. The same goes for a folder in a folder.
+
+It also works the other way around. Only this folder is limited to one site:
+
+```yaml title="strict-folder.yaml" hl_lines="3 4"
+--8<-- "tests/usage/files/strict-folder.yaml"
+```
+
+```console
+$ bmac validate strict-folder.yaml
+--8<-- "tests/usage/files/strict-folder.txt"
+```
+
+The message says which folder has the rule. Counting starts at 0, so `items[0]` is the first one.
+
+### Replace a list or switch it off
+
+A list replaces the whole list from around it. To add one site to `allow_urls` in a folder, repeat the others.
+
+An empty list switches a rule off: `require: []` asks for nothing, `allow_urls: []` accepts every site, `block_urls: []` blocks none, and `duplicates_ignore: []` ignores no differences. `schemes` can't be empty, because then no URL would be accepted.
+
+A rule with nothing after the colon counts as not there, so the folder follows what is around it. The HTML never has any rules, so a file that you convert from an export has none.
+
+### Duplicates in two folders
+
+If a URL is in two folders with different rules, the more relaxed one counts, whichever comes first:
+
+| One folder | The other | Result |
+| --- | --- | --- |
+| `error` | `error` | Error |
+| `error` | `warning` | Warning |
+| `error` or `warning` | `allow` | Nothing |
+
+So `duplicates: allow` on a folder lets it repeat anything. With `duplicates: error` on a folder in a file that has `warning`, only copies inside that folder are errors. A difference in `duplicates_ignore` is ignored if both folders have it.
+
+### Rules and included files
+
+To give the bookmarks of [another file](several-files.md) rules of their own, put the `include` in a folder with `rules`:
+
+```yaml
+items:
+  - title: Python
+    rules:
+      require: [description]
+    items:
+      - include: python.yaml
+```
+
+The `rules` inside `python.yaml`, also those on its folders, count only when you build that file by itself. So an included file can never relax the rules of the main one.
+
+A [flat list](organizing.md#use-a-flat-list) has no place for the rules of a folder. It can only have them for the whole file.

@@ -24,6 +24,8 @@
 | Empty folder | Error |
 | More than one folder with `toolbar: true`, or one inside another folder | Error |
 
+The `rules` of a folder count for what is in it, [instead of those of the file](../guides/rules.md#set-rules-for-one-folder).
+
 ## The same URL, written differently
 
 Two URLs are the same if a browser turns them into the same one when it opens them. bmac ignores these differences:

@@ -115,40 +115,8 @@ class Separator(_Node):
     type: Literal["separator"] = "separator"
 
 
-class Folder(_Node):
-    """A named, ordered group of items."""
-
-    type: Literal["folder"] = "folder"
-    title: str
-    items: tuple[Item, ...] = ()
-    toolbar: bool = False
-    description: str | None = None
-    add_date: datetime | None = None
-    last_modified: datetime | None = None
-    attrs: dict[str, str] = Field(default_factory=dict)
-
-    @field_validator("add_date", "last_modified")
-    @classmethod
-    def _dates_are_aware(cls, value: datetime | None) -> datetime | None:
-        return _aware(value)
-
-    @field_validator("description")
-    @classmethod
-    def _trim_description(cls, value: str | None) -> str | None:
-        return _description(value)
-
-    @field_validator("attrs")
-    @classmethod
-    def _check_attrs(cls, value: Mapping[str, str]) -> dict[str, str]:
-        return _attrs(value)
-
-
-Item = Annotated[Bookmark | Folder | Separator, Field(discriminator="type")]
-"""Anything that can sit inside a folder."""
-
-
 class Rules(_Node):
-    """What a collection may contain.
+    """What a collection, or one folder of it, may contain.
 
     ``duplicates`` says what to do with a URL that appears twice, and ``duplicates_ignore``
     which differences between two URLs don't count. ``schemes`` holds every accepted URL scheme.
@@ -156,6 +124,8 @@ class Rules(_Node):
     ``block_urls`` hold patterns such as ``example.org/docs``. A URL has to match one of the
     first, if there are any, and none of the second. ``require`` names what every bookmark needs
     besides a title and a URL.
+
+    In a folder, a rule that isn't set has the value of the folder around it, or of the file.
     """
 
     duplicates: Literal["error", "warning", "allow"] = "error"
@@ -180,6 +150,39 @@ class Rules(_Node):
             msg = f"{odd[0]!r} is not a scheme; write only the part before the colon, such as https"
             raise ValueError(msg)
         return schemes
+
+
+class Folder(_Node):
+    """A named, ordered group of items."""
+
+    type: Literal["folder"] = "folder"
+    title: str
+    items: tuple[Item, ...] = ()
+    toolbar: bool = False
+    rules: Rules = Rules()
+    description: str | None = None
+    add_date: datetime | None = None
+    last_modified: datetime | None = None
+    attrs: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("add_date", "last_modified")
+    @classmethod
+    def _dates_are_aware(cls, value: datetime | None) -> datetime | None:
+        return _aware(value)
+
+    @field_validator("description")
+    @classmethod
+    def _trim_description(cls, value: str | None) -> str | None:
+        return _description(value)
+
+    @field_validator("attrs")
+    @classmethod
+    def _check_attrs(cls, value: Mapping[str, str]) -> dict[str, str]:
+        return _attrs(value)
+
+
+Item = Annotated[Bookmark | Folder | Separator, Field(discriminator="type")]
+"""Anything that can sit inside a folder."""
 
 
 class BookmarkFile(_Node):

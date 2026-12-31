@@ -27,6 +27,14 @@ These are the choices that shape bmac, with their reasons and their price. If yo
 
 *Working choice.* bmac finds the same URL written in two ways, but builds each one as you wrote it. `bmac fmt --urls` can rewrite the source, where the change is visible in a diff. Only differences that a browser removes by itself are ignored, so two different pages never count as one. The price is that `www.` and `http` can hide a duplicate, unless the file has `duplicates_ignore`.
 
+### The closest folder decides, rule by rule
+
+*Working choice.* A folder replaces the rules that it names, and follows what is around it for the rest. A list is replaced as a whole, so there is only one place to look for its value. The price is that adding one site to a list means repeating the others.
+
+### An included file can't relax the rules
+
+*Working choice.* Only the `rules` in the file that you build count. Someone who edits a part can then never loosen what the whole collection promises. The price is that the main file has to repeat an exception that a part needs.
+
 ## The output
 
 ### The same source always gives the same bytes

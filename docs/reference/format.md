@@ -22,7 +22,7 @@ These keys are at the top level of the file.
 
 ## Rules
 
-These keys go under `rules`. [Set rules](../guides/rules.md) shows them in use, and [Validation](validation.md) lists everything that bmac checks.
+These keys go under `rules`, at the top of the file or [in a folder](../guides/rules.md#set-rules-for-one-folder). A folder follows the rules around it, except for those that it names. [Set rules](../guides/rules.md) shows them in use, and [Validation](validation.md) lists everything that bmac checks.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ The shape of an entry decides what it is.
 | Entry | What it is | Keys |
 | --- | --- | --- |
 | Mapping with `url` | Bookmark | `title`, `url`, and optionally `tags`, `description`, `add_date`, `last_modified`, `icon`, `attrs` |
-| Mapping with `items` | Folder | `title`, `items`, and optionally `toolbar`, `description`, `add_date`, `last_modified`, `attrs` |
+| Mapping with `items` | Folder | `title`, `items`, and optionally `toolbar`, `rules`, `description`, `add_date`, `last_modified`, `attrs` |
 | `Title: url` | Bookmark | Short for one with only a title and a URL |
 | `include: other.yaml` | The bookmarks and folders of that file, or one folder with them | Optionally `as_folder: true` |
 | `include: links/*.yaml` | The same for [every file that matches](../guides/several-files.md#include-every-file-in-a-folder) | Optionally `as_folder: true` |
@@ -79,6 +79,7 @@ The short form can't have the name of a key as its title, such as `description` 
 | `add_date`, `last_modified` | A date, a date with a time, or a Unix timestamp. Without a time zone, it is in UTC. JSON has no dates, so write them as text there |
 | `icon` | The image itself, as a `data:` URL. `bmac convert --keep-icons` writes these |
 | `toolbar` | `true` or `false` |
+| `rules` | The [rules](#rules) for what is in this folder |
 | `attrs` | Attributes that only one browser knows, such as `SHORTCUTURL` in Firefox. See [below](#attributes-of-one-browser) |
 
 This file has the less common ones:
@@ -93,7 +94,7 @@ The names in `attrs` become upper case, so two names can't differ only in capita
 
 ### Folders in a flat list
 
-In a [flat list](../guides/organizing.md#use-a-flat-list), a bookmark can also have a `folder`, such as `Python/Tooling`. Spaces around a slash don't count. Without a `folder`, or with a blank one, the bookmark is at the top level. `Python//Tooling` is an error, because one of the names is missing. These folders only have a title. For a description or dates, use `items`.
+In a [flat list](../guides/organizing.md#use-a-flat-list), a bookmark can also have a `folder`, such as `Python/Tooling`. Spaces around a slash don't count. Without a `folder`, or with a blank one, the bookmark is at the top level. `Python//Tooling` is an error, because one of the names is missing. These folders only have a title. For a description, dates or `rules`, use `items`.
 
 ## The HTML
 

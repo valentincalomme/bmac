@@ -1,0 +1,17 @@
+rules:
+  schemes: [https]
+  require: [description]
+items:
+  - title: Favourites
+    rules:
+      duplicates: allow
+      require: []
+    items:
+      - Python: https://docs.python.org/3/
+      - Printer: http://printer.example.org
+  - title: Python
+    items:
+      - title: Python documentation
+        url: https://docs.python.org/3/
+        description: The language and its standard library
+      - uv: https://docs.astral.sh/uv

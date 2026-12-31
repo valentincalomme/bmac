@@ -42,12 +42,15 @@ bookmarks = st.builds(
 )
 
 
-def _folders(children: st.SearchStrategy[Item]) -> st.SearchStrategy[Item]:
+def _folders(
+    children: st.SearchStrategy[Item], rules: st.SearchStrategy[Rules]
+) -> st.SearchStrategy[Item]:
     return st.builds(
         Folder,
         title=text,
         items=st.lists(children, max_size=4).map(tuple),
         toolbar=st.booleans(),
+        rules=rules,
         description=st.none() | text,
         add_date=dates,
         last_modified=dates,
@@ -55,27 +58,37 @@ def _folders(children: st.SearchStrategy[Item]) -> st.SearchStrategy[Item]:
     )
 
 
-items: st.SearchStrategy[Item] = st.recursive(
-    bookmarks | st.just(Separator()), _folders, max_leaves=12
-)
+def _items(rules: st.SearchStrategy[Rules]) -> st.SearchStrategy[tuple[Item, ...]]:
+    items: st.SearchStrategy[Item] = st.recursive(
+        bookmarks | st.just(Separator()),
+        lambda children: _folders(children, rules),
+        max_leaves=12,
+    )
+    return st.lists(items, max_size=5).map(tuple)
 
-browser_files = st.builds(BookmarkFile, title=text, items=st.lists(items, max_size=5).map(tuple))
+
+browser_files = st.builds(BookmarkFile, title=text, items=_items(st.just(Rules())))
 """Models with only what HTML can carry: no build settings or rules."""
+
+schemes = st.lists(st.from_regex(r"[a-z]{2,6}", fullmatch=True), min_size=1, max_size=2)
+# Each rule can be left out, because a folder then follows what is around it
+rules = st.fixed_dictionaries(
+    {},
+    optional={
+        "duplicates": st.sampled_from(["error", "warning", "allow"]),
+        "duplicates_ignore": st.sampled_from([[], ["http"], ["www", "trailing_slash"]]),
+        "schemes": schemes,
+        "allow_urls": st.sampled_from([[], ["*"]]),
+        "block_urls": st.sampled_from([[], ["blocked.test", "*/private"]]),
+        "require": st.sampled_from([[], ["description"], ["tags", "description"]]),
+    },
+).map(Rules.model_validate)
 
 files = st.builds(
     BookmarkFile,
     title=text,
-    items=st.lists(items, max_size=5).map(tuple),
+    items=_items(rules),
     output=st.none() | st.just("out/bookmarks.html"),
     root=st.none() | text,
-    rules=st.builds(
-        Rules,
-        duplicates=st.sampled_from(["error", "warning", "allow"]),
-        duplicates_ignore=st.sampled_from([(), ("http",), ("www", "trailing_slash", "tracking")]),
-        schemes=st.none()
-        | st.lists(st.from_regex(r"[a-z]{2,6}", fullmatch=True), min_size=1, max_size=2).map(tuple),
-        allow_urls=st.sampled_from([(), ("*",)]),
-        block_urls=st.sampled_from([(), ("blocked.test", "*/private")]),
-        require=st.sampled_from([(), ("description",), ("tags", "description")]),
-    ),
+    rules=rules,
 )

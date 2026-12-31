@@ -1,0 +1,8 @@
+items:
+  - title: Links for customers
+    rules:
+      allow_urls: [example.org]
+    items:
+      - Manual: https://docs.example.org/manual
+      - Draft: https://drafts.example.com/manual
+  - News: https://news.example.com

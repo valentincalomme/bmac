@@ -72,6 +72,14 @@ def _matches(pattern: str, source: Path) -> list[Path]:
     )
 
 
+def _without_rules(entry: object) -> object:
+    """Leave out the rules of a folder. An included file can't relax those of the main file."""
+    if not isinstance(entry, Mapping) or not isinstance(entry.get("items"), list):
+        return entry
+    kept = {key: value for key, value in entry.items() if key != "rules"}
+    return {**kept, "items": [_without_rules(child) for child in entry["items"]]}
+
+
 class _Resolver:
     def __init__(self, loader_for: LoaderFor, read_text: Callable[[Path], str]) -> None:
         self.loader_for = loader_for
@@ -113,7 +121,7 @@ class _Resolver:
             )
             raise ValidationError(located) from None
         # Its settings are left behind, as they are for when this file is built by itself
-        items: list[Any] = to_authored(model)["items"]
+        items = [_without_rules(entry) for entry in to_authored(model)["items"]]
         if not as_folder:
             return items, places
         if "title" not in data:

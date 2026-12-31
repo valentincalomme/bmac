@@ -1,0 +1,1 @@
+strict-folder.yaml: error: items[0].items[1].url: matches no pattern in items[0].rules.allow_urls
