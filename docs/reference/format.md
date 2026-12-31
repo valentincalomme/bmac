@@ -31,7 +31,7 @@ The shape of an entry decides what it is.
 
 In a flat list, a bookmark can also have a `folder`, such as `Python/Tooling`.
 
-`attrs` holds attributes that only one browser knows, such as `SHORTCUTURL` in Firefox. Their names become upper case, and can't replace the keys above. Any other unknown key is an error.
+`attrs` holds attributes that only one browser knows, such as `SHORTCUTURL` in Firefox. Their names become upper case. They can't replace the keys above, or have spaces, quotes, `<`, `>`, `/` or `=`. Any other unknown key is an error.
 
 ## The HTML
 

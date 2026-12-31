@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from bmac import Severity, check
 from tests.conftest import Load
 
@@ -78,3 +80,31 @@ def test_blank_titles_are_a_warning(load: Load) -> None:
         ("items[0].title", Severity.WARNING, "the title is blank"),
         ("items[0].items[0].title", Severity.WARNING, "the title is blank"),
     ]
+
+
+def test_the_same_page_written_differently_is_a_warning(load: Load) -> None:
+    source = (
+        "items:\n  - A: https://example.com\n  - B: https://example.com/\n"
+        "  - C: HTTPS://EXAMPLE.com\n"
+    )
+    message = "the same page as items[0], written as https://example.com"
+    assert _issues(load, source) == [
+        ("items[1].url", Severity.WARNING, message),
+        ("items[2].url", Severity.WARNING, message),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        pytest.param("https://a.example/docs", "https://a.example/docs/", id="a slash at the end"),
+        pytest.param("https://a.example/Docs", "https://a.example/docs", id="capitals in the path"),
+        pytest.param("https://a.example/?q=A", "https://a.example/?q=a", id="another query"),
+        pytest.param("https://a.example/#a", "https://a.example/#b", id="another heading"),
+        pytest.param("http://a.example", "https://a.example", id="another scheme"),
+        pytest.param("https://Me@a.example", "https://me@a.example", id="another user"),
+        pytest.param("mailto:A@a.example", "mailto:a@a.example", id="without a host"),
+    ],
+)
+def test_urls_that_can_be_different_pages_are_fine(load: Load, first: str, second: str) -> None:
+    assert _issues(load, f"items:\n  - A: '{first}'\n  - B: '{second}'\n") == []

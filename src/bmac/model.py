@@ -5,6 +5,7 @@ This module imports nothing from the rest of the package.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from typing import Annotated, Literal
@@ -22,9 +23,19 @@ RESERVED_ATTRS = frozenset(
 )
 """HTML attributes the model stores in its own fields, so ``attrs`` cannot hold them."""
 
+_ATTRIBUTE_NAME = re.compile(r"""[^\s"'<>/=\x00-\x1f\x7f]+""")
+
+
+def is_attribute_name(name: str) -> bool:
+    """Whether HTML allows the name. Values are escaped, but a name can only be refused."""
+    return _ATTRIBUTE_NAME.fullmatch(name) is not None
+
 
 def _attrs(value: Mapping[str, str]) -> dict[str, str]:
-    """Upper-case attribute names, as HTML is case-insensitive, and refuse reserved ones."""
+    """Upper-case attribute names, as HTML is case-insensitive, and refuse unusable ones."""
+    if odd := [name for name in value if not is_attribute_name(name)]:
+        msg = f"attrs cannot use {odd[0]!r} as a name: no spaces, quotes, <, >, / or ="
+        raise ValueError(msg)
     result = {name.upper(): text for name, text in value.items()}
     if len(result) != len(value):
         msg = "attrs has two names that differ only in case"

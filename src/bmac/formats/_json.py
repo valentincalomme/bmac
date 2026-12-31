@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from bmac.errors import FormatError
 from bmac.formats._authored import from_authored, to_authored
@@ -14,6 +16,17 @@ from bmac.model import BookmarkFile
 def _encode(value: datetime) -> str:
     """Write a date, the only value in the authoring tree that JSON has no type for."""
     return value.isoformat()
+
+
+def _unique(pairs: Iterable[tuple[str, Any]]) -> dict[str, Any]:
+    """Refuse a key that appears twice, because Python would only keep the last one."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            msg = f"invalid JSON: key {key!r} appears twice in one object"
+            raise FormatError(msg)
+        result[key] = value
+    return result
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,7 +39,7 @@ class JsonFormat:
     def load(self, text: str) -> object:
         """Parse the text into the authoring tree, without validating it."""
         try:
-            data = json.loads(text)
+            data = json.loads(text, object_pairs_hook=_unique)
         except json.JSONDecodeError as exc:
             msg = f"invalid JSON: {exc}"
             raise FormatError(msg) from None

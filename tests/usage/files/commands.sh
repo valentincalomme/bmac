@@ -1,5 +1,5 @@
 # Every line below is run by tests/usage/test_commands.py, in a copy of tests/usage/files
-# (with a stand-in for deadlink, so the links check needs no network).
+# (with the network off, so the links check visits nothing).
 
 # --8<-- [start:validate]
 bmac validate bookmarks.yaml

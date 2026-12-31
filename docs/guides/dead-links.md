@@ -7,12 +7,17 @@ uv tool install 'bmac[links]'
 --8<-- "tests/usage/files/commands.sh:links"
 ```
 
-bmac first checks the file itself, and then starts [deadlink](https://pypi.org/project/deadlink/) with your bookmarks. You see the output of deadlink, and get its exit code.
+bmac first checks the file itself, and then gives your bookmarks to [lychee](https://lychee.cli.rs), including those in [files that you include](organizing.md#split-it-into-several-files). You see the output of lychee, and get its exit code. It isn't 0 when a link is dead.
 
-!!! note "deadlink is not open source"
+lychee lists the URLs that failed, with the reason. Search for the URL in your file to find the bookmark.
 
-    It is a separate program, and bmac only starts it. That is why it isn't installed by default. A checker of our own [may replace it](https://github.com/valentincalomme/bmac/issues/25).
+To change how long it waits, or which sites it skips, add a file `lychee.toml` to the folder in which you run bmac:
 
-To change how long it waits, which sites it skips or what it remembers, edit the settings of deadlink in `~/.config/deadlink/deadlink.toml`.
+```toml title="lychee.toml"
+timeout = 10
+exclude = ['^https://intranet\.example/']
+```
+
+[This example](https://github.com/lycheeverse/lychee/blob/master/lychee.example.toml) has every setting.
 
 A site can be down for an hour. So run this once a week rather than on every pull request, or one broken site stops everyone's work.

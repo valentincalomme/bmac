@@ -29,7 +29,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-links = ["deadlink>=0.6"]
+links = ["lychee-bin>=0.24.2"]
 toml = ["tomli-w>=1.0"]
 
 [project.scripts]
@@ -47,6 +47,7 @@ lint = [
     "ast-grep-cli>=0.51.4", # Checks what Ruff has no rule for, see .config/ast-grep.yml
     "commitizen>=4.21.3", # Checks commit messages and titles of pull requests
     "deptry>=0.25.1", # Finds imports in the package that users don't have, such as tests
+    "lychee-bin>=0.24.2", # Finds dead links
     "prek>=0.6.2", # Runs the git hooks
     "ruff>=0.17",
     "rumdl>=0.4.5", # Checks and formats Markdown
@@ -67,6 +68,7 @@ release = [
 # Only this group is needed on every Python version, so keep it small
 test = [
     "hypothesis>=6.111.1",
+    "lychee-bin>=0.24.2",
     "pytest>=9.0",
     "pytest-cov>=7.0",
     "tomli-w>=1.0",
