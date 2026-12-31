@@ -49,6 +49,9 @@ nav = [
     ] },
 ]
 
+[project.extra]
+generator = false # Leaves out "Made with Zensical" in the footer
+
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
 link = "https://github.com/valentincalomme/bmac"
