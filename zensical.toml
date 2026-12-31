@@ -19,9 +19,12 @@ nav = [
         { "Command line" = "cli.md" },
         { "Validation" = "validation.md" },
         { "Python API" = "python.md" },
+        { "Changelog" = "changelog.md" },
     ] },
     { "Contributing" = [
         { "How to help" = "contributing/index.md" },
+        { "Commits and pull requests" = "contributing/pull-requests.md" },
+        { "Release a version" = "contributing/releasing.md" },
         { "Design decisions" = "contributing/decisions.md" },
     ] },
 ]
