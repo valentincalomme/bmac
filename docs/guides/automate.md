@@ -40,6 +40,12 @@ If you [split your bookmarks](organizing.md#split-it-into-several-files), build 
 
 Hooks don't run when you only delete a file. If you [include files with a pattern](organizing.md#include-every-file-in-a-folder), check in CI too, so that the HTML doesn't keep the bookmarks of a file that is gone.
 
+If the parts have [their own HTML](organizing.md#build-a-part-by-itself) too, use the hook twice. A hook gets only the files that changed, so one hook would leave the HTML of the main file out of date:
+
+```yaml title=".pre-commit-config.yaml"
+--8<-- "tests/usage/files/parts-hooks.yaml"
+```
+
 ## Check pull requests
 
 ```yaml title=".github/workflows/bookmarks.yml"

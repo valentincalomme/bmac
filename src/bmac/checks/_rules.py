@@ -20,7 +20,7 @@ Rule = Callable[[BookmarkFile, Collection[Located]], Iterator[Issue]]
 def _schemes(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     listed = root.rules.schemes
     advice = (
-        "to accept it, list it in rules.schemes with the others that you use"
+        "to accept it, list it with the others that you use in rules.schemes of the file you build"
         if listed is None
         else f"rules.schemes accepts {', '.join(listed)}"
     )

@@ -60,7 +60,7 @@ class TestTheFileWithTheProblem:
             pytest.param(
                 "{title: Note, url: 'obsidian://open'}",
                 "error: {}.url: scheme 'obsidian' is not accepted; to accept it, "
-                "list it in rules.schemes with the others that you use",
+                "list it with the others that you use in rules.schemes of the file you build",
                 id="scheme",
             ),
         ],
