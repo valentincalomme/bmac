@@ -114,6 +114,7 @@ lint = [
     { name = "zizmor" },
 ]
 release = [
+    { name = "slimify" },
     { name = "twine" },
 ]
 test = [
@@ -169,7 +170,10 @@ lint = [
     { name = "types-pyyaml", specifier = ">=6.0" },
     { name = "zizmor", specifier = ">=1.34" },
 ]
-release = [{ name = "twine", specifier = ">=7.0" }]
+release = [
+    { name = "slimify", specifier = ">=0.1.0rc3" },
+    { name = "twine", specifier = ">=7.0" },
+]
 test = [
     { name = "hypothesis", specifier = ">=6.111.1" },
     { name = "pytest", specifier = ">=9.0" },
@@ -1690,6 +1694,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/3a/43/1005f286d35452e5dbfd31f36fb9584541f449955340b06872950cc47b21/shellcheck_py-0.12.0.1-py2.py3-none-macosx_11_0_arm64.whl", hash = "sha256:f0c890c1a63ac690b570c3e84c8e9f4d37cf82dd0e8166c81ffd99287f9486c7", size = 9462609, upload-time = "2026-12-16T01:37:44.003Z" },
     { url = "https://files.pythonhosted.org/packages/6b/8d/0c0c76099befb65cc242dd437d7cc35f6ce0de48b9503623b1472f96eb27/shellcheck_py-0.12.0.1-py2.py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:31ffd1104e3855bcb4801325d499bc132128830dd45d32cb867885123b9aa0ef", size = 2003159, upload-time = "2026-12-16T01:41:03.012Z" },
     { url = "https://files.pythonhosted.org/packages/f2/82/efee295dad79dbf6203fd9a19dcfb007ce49fdeed765830b03e61b7ead5c/shellcheck_py-0.12.0.1-py2.py3-none-win_amd64.whl", hash = "sha256:d704211f984dcf4a2af86fa170e93cb1dcdb175da9e2a4d14e4850a8be95b510", size = 2039811, upload-time = "2026-12-16T01:37:46.181Z" },
+]
+
+[[package]]
+name = "slimify"
+version = "0.1.0rc3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f0/95/99498e201f99c6fed6eaea6480bc19df9e14a4161a0f51786020ba8f815e/slimify-0.1.0rc3.tar.gz", hash = "sha256:211bffee6b76a2739aad8d8690dddc30e197d5e0c3543eadca1436211f36dbc4", size = 235516, upload-time = "2026-12-31T06:29:07.013Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/45/43/7a061dcd56aa7b8c2a9f6f262389941080634338c24489c022c0d48c6731/slimify-0.1.0rc3-py3-none-any.whl", hash = "sha256:e12a7375a1805ef59fec3af7e71af570262a9073250a33336aff684875a18a15", size = 79346, upload-time = "2026-12-31T06:29:05.828Z" },
 ]
 
 [[package]]
