@@ -47,14 +47,17 @@ Add `toolbar: true` to a folder at the top level. Only one folder can have it.
 
 ## Accept what bmac refuses
 
-Some bookmarks are unusual on purpose. Two settings at the top of the file make room for them:
+Some bookmarks are unusual on purpose. The `rules` at the top of the file make room for them:
 
 ```yaml
-allow_schemes: [gopher]
-allow_duplicates: true
+rules:
+  duplicates: warning
+  schemes: [http, https, gopher]
 ```
 
-`allow_schemes` accepts more kinds of URLs. `allow_duplicates` turns the error about a URL that appears twice into a warning.
+`duplicates` turns the error about a URL that appears twice into a warning. With `allow`, bmac says nothing about it.
+
+`schemes` lists every kind of URL that you accept, so name the usual ones too. This also works the other way around: `schemes: [https]` refuses everything but https.
 
 ## Choose where the HTML goes
 

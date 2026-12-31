@@ -19,7 +19,7 @@ import pydantic
 
 from bmac.errors import Issue, ValidationError
 from bmac.formats._flat import from_flat
-from bmac.model import Bookmark, BookmarkFile, Folder, Item, Separator
+from bmac.model import Bookmark, BookmarkFile, Folder, Item, Rules, Separator
 
 SEPARATOR = "---"
 _TAGS = frozenset({"bookmark", "folder", "separator"})
@@ -94,10 +94,21 @@ def _format_loc(loc: Iterable[int | str]) -> str:
     return "".join(parts)
 
 
+_RENAMED = {
+    "allow_duplicates": "write duplicates: warning under rules",
+    "allow_schemes": "list every scheme that you use in schemes, under rules",
+}
+"""Settings of 0.1.0rc0, and what replaces them."""
+
+
 def from_authored(data: object) -> BookmarkFile:
     """Validate an authored tree (as loaded from YAML or similar) into the model."""
     if not isinstance(data, Mapping):
         raise ValidationError((Issue("", "the file must be a mapping with an items list"),))
+    if renamed := [key for key in _RENAMED if key in data]:
+        raise ValidationError(
+            tuple(Issue(key, f"no longer a setting; {_RENAMED[key]}") for key in renamed)
+        )
     if "bookmarks" in data:
         if "items" in data:
             msg = "use either items (nested) or bookmarks (flat), not both"
@@ -157,13 +168,19 @@ def _item(item: Item, *, icons: bool, dates: bool) -> object:
     return _bookmark(item, icons=icons, dates=dates)
 
 
+def _rules(rules: Rules) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    _put(out, "duplicates", rules.duplicates, "error")
+    _put(out, "schemes", rules.schemes)
+    return out
+
+
 def to_authored(model: BookmarkFile, *, icons: bool = True, dates: bool = True) -> dict[str, Any]:
     """Turn the model into the compact authoring shape. Lossless with the default flags."""
     out: dict[str, Any] = {"title": model.title}
     _put(out, "output", model.output)
     _put(out, "root", model.root)
-    _put(out, "allow_schemes", model.allow_schemes, ())
-    _put(out, "allow_duplicates", model.allow_duplicates, default=False)
+    _put(out, "rules", _rules(model.rules), {})
     out["items"] = [_item(item, icons=icons, dates=dates) for item in model.items]
     return out
 

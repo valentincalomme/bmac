@@ -18,6 +18,8 @@ class _Node(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+_SCHEME = re.compile(r"[a-z][a-z0-9+.-]*")
+
 RESERVED_ATTRS = frozenset(
     {"HREF", "ADD_DATE", "LAST_MODIFIED", "ICON", "TAGS", "PERSONAL_TOOLBAR_FOLDER"}
 )
@@ -145,8 +147,33 @@ Item = Annotated[Bookmark | Folder | Separator, Field(discriminator="type")]
 """Anything that can sit inside a folder."""
 
 
+class Rules(_Node):
+    """What a collection may contain.
+
+    ``duplicates`` says what to do with a URL that appears twice. ``schemes`` holds every
+    accepted URL scheme. ``None`` stands for the usual ones, plus ``javascript`` with a warning.
+    """
+
+    duplicates: Literal["error", "warning", "allow"] = "error"
+    schemes: tuple[str, ...] | None = None
+
+    @field_validator("schemes")
+    @classmethod
+    def _schemes_are_names(cls, value: Iterable[str] | None) -> tuple[str, ...] | None:
+        if value is None:
+            return None
+        schemes = tuple(scheme.lower() for scheme in value)
+        if not schemes:
+            msg = "name at least one scheme, or no URL is accepted"
+            raise ValueError(msg)
+        if odd := [scheme for scheme in schemes if not _SCHEME.fullmatch(scheme)]:
+            msg = f"{odd[0]!r} is not a scheme; write only the part before the colon, such as https"
+            raise ValueError(msg)
+        return schemes
+
+
 class BookmarkFile(_Node):
-    """The root of a bookmark collection, plus the build settings and validation policy.
+    """The root of a bookmark collection, plus the build settings and validation rules.
 
     ``output`` is where ``bmac build`` writes, relative to the source file. ``root`` names
     a folder that wraps every item in the built file. Neither is part of the bookmarks
@@ -157,8 +184,7 @@ class BookmarkFile(_Node):
     items: tuple[Item, ...] = ()
     output: str | None = None
     root: str | None = None
-    allow_schemes: tuple[str, ...] = ()
-    allow_duplicates: bool = False
+    rules: Rules = Rules()
 
 
 Folder.model_rebuild()

@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from hypothesis import strategies as st
 
-from bmac import Bookmark, BookmarkFile, Folder, Item, Separator
+from bmac import Bookmark, BookmarkFile, Folder, Item, Rules, Separator
 from bmac.model import RESERVED_ATTRS
 
 text = st.text(st.characters(codec="utf-8", exclude_categories=("Cs", "Cc")), max_size=20)
@@ -60,7 +60,7 @@ items: st.SearchStrategy[Item] = st.recursive(
 )
 
 browser_files = st.builds(BookmarkFile, title=text, items=st.lists(items, max_size=5).map(tuple))
-"""Models with only what HTML can carry: no build settings or validation policy."""
+"""Models with only what HTML can carry: no build settings or rules."""
 
 files = st.builds(
     BookmarkFile,
@@ -68,6 +68,10 @@ files = st.builds(
     items=st.lists(items, max_size=5).map(tuple),
     output=st.none() | st.just("out/bookmarks.html"),
     root=st.none() | text,
-    allow_schemes=st.lists(st.from_regex(r"[a-z]{2,6}", fullmatch=True), max_size=2).map(tuple),
-    allow_duplicates=st.booleans(),
+    rules=st.builds(
+        Rules,
+        duplicates=st.sampled_from(["error", "warning", "allow"]),
+        schemes=st.none()
+        | st.lists(st.from_regex(r"[a-z]{2,6}", fullmatch=True), min_size=1, max_size=2).map(tuple),
+    ),
 )
