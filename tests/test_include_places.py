@@ -113,6 +113,12 @@ class TestTheFileWithTheProblem:
         files = {"main.yaml": main_file, "a.yaml": TWO, "b.yaml": "title: B\nitems: []\n"}
         assert messages(files) == ["error: items[1]: folder 'B' is empty"]
 
+    def test_a_flat_file_is_named_too(self, messages: Messages) -> None:
+        b = "bookmarks:\n  - {title: Again, url: 'https://one.example', folder: Python}\n"
+        [message] = messages({"main.yaml": BOTH, "a.yaml": TWO, "b.yaml": b})
+        assert "in b.yaml: " in message
+        assert message.endswith("duplicate of items[0] in a.yaml")
+
 
 class TestTheMainFile:
     """The file that you build has no include to name."""
