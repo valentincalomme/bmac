@@ -214,3 +214,15 @@ def test_convert_only_replaces_a_file_when_asked(
     assert out.read_text(encoding="utf-8").startswith("# My notes")
     assert main([*command, "--force"]) == 0
     assert "Bookmarks bar" in out.read_text(encoding="utf-8")
+
+
+def test_a_root_folder_takes_the_toolbar_away_with_a_warning(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Bmac has to accept what it builds itself, and the author should know what changed."""
+    source = _write(
+        tmp_path, "items:\n  - {title: Bar, toolbar: true, items: [{A: 'https://a.example'}]}\n"
+    )
+    assert main(["build", str(source), "--root", "Team"]) == 0
+    assert "warning: items[0]: 'Bar' won't be the toolbar" in capsys.readouterr().err
+    assert main(["validate", str(tmp_path / "bookmarks.html")]) == 0

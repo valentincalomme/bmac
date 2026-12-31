@@ -66,6 +66,13 @@ def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Is
             first_seen[url] = entry.path
 
 
+def _blank_titles(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
+    # Not an error, because browsers export bookmarks that are only an icon without a title
+    for entry in located:
+        if isinstance(entry.item, Bookmark | Folder) and not entry.item.title.strip():
+            yield Issue(f"{entry.path}.title", "the title is blank", Severity.WARNING)
+
+
 def _empty_folders(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     for entry in located:
         if isinstance(entry.item, Folder) and not entry.item.items:
@@ -81,7 +88,14 @@ def _toolbar(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issu
         yield Issue(entry.path, f"only one folder can be the toolbar; {toolbars[0].path} is")
 
 
-RULES: tuple[Rule, ...] = (_schemes, _duplicates, _near_duplicates, _empty_folders, _toolbar)
+RULES: tuple[Rule, ...] = (
+    _schemes,
+    _duplicates,
+    _near_duplicates,
+    _blank_titles,
+    _empty_folders,
+    _toolbar,
+)
 
 
 def check(root: BookmarkFile) -> tuple[Issue, ...]:
