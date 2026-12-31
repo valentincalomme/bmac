@@ -165,3 +165,10 @@ def test_html_that_python_cannot_parse_is_a_format_error(monkeypatch: pytest.Mon
 def test_a_date_beyond_every_unit_is_left_out() -> None:
     html = f'<DL><p><DT><A HREF="https://a.example" ADD_DATE="{"9" * 40}">A</A></DL>'
     assert HtmlReader().read(html).items == (Bookmark(title="A", url="https://a.example"),)
+
+
+def test_a_damaged_attribute_is_dropped_and_the_bookmark_stays() -> None:
+    """One odd attribute should not stop an import."""
+    html = '<DL><p><DT><A HREF="https://a.example" X"Y="1" SHORTCUTURL="a">A</A></DL>'
+    [bookmark] = HtmlReader().read(html).items
+    assert bookmark == Bookmark(title="A", url="https://a.example", attrs={"SHORTCUTURL": "a"})
