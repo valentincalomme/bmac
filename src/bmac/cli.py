@@ -20,7 +20,7 @@ from bmac import (
 )
 from bmac._build import Status, Target, plan_build
 from bmac._files import INPUT_FORMATS
-from bmac.errors import ValidationError
+from bmac.errors import OutputError, ValidationError
 from bmac.model import BookmarkFile
 
 
@@ -58,6 +58,9 @@ def _parser() -> argparse.ArgumentParser:
     convert.add_argument("output", type=Path, help="e.g. bookmarks.yaml")
     convert.add_argument(
         "--keep-icons", action="store_true", help="keep embedded favicons (dropped by default)"
+    )
+    convert.add_argument(
+        "-f", "--force", action="store_true", help="replace the output if it already exists"
     )
     convert.add_argument("--strip-dates", action="store_true", help="drop added/modified dates")
 
@@ -146,6 +149,10 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _convert(args: argparse.Namespace) -> int:
+    # Someone may have edited it by hand, and no format keeps the comments
+    if args.output.exists() and not args.force:
+        msg = f"{args.output} already exists; add --force to replace it"
+        raise OutputError(msg)
     model = read_file(args.input, args.input_format)
     write_file(model, args.output, icons=args.keep_icons, dates=not args.strip_dates)
     print(f"wrote {args.output}")

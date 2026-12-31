@@ -47,6 +47,7 @@ Converts between formats. The extension decides which: `.html`, `.yaml`, `.yml`,
 | Option | Meaning |
 | --- | --- |
 | `--from FORMAT` | The format of the input, if the extension doesn't say it: `yaml`, `toml`, `json`, `html`, or `chrome-json` for Chrome's own `Bookmarks` file |
+| `-f`, `--force` | Replace the output if it already exists. Without it, `convert` stops, so that you don't lose edits |
 | `--keep-icons` | Keep the icons in an export |
 | `--strip-dates` | Leave out when bookmarks were added and changed |
 
