@@ -122,9 +122,9 @@ class TestTheFileWithTheProblem:
 
     def test_a_flat_file_is_named_too(self, messages: Messages) -> None:
         b = "bookmarks:\n  - {title: Again, url: 'https://one.example', folder: Python}\n"
-        [message] = messages({"main.yaml": BOTH, "a.yaml": TWO, "b.yaml": b})
-        assert "in b.yaml: " in message
-        assert message.endswith("duplicate of items[0] in a.yaml")
+        assert messages({"main.yaml": BOTH, "a.yaml": TWO, "b.yaml": b}) == [
+            "error: items[1].include: in b.yaml: bookmarks[0].url: duplicate of items[0] in a.yaml"
+        ]
 
 
 class TestTheMainFile:
@@ -166,3 +166,33 @@ class TestTheSameFile:
         assert messages({"main.yaml": main_file, "a.yaml": a}) == [
             "error: items[1].include: in a.yaml: items[0].url: duplicate of items[0] in a.yaml"
         ]
+
+
+class TestAFlatFile:
+    """bmac makes the folders of a flat file, so only the numbers of its list mean something."""
+
+    def test_problems_are_counted_in_the_list(self, messages: Messages) -> None:
+        flat = (
+            "bookmarks:\n"
+            "  - {title: A, url: 'https://a.example', folder: X}\n"
+            "  - {title: B, url: 'https://b.example'}\n"
+            "  - {title: ' ', url: 'https://c.example', folder: X/Y}\n"
+            "  - Again: https://a.example\n"
+        )
+        assert messages({"main.yaml": flat}) == [
+            "error: bookmarks[3].url: duplicate of bookmarks[0]",
+            "warning: bookmarks[2].title: the title is blank",
+        ]
+
+    def test_a_folder_is_where_a_bookmark_first_names_it(self, messages: Messages) -> None:
+        """Nobody writes the folder itself, so it has no number of its own."""
+        flat = (
+            "toolbar_folder: Bar\n"
+            "root: Team\n"
+            "bookmarks:\n"
+            "  - A: https://a.example\n"
+            "  - {title: B, url: 'https://b.example', folder: Bar}\n"
+            "  - {title: C, url: 'https://c.example', folder: Bar}\n"
+        )
+        [message] = messages({"main.yaml": flat}, "build")
+        assert message.startswith("warning: bookmarks[1].folder: 'Bar' won't be the toolbar")

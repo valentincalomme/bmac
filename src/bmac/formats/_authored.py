@@ -17,6 +17,7 @@ from typing import Any
 
 import pydantic
 
+from bmac._places import Places
 from bmac.errors import Issue, ValidationError
 from bmac.formats._flat import from_flat
 from bmac.model import Bookmark, BookmarkFile, Folder, Item, Rules, Separator
@@ -104,6 +105,15 @@ _RENAMED = {
 
 def from_authored(data: object) -> BookmarkFile:
     """Validate an authored tree (as loaded from YAML or similar) into the model."""
+    model, _ = from_authored_with_places(data)
+    return model
+
+
+def from_authored_with_places(data: object) -> tuple[BookmarkFile, Places]:
+    """Do what ``from_authored`` does, and also say where each entry of a flat file is written.
+
+    A nested file has no known places, because its entries are counted as in the model.
+    """
     if not isinstance(data, Mapping):
         raise ValidationError((Issue("", "the file must be a mapping with an items list"),))
     if renamed := [key for key in _RENAMED if key in data]:
@@ -120,7 +130,7 @@ def from_authored(data: object) -> BookmarkFile:
     if issues:
         raise ValidationError(tuple(issues))
     try:
-        return BookmarkFile.model_validate(root)
+        return BookmarkFile.model_validate(root), {}
     except pydantic.ValidationError as exc:
         located = tuple(
             Issue(_format_loc(err["loc"]), err["msg"].removeprefix("Value error, "))
@@ -189,4 +199,4 @@ def to_authored(model: BookmarkFile, *, icons: bool = True, dates: bool = True) 
     return out
 
 
-__all__ = ["SEPARATOR", "from_authored", "is_shorthand", "to_authored"]
+__all__ = ["SEPARATOR", "from_authored", "from_authored_with_places", "is_shorthand", "to_authored"]

@@ -55,7 +55,7 @@ Places = Mapping[Position, Place]
 
 
 def place_of(position: Position, places: Places) -> Place:
-    """The known place of an entry, or else its position, for a file without includes."""
+    """The known place of an entry, or else its position, for a nested file without includes."""
     return places.get(position) or Place(".".join(f"items[{index}]" for index in position))
 
 
