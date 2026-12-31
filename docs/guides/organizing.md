@@ -100,4 +100,31 @@ YAML needs quotes around a pattern that starts with `*` or `[`.
 
 ### Find a mistake in an included file
 
-A mistake in an included file is reported at the `include`, with the name of the file and the place in it. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
+You check the main file, and each message leads to the file where the mistake is. Here two teams have the same bookmark:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/bookmarks.yaml"
+    ```
+
+=== "python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/python.yaml"
+    ```
+
+=== "web.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/mistake/web.yaml"
+    ```
+
+```console
+$ bmac validate mistake/bookmarks.yaml
+mistake/bookmarks.yaml: error: items[1].include: in web.yaml: items[0].url: duplicate of items[1] in python.yaml
+```
+
+Read it from left to right. The second entry of `bookmarks.yaml` includes `web.yaml`, and the first bookmark in there repeats the second one in `python.yaml`. Counting starts at 0. A duplicate of an entry in the file that you build says "in the main file".
+
+If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
