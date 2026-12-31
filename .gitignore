@@ -57,6 +57,8 @@
 !/src/**/
 !/src/**/*.py
 !/src/**/py.typed
+# The skill for agents, in the folder where they look for one
+!/src/bmac/.agents/skills/**/*.md
 
 # Tests, with the exports and examples that they read
 !/tests/

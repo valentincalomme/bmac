@@ -100,3 +100,13 @@ Checks that every URL still answers. The output and the exit code are those of l
 ```
 
 If a file has errors, bmac shows those and doesn't start lychee. [Find dead links](../guides/dead-links.md) explains how to install and use it.
+
+## skill
+
+Writes instructions for AI agents to `.agents/skills` and `.claude/skills` in the current folder. It replaces what it wrote earlier, and stops if one of the files is your own or a link.
+
+```sh
+bmac skill
+```
+
+[Coding agents](../guides/agents.md) shows what an agent is told.

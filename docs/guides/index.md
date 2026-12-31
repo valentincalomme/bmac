@@ -50,4 +50,8 @@ Each guide answers one question. If bmac is new to you, [get started](../start/i
 
     Check that every URL still answers.
 
+- :lucide-bot:{ .lg .middle } **[Coding agents](agents.md)**
+
+    Give an AI agent the instructions that come with bmac.
+
 </div>

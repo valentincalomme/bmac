@@ -99,6 +99,7 @@ In GitHub Actions, this fails when someone changed the source without building i
 - `bmac diff` shows what was added, removed, moved or renamed since your last import.
 - `bmac fmt` gives YAML files one fixed layout, and keeps the comments. With `--urls`, it also writes every URL the same way. It needs `bmac[fmt]`.
 - `bmac links` finds dead links. It needs `bmac[links]`, which installs [lychee](https://lychee.cli.rs).
+- `bmac skill` tells [coding agents](https://valentincalomme.github.io/bmac/guides/agents/) how to edit your bookmarks, and when to ask you first.
 - Everything also works [from Python](https://valentincalomme.github.io/bmac/reference/python/), with types.
 
 ## What to expect

@@ -31,6 +31,7 @@ from bmac._files import INPUT_FORMATS, read_text, read_with_places
 from bmac._format import is_yaml
 from bmac._merge import merge
 from bmac._places import Places, place_of
+from bmac._skill import SKILL, write_skill
 from bmac.errors import (
     FormatError,
     OnSkip,
@@ -42,7 +43,15 @@ from bmac.model import BookmarkFile, Folder
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="bmac", description="Bookmarks as code.")
+    parser = argparse.ArgumentParser(
+        prog="bmac",
+        description="Bookmarks as code.",
+        # An agent that doesn't know bmac starts with --help, so this is how it finds the skill
+        epilog="Documentation: https://valentincalomme.github.io/bmac/\n"
+        f"Instructions for AI agents: {SKILL}",
+        # The default one breaks a long path over two lines
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("--version", action="version", version=f"bmac {version('bmac')}")
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -123,6 +132,8 @@ def _parser() -> argparse.ArgumentParser:
         help="also write each URL as a browser does, such as https://example.org/ for "
         "https://Example.org:443",
     )
+
+    commands.add_parser("skill", help="write instructions for AI agents to the current folder")
 
     validate = commands.add_parser("validate", help="check source files without building")
     validate.add_argument("sources", nargs="+", type=Path, metavar="SOURCE")
@@ -342,6 +353,12 @@ def _fmt(args: argparse.Namespace) -> int:
     return 1 if args.check and changed else 0
 
 
+def _skill(_args: argparse.Namespace) -> int:
+    for copy in write_skill(Path()):
+        print(f"wrote {copy}")
+    return 0
+
+
 def _validate(args: argparse.Namespace) -> int:
     invalid = [source for source in args.sources if _load_checked(source) is None]
     for source in args.sources:
@@ -357,6 +374,7 @@ _HANDLERS: dict[str, Callable[[argparse.Namespace], int]] = {
     "diff": _diff,
     "fmt": _fmt,
     "links": _links,
+    "skill": _skill,
     "validate": _validate,
 }
 

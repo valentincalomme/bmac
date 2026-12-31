@@ -159,6 +159,8 @@ build:
     @# This fails if the wheel in dist was not slimmed
     uv run --group release slimify check dist/*.whl --forbid-comments all
     uv run --isolated --no-project --with "{{ justfile_directory() }}/dist/bmac-$(uv version --short)-py3-none-any.whl" bmac validate examples/bookmarks.yaml
+    @# This fails if the instructions for agents are not in the wheel
+    uv run --isolated --no-project --with "{{ justfile_directory() }}/dist/bmac-$(uv version --short)-py3-none-any.whl" python -c "from bmac._skill import SKILL; SKILL.read_text(encoding='utf-8')"
     uv run --group release twine check --strict dist/*
 
 # Describe a change for the changelog, such as `just change added 12` for pull request 12
