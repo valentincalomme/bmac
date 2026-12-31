@@ -30,3 +30,10 @@ def test_one_file_per_folder_example_has_a_folder_named_by_the_file() -> None:
         ),
         Bookmark(title="Python Package Index", url="https://pypi.org"),
     )
+
+
+def test_pattern_example_with_as_folder_has_a_folder_for_each_file() -> None:
+    bookmarks = read_file(FILES / "pattern" / "folders.yaml")
+    assert check(bookmarks) == ()
+    titles = [item.title for item in bookmarks.items if isinstance(item, Folder)]
+    assert titles == ["Python", "Web"]

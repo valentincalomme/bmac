@@ -61,8 +61,28 @@ The folder has only a title. To give it a description or put it on the bookmarks
 
 Use a pattern, and a new file is included as soon as it is there:
 
-```yaml title="bookmarks.yaml"
---8<-- "tests/usage/files/pattern/bookmarks.yaml"
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/pattern/bookmarks.yaml"
+    ```
+
+=== "links/python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/pattern/links/python.yaml"
+    ```
+
+=== "links/web.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/pattern/links/web.yaml"
+    ```
+
+This gives one list with all three bookmarks. To get the folders Python and Web instead, add `as_folder`, as for [a single file](#use-one-file-per-folder):
+
+```yaml
+--8<-- "tests/usage/files/pattern/folders.yaml"
 ```
 
 | Pattern | What it matches |
@@ -72,9 +92,9 @@ Use a pattern, and a new file is included as soon as it is there:
 | `team-?.yaml` | One character in place of the question mark |
 | `[ab]*.yaml` | Names that start with a or b |
 
-The files are in the order of their paths, with capitals before small letters. For another order, number them, as in `01-python.yaml`, or write an `include` for each. The file with the pattern and hidden files are left out. A pattern that matches nothing is an error, because it is most likely a typing mistake.
+#### Order and exceptions
 
-With `as_folder: true` next to the pattern, each file becomes [a folder of its own](#use-one-file-per-folder).
+The files are in the order of their paths, with capitals before small letters. For another order, number them, as in `01-python.yaml`, or write an `include` for each. The file with the pattern and hidden files are left out. A pattern that matches nothing is an error, because it is most likely a typing mistake.
 
 YAML needs quotes around a pattern that starts with `*` or `[`.
 

@@ -1,0 +1,4 @@
+title: Platform Team Bookmarks
+items:
+  - include: links/*.yaml
+    as_folder: true
