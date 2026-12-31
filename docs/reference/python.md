@@ -20,6 +20,14 @@ Models are frozen; change one by making a copy:
 --8<-- "tests/usage/test_library.py:immutable"
 ```
 
+## Check with other rules
+
+`rules` belong to the file, but you can also set them in code. This checks many files with the same rules, without changing them:
+
+```python
+--8<-- "tests/usage/test_library.py:rules"
+```
+
 ## Import a browser export
 
 ```python

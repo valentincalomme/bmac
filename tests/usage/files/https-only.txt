@@ -1,0 +1,1 @@
+https-only.yaml: error: items[1].url: scheme 'http' is not accepted; rules.schemes accepts https

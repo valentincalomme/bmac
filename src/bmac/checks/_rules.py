@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Iterator
+from collections.abc import Callable, Collection, Iterable, Iterator, MutableSequence
 from urllib.parse import urlsplit
 
 from bmac._places import Place, Places
-from bmac._urls import normalize_url
+from bmac._urls import UrlPattern, address, normalize_url
 from bmac.checks._walk import Located, walk
 from bmac.errors import Issue, Severity
 from bmac.model import Bookmark, BookmarkFile, Folder
@@ -32,6 +32,36 @@ def _schemes(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue
             yield Issue(f"{entry.path}.url", "bookmarklet (javascript: URL)", Severity.WARNING)
         elif scheme not in (listed or DEFAULT_SCHEMES):
             yield Issue(f"{entry.path}.url", f"scheme {scheme!r} is not accepted; {advice}")
+
+
+def _patterns(texts: Iterable[str], where: str, issues: MutableSequence[Issue]) -> list[UrlPattern]:
+    patterns: list[UrlPattern] = []
+    for index, text in enumerate(texts):
+        try:
+            patterns.append(UrlPattern(text))
+        except ValueError as exc:
+            issues.append(Issue(f"{where}[{index}]", str(exc)))
+    return patterns
+
+
+def _url_lists(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
+    unreadable: list[Issue] = []
+    allowed = _patterns(root.rules.allow_urls, "rules.allow_urls", unreadable)
+    blocked = _patterns(root.rules.block_urls, "rules.block_urls", unreadable)
+    if unreadable:
+        yield from unreadable
+        return
+    for entry in located:
+        target = address(entry.item.url) if isinstance(entry.item, Bookmark) else None
+        if target is None:
+            continue
+        for text, pattern in zip(root.rules.block_urls, blocked, strict=True):
+            if pattern.matches(target):
+                yield Issue(f"{entry.path}.url", f"blocked by {text!r} in rules.block_urls")
+                break
+        else:
+            if allowed and not any(pattern.matches(target) for pattern in allowed):
+                yield Issue(f"{entry.path}.url", "matches no pattern in rules.allow_urls")
 
 
 def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
@@ -77,6 +107,7 @@ def _toolbar(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issu
 
 RULES: tuple[Rule, ...] = (
     _schemes,
+    _url_lists,
     _duplicates,
     _blank_titles,
     _empty_folders,

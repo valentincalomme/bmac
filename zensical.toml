@@ -28,6 +28,7 @@ nav = [
             { "Update your browser" = "guides/updating.md" },
         ] },
         { "Keep them correct" = [
+            { "Set rules" = "guides/rules.md" },
             { "Use hooks and CI" = "guides/automate.md" },
             { "Find dead links" = "guides/dead-links.md" },
         ] },

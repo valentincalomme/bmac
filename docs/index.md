@@ -56,9 +56,9 @@ wrote bookmarks.html
 
     ---
 
-    Duplicates, empty folders, unknown keys and unusable URLs are reported with the place where they are.
+    Duplicates, empty folders, unknown keys and unusable URLs are reported with the place where they are. You decide what else is refused.
 
-    [Validation rules](reference/validation.md)
+    [Set your own rules](guides/rules.md)
 
 - :lucide-refresh-cw:{ .lg .middle } **Stays up to date**
 

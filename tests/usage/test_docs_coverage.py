@@ -1,4 +1,4 @@
-"""Fail when a command or public name is missing from the docs."""
+"""Fail when a command, rule or public name is missing from the docs."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import bmac
 from bmac.cli import _parser
 
 DOCS = Path(__file__).parents[2] / "docs"
+RULE_PAGES = ("reference/format.md", "guides/rules.md")
 
 
 def _commands() -> list[str]:
@@ -33,6 +34,17 @@ def test_every_command_with_options_shows_them() -> None:
         if len(command._get_optional_actions()) > 1
         and name not in same_as_build
         and f'{{{{ options("{name}") }}}}' not in cli
+    ]
+    assert missing == []
+
+
+def test_every_rule_is_in_the_reference_and_the_guide() -> None:
+    pages = {name: (DOCS / name).read_text(encoding="utf-8") for name in RULE_PAGES}
+    missing = [
+        f"{rule} in {name}"
+        for rule in bmac.Rules.model_fields
+        for name, text in pages.items()
+        if f"`{rule}`" not in text
     ]
     assert missing == []
 

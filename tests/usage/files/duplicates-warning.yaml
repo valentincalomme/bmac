@@ -1,0 +1,8 @@
+rules:
+  duplicates: warning
+items:
+  - Docs: https://docs.example.org/start
+  - title: For new colleagues
+    items:
+      - Start here: https://docs.example.org/start
+      - Start here too: https://DOCS.example.org:443/start

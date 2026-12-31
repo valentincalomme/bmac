@@ -1,13 +1,14 @@
-"""One way to write each URL, to find bookmarks that open the same page."""
+"""One way to write each URL, and patterns that describe some of them."""
 
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
 _DEFAULT_PORTS = {"http": 80, "https": 443, "ftp": 21}
 """The schemes that a browser rewrites, with the port that each has when none is written."""
 
-_URL = re.compile(r"([A-Za-z]+)://([^/?#\\]+)([^?#]*)(.*)", re.DOTALL)
+_URL = re.compile(r"([A-Za-z][A-Za-z0-9+.-]*)://([^/?#\\]+)([^?#]*)(.*)", re.DOTALL)
 _AUTHORITY = re.compile(r"(.*@)?([^@:\[\]]+|\[[^@\[\]]+\])(?::([0-9]*))?", re.DOTALL)
 
 
@@ -46,3 +47,78 @@ def normalize_url(url: str) -> str:
         host += f":{int(port)}"
     path = _without_dots(path.replace("\\", "/") or "/")
     return f"{scheme}://{user}{host.lower()}{path}{rest}"
+
+
+class Address(NamedTuple):
+    """The parts of a URL that a pattern looks at."""
+
+    scheme: str
+    host: str
+    port: int | None
+    path: str
+    query: str
+
+
+def address(url: str) -> Address | None:
+    """Split a URL, or give ``None`` if its kind has no host, such as ``mailto:``."""
+    found = _URL.fullmatch(normalize_url(url))
+    if not found:
+        scheme = url.partition(":")[0].lower()
+        # A browser finds a host in https:/a.example too. Nothing matches an empty host, so an
+        # allow list refuses this instead of leaving it unchecked.
+        return Address(scheme, "", None, "", "") if scheme in _DEFAULT_PORTS else None
+    scheme, authority, path, rest = found.groups()
+    scheme = scheme.lower()
+    parts = _AUTHORITY.fullmatch(authority)
+    _, host, port = parts.groups(default="") if parts else ("", "", "")
+    return Address(
+        scheme,
+        # The dot at the end of a full domain name doesn't lead to another site
+        host.lower().rstrip("."),
+        int(port) if port else _DEFAULT_PORTS.get(scheme),
+        path,
+        rest.partition("#")[0].removeprefix("?"),
+    )
+
+
+_PATTERN = re.compile(
+    r"(?:(\*|[A-Za-z][A-Za-z0-9+.-]*)://)?"  # scheme
+    r"([^\s/?#@:\[\]]+|\[[^\s/?#@\[\]]+\])"  # host
+    r"(?::([0-9]+))?"  # port
+    r"(/[^\s?#]*)?"  # path
+    r"(?:\?([^\s#]*))?"  # query
+)
+
+
+def _glob(text: str) -> str:
+    """The regular expression for text in which ``*`` stands for any text, and nothing else is."""
+    return ".*".join(re.escape(part) for part in text.split("*"))
+
+
+class UrlPattern:
+    """A pattern such as ``example.org/docs``, which matches a host and everything below it."""
+
+    def __init__(self, text: str) -> None:
+        """Read the pattern, or raise ``ValueError`` if it isn't one."""
+        found = _PATTERN.fullmatch(text)
+        if not found:
+            msg = f"can't read {text!r}; write a host, such as example.org or example.org/docs"
+            raise ValueError(msg)
+        scheme, host, port, path, query = found.groups()
+        self._scheme = None if scheme == "*" else scheme and scheme.lower()
+        # Each part is compared by itself, so a host in the query of another site never matches
+        self._host = re.compile(rf"(?:.*\.)?{_glob(host.lower())}", re.DOTALL)
+        self._port = port and int(port)
+        # Only whole names, so /docs doesn't match /docs-old
+        self._path = re.compile(rf"{_glob((path or '').rstrip('/'))}(?:/.*)?", re.DOTALL)
+        self._query = re.compile(".*" if query is None else _glob(query), re.DOTALL)
+
+    def matches(self, target: Address) -> bool:
+        """Whether every part that the pattern names fits."""
+        return (
+            self._scheme in {None, target.scheme}
+            and self._port in {None, target.port}
+            and self._host.fullmatch(target.host) is not None
+            and self._path.fullmatch(target.path) is not None
+            and self._query.fullmatch(target.query) is not None
+        )

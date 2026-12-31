@@ -172,6 +172,8 @@ def _rules(rules: Rules) -> dict[str, Any]:
     out: dict[str, Any] = {}
     _put(out, "duplicates", rules.duplicates, "error")
     _put(out, "schemes", rules.schemes)
+    _put(out, "allow_urls", rules.allow_urls, ())
+    _put(out, "block_urls", rules.block_urls, ())
     return out
 
 

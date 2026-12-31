@@ -45,19 +45,9 @@ You never say what kind of entry something is. With a `url` it is a bookmark, an
 
 Add `toolbar: true` to a folder at the top level. Only one folder can have it.
 
-## Accept what bmac refuses
+## Decide what is accepted
 
-Some bookmarks are unusual on purpose. The `rules` at the top of the file make room for them:
-
-```yaml
-rules:
-  duplicates: warning
-  schemes: [http, https, gopher]
-```
-
-`duplicates` turns the error about a URL that appears twice into a warning. With `allow`, bmac says nothing about it.
-
-`schemes` lists every kind of URL that you accept, so name the usual ones too. This also works the other way around: `schemes: [https]` refuses everything but https.
+bmac refuses some bookmarks, such as a URL that appears twice. [Set rules](rules.md) shows how to allow them, or how to be stricter, for example with https only.
 
 ## Choose where the HTML goes
 
