@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection, Iterator
 from urllib.parse import urlsplit
 
+from bmac._urls import normalize_url
 from bmac.checks._walk import Located, walk
 from bmac.errors import Issue, Severity
 from bmac.model import Bookmark, BookmarkFile, Folder
@@ -32,44 +33,21 @@ def _schemes(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue
             yield Issue(f"{entry.path}.url", f"scheme {scheme!r} is not accepted; {advice}")
 
 
-def _page(url: str) -> tuple[str, ...]:
-    """The URL without differences that never matter: capitals in the host, and an empty path."""
-    parts = urlsplit(url)
-    if not parts.netloc:
-        return (url,)
-    # A user name and password come before the host, and there capitals do matter
-    user, at, host = parts.netloc.rpartition("@")
-    netloc = user + at + host.lower()
-    return (parts.scheme, netloc, parts.path or "/", parts.query, parts.fragment)
-
-
-def _near_duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
-    if root.rules.duplicates == "allow":
-        return
-    first_seen: dict[tuple[str, ...], tuple[str, str]] = {}
-    for entry in located:
-        if not isinstance(entry.item, Bookmark):
-            continue
-        url = entry.item.url
-        path, first = first_seen.setdefault(_page(url), (entry.path, url))
-        if url != first:
-            message = f"the same page as {path}, written as {first}"
-            yield Issue(f"{entry.path}.url", message, Severity.WARNING)
-
-
 def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     if root.rules.duplicates == "allow":
         return
     severity = Severity(root.rules.duplicates)
-    first_seen: dict[str, str] = {}
+    first_seen: dict[str, tuple[str, str]] = {}
     for entry in located:
         if not isinstance(entry.item, Bookmark):
             continue
-        url = entry.item.url
-        if url in first_seen:
-            yield Issue(f"{entry.path}.url", f"duplicate of {first_seen[url]}", severity)
-        else:
-            first_seen[url] = entry.path
+        url, normal = entry.item.url, normalize_url(entry.item.url)
+        if normal not in first_seen:
+            first_seen[normal] = (entry.path, url)
+            continue
+        path, first = first_seen[normal]
+        spelling = "" if url == first else f", written as {first}"
+        yield Issue(f"{entry.path}.url", f"duplicate of {path}{spelling}", severity)
 
 
 def _blank_titles(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
@@ -97,7 +75,6 @@ def _toolbar(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issu
 RULES: tuple[Rule, ...] = (
     _schemes,
     _duplicates,
-    _near_duplicates,
     _blank_titles,
     _empty_folders,
     _toolbar,

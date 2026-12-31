@@ -159,15 +159,16 @@ def test_blank_titles_are_a_warning(load: Load) -> None:
     ]
 
 
-def test_the_same_page_written_differently_is_a_warning(load: Load) -> None:
+def test_a_duplicate_written_differently_shows_the_first_spelling(load: Load) -> None:
+    """Without it, the two URLs in the file don't look like duplicates."""
     source = (
         "items:\n  - A: https://example.com\n  - B: https://example.com/\n"
-        "  - C: HTTPS://EXAMPLE.com\n"
+        "  - C: https://example.com/\n"
     )
-    message = "the same page as items[0], written as https://example.com"
+    message = "duplicate of items[0], written as https://example.com"
     assert _issues(load, source) == [
-        ("items[1].url", Severity.WARNING, message),
-        ("items[2].url", Severity.WARNING, message),
+        ("items[1].url", Severity.ERROR, message),
+        ("items[2].url", Severity.ERROR, message),
     ]
 
 
