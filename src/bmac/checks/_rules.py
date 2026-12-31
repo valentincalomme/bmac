@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Iterable, Iterator, MutableSequence
+from collections.abc import Callable, Collection, Iterator
+from collections.abc import Set as AbstractSet
 from urllib.parse import urlsplit
 
-from bmac._places import Place, Places
+from bmac._places import Places
 from bmac._urls import UrlPattern, address, comparable_url
-from bmac.checks._walk import Located, walk
+from bmac.checks._walk import Located, Policy, walk
 from bmac.errors import Issue, Severity
 from bmac.model import Bookmark, BookmarkFile, Folder
 
@@ -17,81 +18,108 @@ DEFAULT_SCHEMES = ("http", "https", "ftp", "file", "mailto", "about")
 Rule = Callable[[BookmarkFile, Collection[Located]], Iterator[Issue]]
 
 
-def _schemes(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
-    listed = root.rules.schemes
-    advice = (
-        "to accept it, list it with the others that you use in rules.schemes of the file you build"
-        if listed is None
-        else f"rules.schemes accepts {', '.join(listed)}"
-    )
+def _schemes(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     for entry in located:
         if not isinstance(entry.item, Bookmark):
             continue
+        listed = entry.rules.schemes
         scheme = urlsplit(entry.item.url).scheme.lower()
         if listed is None and scheme == "javascript":
             yield Issue(f"{entry.path}.url", "bookmarklet (javascript: URL)", Severity.WARNING)
         elif scheme not in (listed or DEFAULT_SCHEMES):
+            advice = (
+                "to accept it, list it with the others that you use in rules.schemes of the file "
+                "you build"
+                if listed is None
+                else f"{entry.rule_name('schemes')} accepts {', '.join(listed)}"
+            )
             yield Issue(f"{entry.path}.url", f"scheme {scheme!r} is not accepted; {advice}")
 
 
-def _patterns(texts: Iterable[str], where: str, issues: MutableSequence[Issue]) -> list[UrlPattern]:
-    patterns: list[UrlPattern] = []
-    for index, text in enumerate(texts):
-        try:
-            patterns.append(UrlPattern(text))
-        except ValueError as exc:
-            issues.append(Issue(f"{where}[{index}]", str(exc)))
-    return patterns
-
-
 def _url_lists(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
-    unreadable: list[Issue] = []
-    allowed = _patterns(root.rules.allow_urls, "rules.allow_urls", unreadable)
-    blocked = _patterns(root.rules.block_urls, "rules.block_urls", unreadable)
-    if unreadable:
-        yield from unreadable
+    written = [("rules", root.rules)]
+    written += [(f"{e.path}.rules", e.item.rules) for e in located if isinstance(e.item, Folder)]
+    patterns: dict[str, UrlPattern] = {}
+    readable = True
+    for where, rules in written:
+        for key, texts in (("allow_urls", rules.allow_urls), ("block_urls", rules.block_urls)):
+            for index, text in enumerate(texts):
+                try:
+                    patterns[text] = UrlPattern(text)
+                except ValueError as exc:
+                    readable = False
+                    yield Issue(f"{where}.{key}[{index}]", str(exc))
+    if not readable:
         return
     for entry in located:
         target = address(entry.item.url) if isinstance(entry.item, Bookmark) else None
         if target is None:
             continue
-        for text, pattern in zip(root.rules.block_urls, blocked, strict=True):
-            if pattern.matches(target):
-                yield Issue(f"{entry.path}.url", f"blocked by {text!r} in rules.block_urls")
-                break
-        else:
-            if allowed and not any(pattern.matches(target) for pattern in allowed):
-                yield Issue(f"{entry.path}.url", "matches no pattern in rules.allow_urls")
+        allowed, blocked = entry.rules.allow_urls, entry.rules.block_urls
+        found = next((text for text in blocked if patterns[text].matches(target)), None)
+        if found is not None:
+            message = f"blocked by {found!r} in {entry.rule_name('block_urls')}"
+            yield Issue(f"{entry.path}.url", message)
+        elif allowed and not any(patterns[text].matches(target) for text in allowed):
+            message = f"matches no pattern in {entry.rule_name('allow_urls')}"
+            yield Issue(f"{entry.path}.url", message)
 
 
-def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
-    if root.rules.duplicates == "allow":
-        return
-    severity = Severity(root.rules.duplicates)
-    first_seen: dict[str, tuple[Place, str]] = {}
+_LEVELS = ("error", "warning", "allow")
+"""What ``duplicates`` can be, from strict to relaxed."""
+
+
+_Strictness = tuple[str, AbstractSet[str]]
+
+
+def _strictness(entry: Located) -> _Strictness:
+    """How strict a bookmark is about duplicates, and which differences it ignores."""
+    return entry.rules.duplicates, frozenset(entry.rules.duplicates_ignore)
+
+
+def _duplicates(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
+    """Compare each bookmark with the earlier ones, by the more relaxed of their two rules.
+
+    So a folder that may repeat URLs can do so wherever the other bookmark is, and a strict
+    folder is only about what is in it.
+    """
+    bookmarks = [(entry, entry.item.url) for entry in located if isinstance(entry.item, Bookmark)]
+    others = {_strictness(entry) for entry, _ in bookmarks}
+    # Looking a page up by the rules of the other bookmark keeps this fast for large files
+    first_seen: dict[tuple[_Strictness, AbstractSet[str], str], int] = {}
+    for index, (entry, url) in enumerate(bookmarks):
+        own = _strictness(entry)
+        found: dict[str, int] = {}
+        pages: list[tuple[_Strictness, AbstractSet[str], str]] = []
+        for other in others:
+            shared = own[1] & other[1]
+            page = comparable_url(url, shared)
+            earlier = first_seen.get((other, shared, page))
+            if earlier is not None:
+                level = max(own[0], other[0], key=_LEVELS.index)
+                found[level] = min(earlier, found.get(level, earlier))
+            pages.append((own, shared, page))
+        # Only now, or the bookmark would find itself
+        for key in pages:
+            first_seen.setdefault(key, index)
+        # One message for each bookmark, about the strictest of its duplicates
+        severity = next((severity for severity in Severity if severity in found), None)
+        if severity is not None:
+            first, first_url = bookmarks[found[severity]]
+            where = first.place.seen_from(entry.place)
+            spelling = "" if first_url == url else f", written as {first_url}"
+            yield Issue(f"{entry.path}.url", f"duplicate of {where}{spelling}", severity)
+
+
+def _required(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     for entry in located:
         if not isinstance(entry.item, Bookmark):
             continue
-        url = entry.item.url
-        page = comparable_url(url, root.rules.duplicates_ignore)
-        if page not in first_seen:
-            first_seen[page] = (entry.place, url)
-            continue
-        place, first = first_seen[page]
-        where = place.seen_from(entry.place)
-        spelling = "" if url == first else f", written as {first}"
-        yield Issue(f"{entry.path}.url", f"duplicate of {where}{spelling}", severity)
-
-
-def _required(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
-    for entry in located:
-        if not isinstance(entry.item, Bookmark):
-            continue
-        for key in root.rules.require:
+        for key in entry.rules.require:
             if not getattr(entry.item, key):
                 # The short form has no room for it, so say where it goes
-                message = f"no {key}, which rules.require asks for next to title and url"
-                yield Issue(entry.path, message)
+                asks = entry.rule_name("require")
+                yield Issue(entry.path, f"no {key}, which {asks} asks for next to title and url")
 
 
 def _blank_titles(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
@@ -134,5 +162,5 @@ def check(root: BookmarkFile, places: Places | None = None) -> tuple[Issue, ...]
     ``places`` says where each entry is written, which the model doesn't know. Without it,
     issues count the entries of the model, also if they came from several files.
     """
-    located = tuple(walk(root.items, places or {}))
+    located = tuple(walk(root.items, places or {}, Policy(root.rules)))
     return tuple(issue for rule in RULES for issue in rule(root, located))

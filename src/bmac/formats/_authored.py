@@ -149,9 +149,19 @@ def _bookmark(item: Bookmark, *, icons: bool, dates: bool) -> object:
     return out
 
 
+def _rules(rules: Rules) -> dict[str, Any]:
+    """The rules that are set, also to a default: a folder can go back to it that way."""
+    out: dict[str, Any] = {}
+    for name in Rules.model_fields:
+        if name in rules.model_fields_set:
+            _put(out, name, getattr(rules, name))
+    return out
+
+
 def _folder(item: Folder, *, icons: bool, dates: bool) -> dict[str, Any]:
     out: dict[str, Any] = {"title": item.title}
     _put(out, "toolbar", item.toolbar, default=False)
+    _put(out, "rules", _rules(item.rules), {})
     _put(out, "description", item.description)
     if dates:
         _put(out, "add_date", item.add_date)
@@ -167,17 +177,6 @@ def _item(item: Item, *, icons: bool, dates: bool) -> object:
     if isinstance(item, Folder):
         return _folder(item, icons=icons, dates=dates)
     return _bookmark(item, icons=icons, dates=dates)
-
-
-def _rules(rules: Rules) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    _put(out, "duplicates", rules.duplicates, "error")
-    _put(out, "duplicates_ignore", rules.duplicates_ignore, ())
-    _put(out, "schemes", rules.schemes)
-    _put(out, "allow_urls", rules.allow_urls, ())
-    _put(out, "block_urls", rules.block_urls, ())
-    _put(out, "require", rules.require, ())
-    return out
 
 
 def to_authored(model: BookmarkFile, *, icons: bool = True, dates: bool = True) -> dict[str, Any]:

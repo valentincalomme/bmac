@@ -93,7 +93,7 @@ In GitHub Actions, this fails when someone changed the source without building i
 - `bmac build` writes the HTML. The same source always gives the same file.
 - `bmac check` fails when the HTML is missing or out of date.
 - `bmac validate` finds duplicates, empty folders, unknown keys and unusable URLs, and says where each one is.
-- [Rules](https://valentincalomme.github.io/bmac/guides/rules/) in the file decide what is accepted: duplicates or not, only https, only some sites, or a description for each bookmark.
+- [Rules](https://valentincalomme.github.io/bmac/guides/rules/) in the file decide what is accepted: duplicates or not, only https, only some sites, or a description for each bookmark. A folder can have its own.
 - `bmac convert` reads a browser's HTML export, or Chrome's own `Bookmarks` file, and converts between all formats.
 - `bmac diff` shows what was added, removed, moved or renamed since your last import.
 - `bmac fmt` gives YAML files one fixed layout, and keeps the comments. With `--urls`, it also writes every URL the same way. It needs `bmac[fmt]`.

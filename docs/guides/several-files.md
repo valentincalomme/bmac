@@ -148,10 +148,10 @@ The bookmarks in `python.html` are in a folder Python Guild, because of `root`. 
 | Key in the included file | What happens |
 | --- | --- |
 | `output`, `root` | Used only when you build that file |
-| `rules` | The same. The main file decides for the whole collection |
+| `rules`, also on a folder | The same. The main file decides for the whole collection |
 | `title` | Used only with [`as_folder`](#use-one-file-per-folder) |
 
-So if `python.yaml` accepts an extra URL scheme in its `rules`, the main file has to accept it too.
+So if `python.yaml` accepts an extra URL scheme in its `rules`, the main file has to accept it too. It can do that for [only the folder with the `include`](rules.md#rules-and-included-files).
 
 ## Merge files without a main file
 

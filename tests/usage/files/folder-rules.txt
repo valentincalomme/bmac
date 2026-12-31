@@ -1,0 +1,2 @@
+folder-rules.yaml: error: items[0].items[1].url: scheme 'http' is not accepted; rules.schemes accepts https
+folder-rules.yaml: error: items[1].items[1]: no description, which rules.require asks for next to title and url
