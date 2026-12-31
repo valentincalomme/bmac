@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection, Iterator
 from urllib.parse import urlsplit
 
+from bmac._places import Place, Places
 from bmac.checks._walk import Located, walk
 from bmac.errors import Issue, Severity
 from bmac.model import Bookmark, BookmarkFile, Folder
@@ -42,28 +43,29 @@ def _page(url: str) -> tuple[str, ...]:
 
 
 def _near_duplicates(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
-    first_seen: dict[tuple[str, ...], tuple[str, str]] = {}
+    first_seen: dict[tuple[str, ...], tuple[Place, str]] = {}
     for entry in located:
         if not isinstance(entry.item, Bookmark):
             continue
         url = entry.item.url
-        path, first = first_seen.setdefault(_page(url), (entry.path, url))
+        place, first = first_seen.setdefault(_page(url), (entry.place, url))
         if url != first:
-            message = f"the same page as {path}, written as {first}"
+            message = f"the same page as {place.seen_from(entry.place)}, written as {first}"
             yield Issue(f"{entry.path}.url", message, Severity.WARNING)
 
 
 def _duplicates(root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
     severity = Severity.WARNING if root.allow_duplicates else Severity.ERROR
-    first_seen: dict[str, str] = {}
+    first_seen: dict[str, Place] = {}
     for entry in located:
         if not isinstance(entry.item, Bookmark):
             continue
         url = entry.item.url
         if url in first_seen:
-            yield Issue(f"{entry.path}.url", f"duplicate of {first_seen[url]}", severity)
+            first = first_seen[url].seen_from(entry.place)
+            yield Issue(f"{entry.path}.url", f"duplicate of {first}", severity)
         else:
-            first_seen[url] = entry.path
+            first_seen[url] = entry.place
 
 
 def _blank_titles(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issue]:
@@ -85,7 +87,8 @@ def _toolbar(_root: BookmarkFile, located: Collection[Located]) -> Iterator[Issu
         if entry.depth > 0:
             yield Issue(entry.path, "only a top-level folder can be the toolbar")
     for entry in toolbars[1:]:
-        yield Issue(entry.path, f"only one folder can be the toolbar; {toolbars[0].path} is")
+        first = toolbars[0].place.seen_from(entry.place)
+        yield Issue(entry.path, f"only one folder can be the toolbar; {first} is")
 
 
 RULES: tuple[Rule, ...] = (
@@ -98,7 +101,11 @@ RULES: tuple[Rule, ...] = (
 )
 
 
-def check(root: BookmarkFile) -> tuple[Issue, ...]:
-    """Run every collection-wide rule and return the issues, in document order per rule."""
-    located = tuple(walk(root.items))
+def check(root: BookmarkFile, places: Places | None = None) -> tuple[Issue, ...]:
+    """Run every collection-wide rule and return the issues, in document order per rule.
+
+    ``places`` says where each entry is written, which the model doesn't know. Without it,
+    issues count the entries of the model, also if they came from several files.
+    """
+    located = tuple(walk(root.items, places or {}))
     return tuple(issue for rule in RULES for issue in rule(root, located))

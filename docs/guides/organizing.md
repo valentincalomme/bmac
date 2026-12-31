@@ -39,4 +39,4 @@ wrote split/bookmarks.html
 
 The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items`, and a `title` if you like.
 
-A mistake in an included file is reported at the `include`, with the name of the file and the place in it. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
+A mistake in an included file is reported at the `include`, with the name of the file and the place in it. A duplicate names both files, if they differ. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
