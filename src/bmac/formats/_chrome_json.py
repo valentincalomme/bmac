@@ -8,14 +8,14 @@ Chrome's internal ids, GUIDs, last-used dates and ``meta_info`` are not kept.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pydantic
 
-from bmac.errors import FormatError, Issue, ValidationError
+from bmac.errors import FormatError, Issue, OnSkip, ValidationError
 from bmac.model import Bookmark, BookmarkFile, Folder, Item
 
 _EPOCH = datetime(1601, 1, 1, tzinfo=UTC)
@@ -30,41 +30,52 @@ def _time(raw: object) -> datetime | None:
     return moment.replace(microsecond=0)
 
 
-def _node(node: Mapping[str, Any], path: str) -> Item:
+def _children(node: Mapping[str, Any], path: str, report: OnSkip) -> tuple[Item, ...]:
+    """The items in a folder. Leaves out the invalid ones, and reports each with its path."""
+    children = node.get("children", [])
+    if not isinstance(children, list):
+        report(Issue(f"{path}.children", "must be a list"))
+        return ()
+    items: list[Item] = []
+    for index, child in enumerate(children):
+        here = f"{path}.children[{index}]"
+        try:
+            items.extend(_node(child, here, report))
+        except pydantic.ValidationError as exc:
+            for err in exc.errors():
+                where = f"{here}.{'.'.join(map(str, err['loc']))}"
+                report(Issue(where, err["msg"].removeprefix("Value error, ")))
+    return tuple(items)
+
+
+def _node(node: Mapping[str, Any], path: str, report: OnSkip) -> Iterator[Item]:
+    """The item that a node describes, or nothing if bmac doesn't know its type."""
     kind = node.get("type")
-    try:
-        if kind == "folder":
-            children = node.get("children", [])
-            if not isinstance(children, list):
-                raise ValidationError((Issue(f"{path}.children", "must be a list"),))
-            return Folder(
-                title=str(node.get("name", "")),
-                items=tuple(
-                    _node(child, f"{path}.children[{i}]") for i, child in enumerate(children)
-                ),
-                add_date=_time(node.get("date_added")),
-                last_modified=_time(node.get("date_modified")),
-            )
-        if kind == "url":
-            return Bookmark(
-                title=str(node.get("name", "")),
-                url=str(node.get("url", "")),
-                add_date=_time(node.get("date_added")),
-            )
-    except pydantic.ValidationError as exc:
-        issues = tuple(
-            Issue(
-                f"{path}.{'.'.join(map(str, err['loc']))}", err["msg"].removeprefix("Value error, ")
-            )
-            for err in exc.errors()
+    if kind == "folder":
+        yield Folder(
+            title=str(node.get("name", "")),
+            items=_children(node, path, report),
+            add_date=_time(node.get("date_added")),
+            last_modified=_time(node.get("date_modified")),
         )
-        raise ValidationError(issues) from None
-    raise ValidationError((Issue(f"{path}.type", f"unknown node type {kind!r}"),))
+    elif kind == "url":
+        yield Bookmark(
+            title=str(node.get("name", "")),
+            url=str(node.get("url", "")),
+            add_date=_time(node.get("date_added")),
+        )
+    else:
+        report(Issue(f"{path}.type", f"unknown node type {kind!r}"))
 
 
 @dataclass(frozen=True, slots=True)
 class ChromeJsonReader:
-    """Reads the ``Bookmarks`` file from a Chrome profile (Chromium-based browsers use the same)."""
+    """Reads the ``Bookmarks`` file from a Chrome profile (Chromium-based browsers use the same).
+
+    ``on_skip`` works as it does for ``HtmlReader``.
+    """
+
+    on_skip: OnSkip | None = None
 
     def read(self, text: str) -> BookmarkFile:
         try:
@@ -76,13 +87,16 @@ class ChromeJsonReader:
         if not isinstance(roots, Mapping):
             msg = "no 'roots' found; is this Chrome's Bookmarks file?"
             raise FormatError(msg)
+        problems: list[Issue] = []
+        report = self.on_skip or problems.append
         items: list[Item] = []
         for name in _ROOTS:
             root = roots.get(name)
             if not isinstance(root, Mapping) or not root.get("children"):
                 continue
-            folder = _node(root, f"roots.{name}")
-            if isinstance(folder, Folder) and name == "bookmark_bar":
-                folder = folder.model_copy(update={"toolbar": True})
-            items.append(folder)
+            for folder in _node(root, f"roots.{name}", report):
+                toolbar = {"toolbar": True} if name == "bookmark_bar" else {}
+                items.append(folder.model_copy(update=toolbar))
+        if problems:
+            raise ValidationError(problems)
         return BookmarkFile(title="Bookmarks", items=tuple(items))

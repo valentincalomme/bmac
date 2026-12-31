@@ -75,3 +75,11 @@ def test_attribute_names_cannot_add_html(name: str) -> None:
     """Values are escaped, but HTML has no way to escape a name."""
     with pytest.raises(pydantic.ValidationError, match="attrs cannot use"):
         Bookmark(title="A", url="https://a.example", attrs={name: "y"})
+
+
+def test_wrap_in_folder_takes_the_toolbar_away() -> None:
+    """Only a top-level folder can be the toolbar, so bmac would refuse its own output."""
+    bookmark = Bookmark(title="B", url="https://b.example")
+    model = BookmarkFile(items=(Folder(title="Bar", toolbar=True, items=(bookmark,)),))
+    wrapped = wrap_in_folder(model, "Team")
+    assert wrapped.items == (Folder(title="Team", items=(Folder(title="Bar", items=(bookmark,)),)),)

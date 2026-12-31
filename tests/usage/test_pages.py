@@ -44,8 +44,9 @@ def test_a_page_works_from_top_to_bottom(page: str, capsys: pytest.CaptureFixtur
             assert program == "bmac", f"{line} is not a command that this test can run"
             main(arguments)
             printed = capsys.readouterr()
+            # Warnings come before the result, as on a real terminal
             # Windows prints paths with a backslash, and the pages show the other one
-            output = (printed.out + printed.err).replace("\\", "/")
+            output = (printed.err + printed.out).replace("\\", "/")
             replayed += f"{line}\n{output}"
     assert replayed == PAGES[page]
 

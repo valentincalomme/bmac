@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from importlib.metadata import version
 from pathlib import Path
 
@@ -23,8 +24,14 @@ from bmac import (
 from bmac._build import Status, Target, plan_build, refuse_shared_outputs
 from bmac._files import INPUT_FORMATS, read_text
 from bmac._format import is_yaml
-from bmac.errors import FormatError, OutputError, UnsupportedFormatError, ValidationError
-from bmac.model import BookmarkFile
+from bmac.errors import (
+    FormatError,
+    OnSkip,
+    OutputError,
+    UnsupportedFormatError,
+    ValidationError,
+)
+from bmac.model import BookmarkFile, Folder
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -66,6 +73,13 @@ def _parser() -> argparse.ArgumentParser:
     convert.add_argument(
         "-f", "--force", action="store_true", help="replace the output if it already exists"
     )
+    convert.add_argument(
+        "--on-error",
+        choices=("fail", "skip"),
+        default="fail",
+        help="what to do with invalid bookmarks in a browser export: fail and list them all "
+        "(the default), or skip them with a warning",
+    )
     convert.add_argument("--strip-dates", action="store_true", help="drop added/modified dates")
 
     compare = commands.add_parser(
@@ -104,16 +118,45 @@ def _add_build_options(command: argparse.ArgumentParser) -> None:
     command.add_argument("--root", metavar="TITLE", help="wrap everything in one folder")
 
 
-def _report(issues: Sequence[Issue]) -> bool:
-    """Print issues to stderr and return whether any of them is an error."""
+def _report(source: Path, issues: Sequence[Issue]) -> bool:
+    """Print the issues of a file to stderr, and return whether any of them is an error."""
     for issue in issues:
-        print(issue, file=sys.stderr)
+        print(f"{source}: {issue}", file=sys.stderr)
     return any(issue.severity is Severity.ERROR for issue in issues)
 
 
+def _load(
+    source: Path, fmt: str | None = None, on_skip: OnSkip | None = None
+) -> BookmarkFile | None:
+    """Read a file, or print what is wrong with it and return None."""
+    try:
+        return read_file(source, fmt, on_skip=on_skip)
+    except ValidationError as exc:
+        _report(source, exc.issues)
+    except FormatError as exc:
+        print(f"{source}: error: {exc}", file=sys.stderr)
+    return None
+
+
 def _load_checked(source: Path) -> BookmarkFile | None:
-    model = read_file(source)
-    return None if _report(check(model)) else model
+    model = _load(source)
+    return None if model is None or _report(source, check(model)) else model
+
+
+def _warn_about_lost_toolbar(source: Path, model: BookmarkFile, root: str) -> None:
+    """Say so when the folder for the toolbar ends up inside ``root``, where it can't be one."""
+    _report(
+        source,
+        [
+            Issue(
+                f"items[{index}]",
+                f"{item.title!r} won't be the toolbar, because it goes in the folder {root!r}",
+                Severity.WARNING,
+            )
+            for index, item in enumerate(model.items)
+            if isinstance(item, Folder) and item.toolbar
+        ],
+    )
 
 
 def _targets(args: argparse.Namespace) -> list[Target] | None:
@@ -125,6 +168,8 @@ def _targets(args: argparse.Namespace) -> list[Target] | None:
         if model is None:
             valid = False
             continue
+        if root := args.root or model.root:
+            _warn_about_lost_toolbar(source, model, root)
         targets.append(plan_build(source, model, output=args.output, root=args.root))
     if not valid:
         return None
@@ -168,12 +213,20 @@ def _convert(args: argparse.Namespace) -> int:
     if args.output.exists() and not args.force:
         msg = f"{args.output} already exists; add --force to replace it"
         raise OutputError(msg)
-    model = read_file(args.input, args.input_format)
+
+    def report_skipped(issue: Issue) -> None:
+        message = f"{issue.message} (skipped)"
+        _report(args.input, [replace(issue, message=message, severity=Severity.WARNING)])
+
+    on_skip = report_skipped if args.on_error == "skip" else None
+    model = _load(args.input, args.input_format, on_skip)
+    if model is None:
+        return 1
     write_file(model, args.output, icons=args.keep_icons, dates=not args.strip_dates)
     print(f"wrote {args.output}")
     issues = check(model)
     if issues:
-        _report(issues)
+        _report(args.input, issues)
         print("fix these before building, or relax them with allow_* settings", file=sys.stderr)
     return 0
 
@@ -186,8 +239,9 @@ def _links(args: argparse.Namespace) -> int:
 
 
 def _diff(args: argparse.Namespace) -> int:
-    old = read_file(args.old)
-    new = read_file(args.source)
+    old, new = _load(args.old), _load(args.source)
+    if old is None or new is None:
+        return 1
     root = args.root or new.root
     if root:
         new = wrap_in_folder(new, root)
@@ -254,9 +308,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--output works with one source only")
     try:
         return _HANDLERS[args.command](args)
-    except ValidationError as exc:
-        _report(exc.issues)
-        return 1
     except (BmacError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
