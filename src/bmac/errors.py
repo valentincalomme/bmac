@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -26,6 +26,10 @@ class Issue:
         """Format the issue as one line, the way the command line prints it."""
         location = self.path or "<root>"
         return f"{self.severity}: {location}: {self.message}"
+
+
+OnSkip = Callable[[Issue], None]
+"""Gets the problem of each bookmark that a reader leaves out."""
 
 
 class BmacError(Exception):

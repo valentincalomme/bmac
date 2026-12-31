@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from pathlib import Path
 
 from bmac import (
@@ -58,6 +59,13 @@ def _parser() -> argparse.ArgumentParser:
     convert.add_argument("output", type=Path, help="e.g. bookmarks.yaml")
     convert.add_argument(
         "--keep-icons", action="store_true", help="keep embedded favicons (dropped by default)"
+    )
+    convert.add_argument(
+        "--on-error",
+        choices=("fail", "skip"),
+        default="fail",
+        help="what to do with invalid bookmarks in a browser export: fail and list them all "
+        "(the default), or skip them with a warning",
     )
     convert.add_argument("--strip-dates", action="store_true", help="drop added/modified dates")
 
@@ -145,8 +153,13 @@ def _check(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def _report_skipped(issue: Issue) -> None:
+    _report([replace(issue, message=f"{issue.message} (skipped)", severity=Severity.WARNING)])
+
+
 def _convert(args: argparse.Namespace) -> int:
-    model = read_file(args.input, args.input_format)
+    on_skip = _report_skipped if args.on_error == "skip" else None
+    model = read_file(args.input, args.input_format, on_skip=on_skip)
     write_file(model, args.output, icons=args.keep_icons, dates=not args.strip_dates)
     print(f"wrote {args.output}")
     issues = check(model)
