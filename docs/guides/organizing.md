@@ -39,6 +39,24 @@ wrote split/bookmarks.html
 
 The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items`, and a `title` if you like.
 
+### Use one file per folder
+
+Add `as_folder: true`, and the file becomes a folder with the `title` of that file:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/folders/bookmarks.yaml"
+    ```
+
+=== "python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/folders/python.yaml"
+    ```
+
+The folder has only a title. To give it a description or put it on the bookmarks bar, write the folder in the main file, with the `include` in its `items`.
+
 ### Include every file in a folder
 
 Use a pattern, and a new file is included as soon as it is there:
@@ -55,6 +73,8 @@ Use a pattern, and a new file is included as soon as it is there:
 | `[ab]*.yaml` | Names that start with a or b |
 
 The files are in the order of their paths, with capitals before small letters. For another order, number them, as in `01-python.yaml`, or write an `include` for each. The file with the pattern and hidden files are left out. A pattern that matches nothing is an error, because it is most likely a typing mistake.
+
+With `as_folder: true` next to the pattern, each file becomes [a folder of its own](#use-one-file-per-folder).
 
 YAML needs quotes around a pattern that starts with `*` or `[`.
 

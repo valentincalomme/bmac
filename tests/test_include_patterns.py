@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bmac import Bookmark, ValidationError, check, read_file
+from bmac import Bookmark, Folder, ValidationError, check, read_file
 
 
 def _links(folder: Path, names: Iterable[str]) -> None:
@@ -83,6 +83,19 @@ class TestOrder:
         _links(tmp_path, ["links/a.yaml", "links/b.yaml", "first.yaml", "last.yaml"])
         source = _main(tmp_path, "first.yaml", "links/*.yaml", "last.yaml")
         assert _included(source) == ["first.yaml", "links/a.yaml", "links/b.yaml", "last.yaml"]
+
+    def test_with_as_folder_each_file_becomes_a_folder(self, tmp_path: Path) -> None:
+        """One file per folder, without listing the files or repeating their titles."""
+        for name, title in (("1", "Web"), ("2", "Python")):
+            text = f"title: {title}\nitems:\n  - {title}: https://{title}.example\n"
+            (tmp_path / f"{name}.yaml").write_text(text, encoding="utf-8")
+        source = tmp_path / "main.yaml"
+        text = 'items:\n  - {include: "[0-9].yaml", as_folder: true}\n'
+        source.write_text(text, encoding="utf-8")
+        assert read_file(source).items == tuple(
+            Folder(title=title, items=(Bookmark(title=title, url=f"https://{title}.example"),))
+            for title in ("Web", "Python")
+        )
 
 
 class TestMistakes:

@@ -2,8 +2,10 @@
 
 An entry ``{include: other.yaml}`` in any ``items`` list is replaced by the ``items`` of
 that file, which is read relative to the including file. Included files can include
-others. A pattern such as ``links/*.yaml`` includes every file that it matches. Cycles,
-missing files and invalid included files fail with the location of the ``include`` entry.
+others. A pattern such as ``links/*.yaml`` includes every file that it matches. With
+``as_folder: true`` next to ``include``, each file becomes one folder instead, named by
+its own title. Cycles, missing files and invalid included files fail with the location of
+the ``include`` entry.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from bmac.formats._authored import SEPARATOR, from_authored, to_authored
 from bmac.model import BookmarkFile
 
 INCLUDE = "include"
+AS_FOLDER = "as_folder"
 _ALLOWED_IN_INCLUDED = frozenset({"title", "items"})
 
 
@@ -32,7 +35,7 @@ class LoaderFor(Protocol):
 
 
 def _is_include(entry: object) -> bool:
-    return isinstance(entry, Mapping) and set(entry) == {INCLUDE}
+    return isinstance(entry, Mapping) and INCLUDE in entry and set(entry) <= {INCLUDE, AS_FOLDER}
 
 
 def _with_placeholders(items: Iterable[Any]) -> list[Any]:
@@ -70,8 +73,10 @@ class _Resolver:
         self.loader_for = loader_for
         self.read_text = read_text
 
-    def items_of(self, target: Path, where: str, stack: Collection[Path]) -> list[Any]:
-        """The validated items of an included file, in the authoring shape."""
+    def entries_of(
+        self, target: Path, where: str, stack: Collection[Path], *, as_folder: bool
+    ) -> list[Any]:
+        """What an included file adds, in the authoring shape: its items, or one folder."""
         if target.is_dir():
             msg = f"{target} is a folder; use a pattern such as {target.name}/*.yaml for its files"
             raise ValidationError((Issue(where, msg),))
@@ -102,7 +107,13 @@ class _Resolver:
             )
             raise ValidationError(located) from None
         items: list[Any] = to_authored(model)["items"]
-        return items
+        if not as_folder:
+            return items
+        if "title" not in data:
+            # The default title says nothing about this file, so it can't name a folder
+            msg = f"{target.name} needs a title to be included as a folder"
+            raise ValidationError((Issue(where, msg),))
+        return [{"title": model.title, "items": items}]
 
     def splice(
         self, items: Iterable[Any], base: Path, where: str, stack: Collection[Path]
@@ -114,12 +125,17 @@ class _Resolver:
                 name = entry[INCLUDE]
                 if not isinstance(name, str):
                     raise ValidationError((Issue(f"{here}.include", "must be a file path"),))
+                as_folder = entry.get(AS_FOLDER, False)
+                if not isinstance(as_folder, bool):
+                    raise ValidationError((Issue(f"{here}.as_folder", "must be true or false"),))
                 targets = _matches(name, base)
                 if not targets:
                     msg = f"no file matches {name}"
                     raise ValidationError((Issue(f"{here}.include", msg),))
                 for target in targets:
-                    out.extend(self.items_of(target, f"{here}.include", stack))
+                    out.extend(
+                        self.entries_of(target, f"{here}.include", stack, as_folder=as_folder)
+                    )
             elif isinstance(entry, Mapping) and isinstance(entry.get("items"), list):
                 children = self.splice(entry["items"], base, f"{here}.items", stack)
                 out.append({**entry, "items": children})

@@ -1,8 +1,8 @@
-"""The split-files example in the docs describes the single-file example's bookmarks."""
+"""The examples of split files in the docs give what the guide says."""
 
 from __future__ import annotations
 
-from bmac import Bookmark, check, read_file
+from bmac import Bookmark, Folder, check, read_file
 from tests.usage.conftest import FILES
 
 
@@ -15,3 +15,18 @@ def test_pattern_example_includes_every_file_in_the_folder() -> None:
     assert check(bookmarks) == ()
     titles = [item.title for item in bookmarks.items if isinstance(item, Bookmark)]
     assert titles == ["Pydantic", "uv", "MDN"]
+
+
+def test_one_file_per_folder_example_has_a_folder_named_by_the_file() -> None:
+    bookmarks = read_file(FILES / "folders" / "bookmarks.yaml")
+    assert check(bookmarks) == ()
+    assert bookmarks.items == (
+        Folder(
+            title="Python",
+            items=(
+                Bookmark(title="Pydantic", url="https://docs.pydantic.dev"),
+                Bookmark(title="uv", url="https://docs.astral.sh/uv"),
+            ),
+        ),
+        Bookmark(title="Python Package Index", url="https://pypi.org"),
+    )
