@@ -30,7 +30,7 @@ Two URLs are the same if a browser turns them into the same one when it opens th
 | The usual port: 80 for http, 443 for https and 21 for ftp | `https://example.org:443/docs` and `https://example.org/docs` |
 | `.` and `..` in the path | `https://example.org/blog/../docs` and `https://example.org/docs` |
 
-Anything else can be another page, so it counts as another URL: http and https, `www.`, a slash at the end of a path, capitals in the path, the query, and the part after `#`.
+Anything else can be another page, so it counts as another URL: http and https, `www.`, a slash at the end of a path, capitals in the path, the query, and the part after `#`. With `rules.duplicates_ignore`, you can [ignore some of these](../guides/rules.md#find-more-duplicates) too.
 
 This is only for comparing. The HTML has each URL as you wrote it.
 

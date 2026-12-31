@@ -71,6 +71,7 @@ files = st.builds(
     rules=st.builds(
         Rules,
         duplicates=st.sampled_from(["error", "warning", "allow"]),
+        duplicates_ignore=st.sampled_from([(), ("http",), ("www", "trailing_slash", "tracking")]),
         schemes=st.none()
         | st.lists(st.from_regex(r"[a-z]{2,6}", fullmatch=True), min_size=1, max_size=2).map(tuple),
         allow_urls=st.sampled_from([(), ("*",)]),

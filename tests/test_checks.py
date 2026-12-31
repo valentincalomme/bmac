@@ -252,3 +252,11 @@ def test_only_keys_that_people_write_can_be_required(load: Load) -> None:
     [issue] = caught.value.issues
     assert issue.path == "rules.require[0]"
     assert "'description' or 'tags'" in issue.message
+
+
+def test_a_file_decides_which_differences_between_urls_count(load: Load) -> None:
+    items = "items:\n  - A: http://a.example/x\n  - B: https://a.example/x\n"
+    assert _issues(load, items) == []
+    assert _issues(load, "rules: {duplicates_ignore: [http]}\n" + items) == [
+        ("items[1].url", Severity.ERROR, "duplicate of items[0], written as http://a.example/x")
+    ]

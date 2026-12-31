@@ -25,7 +25,7 @@ These are the choices that shape bmac, with their reasons and their price. If yo
 
 ### URLs are compared, not corrected
 
-*Working choice.* bmac finds the same URL written in two ways, but builds each one as you wrote it. `bmac fmt --urls` can rewrite the source, where the change is visible in a diff. Only differences that a browser removes by itself are ignored, so two different pages never count as one. The price is that `www.` and `http` can hide a duplicate.
+*Working choice.* bmac finds the same URL written in two ways, but builds each one as you wrote it. `bmac fmt --urls` can rewrite the source, where the change is visible in a diff. Only differences that a browser removes by itself are ignored, so two different pages never count as one. The price is that `www.` and `http` can hide a duplicate, unless the file has `duplicates_ignore`.
 
 ## The output
 
