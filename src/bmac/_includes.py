@@ -1,9 +1,9 @@
 """Splitting a collection across files with ``include:`` entries.
 
 An entry ``{include: other.yaml}`` in any ``items`` list is replaced by the ``items`` of
-that file, which is read relative to the including file. Included files can include
-others. Cycles, missing files and invalid included files fail with the location of the
-``include`` entry.
+that file, which is read relative to the including file. A flat file gives the folders
+that its ``bookmarks`` name. Included files can include others. Cycles, missing files and
+invalid included files fail with the location of the ``include`` entry.
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ from bmac.formats._authored import SEPARATOR, from_authored, to_authored
 from bmac.model import BookmarkFile
 
 INCLUDE = "include"
-_ALLOWED_IN_INCLUDED = frozenset({"title", "items"})
+_LISTS = frozenset({"items", "bookmarks"})
+_ALLOWED_IN_INCLUDED = _LISTS | {"title", "toolbar_folder"}
 
 
 class TreeLoader(Protocol):
@@ -69,8 +70,8 @@ class _Resolver:
         except FormatError as exc:
             raise ValidationError((Issue(where, f"in {target.name}: {exc}"),)) from None
         extra = sorted(set(data) - _ALLOWED_IN_INCLUDED) if isinstance(data, Mapping) else []
-        if not isinstance(data, Mapping) or "items" not in data or extra:
-            msg = f"{target.name} must hold only items (and an optional title) to be included"
+        if not isinstance(data, Mapping) or _LISTS.isdisjoint(data) or extra:
+            msg = f"{target.name} must hold only items or bookmarks (and a title) to be included"
             raise ValidationError((Issue(where, msg),))
         try:
             model = self.model(data, target, (*stack, resolved))

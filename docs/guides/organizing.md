@@ -37,6 +37,8 @@ $ bmac build split/bookmarks.yaml
 wrote split/bookmarks.html
 ```
 
-The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items`, and a `title` if you like.
+The path is relative to the file that has the `include`. An included file can include others, also in another format. It has only `items` or `bookmarks`, and a `title` if you like.
+
+A [flat list](#use-a-flat-list) brings its own folders, which go where the `include` is. Folders with the same title stay apart. A flat list can be included, but can't have an `include` itself.
 
 A mistake in an included file is reported at the `include`, with the name of the file and the place in it. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
