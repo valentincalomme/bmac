@@ -1,84 +1,39 @@
 # bmac
 
-**Bookmarks as code.** Write your bookmarks in a YAML file you can diff and review,
-validate them, and build one HTML file that Chrome, Firefox, Safari, Edge or Brave can import.
+[![Version](https://img.shields.io/github/v/release/valentincalomme/bmac?include_prereleases&label=version)](https://pypi.org/project/bmac/#history)
+[![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fbmac%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/bmac/blob/main/pyproject.toml)
+[![Status](https://img.shields.io/pypi/status/bmac)](https://pypi.org/project/bmac/)
+[![Downloads per month](https://img.shields.io/pypi/dm/bmac)](https://pypistats.org/packages/bmac)
+[![License: MIT](https://img.shields.io/github/license/valentincalomme/bmac)](https://github.com/valentincalomme/bmac/blob/main/LICENSE)
 
-Works on Python 3.11 to 3.15. Documentation: <https://valentincalomme.github.io/bmac/>
-(source in `docs/`, examples included from `tests/usage/`).
+[![CI](https://github.com/valentincalomme/bmac/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/valentincalomme/bmac/actions/workflows/ci.yml)
+[![Test coverage](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fbmac%2Fmain%2F.config%2Fcoverage.toml&query=%24.report.fail_under&suffix=%25&label=coverage&color=brightgreen)](https://github.com/valentincalomme/bmac/blob/main/.config/coverage.toml)
+[![ty](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fty%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/ty)
+[![Ruff](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fruff%2Fmain%2Fassets%2Fbadge%2Fv2.json)](https://github.com/astral-sh/ruff)
+[![uv](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fuv%2Fmain%2Fassets%2Fbadge%2Fv0.json)](https://github.com/astral-sh/uv)
 
-> Status: early. YAML in, HTML out, and browser exports back to YAML.
+Bookmarks as code: write your bookmarks in a text file, and build one HTML file that Chrome,
+Firefox, Safari, Edge and Brave can import.
 
-## Quickstart
+Browsers can't show who changed a bookmark, or let a team review it. A text file in a repository
+can. bmac checks that file, finds mistakes such as duplicates and empty folders, and builds the
+HTML for you.
 
-```sh
-uv tool install bmac                 # or: pipx install bmac
-bmac validate bookmarks.yaml
-bmac build bookmarks.yaml            # writes bookmarks.html next to it
-bmac build bookmarks.yaml -o dist/bookmarks.html --root "Team Bookmarks"
-bmac build --dry-run bookmarks.yaml  # show what would change, write nothing
-bmac check bookmarks.yaml            # exit 1 if the HTML is missing or out of date
-bmac links bookmarks.yaml            # exit 1 if any URL is dead (needs bmac[links])
-```
+## Install
 
-`links` uses [deadlink](https://pypi.org/project/deadlink/), installed with
-`pip install 'bmac[links]'`. Its settings (timeout, ignored hosts, …) live in
-`~/.config/deadlink/deadlink.toml`. deadlink is a separate, closed-source program; bmac only calls it.
-
-Start from what your browser already has:
+You need Python 3.11 or later.
 
 ```sh
-bmac convert exported.html bookmarks.yaml        # icons dropped, dates kept
-bmac convert exported.html bookmarks.yaml --keep-icons --strip-dates
+uv tool install bmac   # or: pipx install bmac
 ```
 
-`convert` works between any of `.html`, `.yaml`/`.yml`, `.toml` and `.json`, chosen by extension.
-Writing TOML needs the extra: `pip install 'bmac[toml]'` (reading uses the standard library).
-It reports what `build` would reject (duplicates, empty folders) without failing.
+## Quick start
 
-Every command takes several source files at once, which suits pre-commit hooks and CI.
-
-Then import the HTML file from your browser's bookmark manager.
-
-## Use it in a repository
-
-Keep `bookmarks.yaml` (and, if you like, the built `bookmarks.html`) in a repository and let
-hooks or CI keep them honest.
-
-### prek or pre-commit
-
-```yaml
-repos:
-  - repo: https://github.com/valentincalomme/bmac
-    rev: v0.1.0  # a tag or commit
-    hooks:
-      - id: bmac-build     # rebuild HTML on commit
-      # - id: bmac-check   # or: fail if the committed HTML is stale
-      # - id: bmac-validate
-```
-
-The hooks run on files named `bookmarks.yaml` or `bookmarks.yml`; set `files:` to change that,
-and `args:` for options such as `["--root", "Team"]`.
-
-### GitHub Actions
-
-```yaml
-- uses: actions/checkout@v4
-- uses: valentincalomme/bmac@v0.1.0
-  with:
-    command: check          # check (default), build or validate
-    files: bookmarks.yaml   # space or newline separated
-    # output: site/bookmarks.html
-    # root: Team Bookmarks
-    # dry-run: true         # with build
-```
-
-`check` fails the job when someone edits the YAML without rebuilding the HTML. `build` lets a
-workflow produce the HTML itself, for example before publishing it.
-
-## The file
+Write a `bookmarks.yaml`:
 
 ```yaml
 title: Platform Team Bookmarks
+output: bookmarks.html
 items:
   - title: Python
     toolbar: true
@@ -87,78 +42,86 @@ items:
       - title: Ruff
         url: https://docs.astral.sh/ruff
         tags: [python, lint]
+        description: Linter and formatter
       - ---
       - title: Tooling
         items:
           - uv: https://docs.astral.sh/uv
+  - Python Package Index: https://pypi.org
 ```
 
-The same shape works in TOML (`bookmarks.toml`) and JSON:
-
-```toml
-title = "Platform Team Bookmarks"
-
-[[items]]
-title = "Python"
-toolbar = true
-items = [
-  { Pydantic = "https://docs.pydantic.dev" },
-  { title = "Ruff", url = "https://docs.astral.sh/ruff", tags = ["python", "lint"] },
-  "---",
-]
-```
-
-A folder holds one ordered `items` list. Each entry's kind comes from its shape:
-
-| Entry | Kind |
-| --- | --- |
-| Mapping with `url` | Bookmark: `title`, `url`, optional `tags`, `description`, `add_date`, `last_modified`, `icon`, `attrs` |
-| Mapping with `items` | Folder: `title`, `items`, optional `toolbar`, `description`, `add_date`, `last_modified`, `attrs` |
-| `Title: url` | Bookmark shorthand |
-| `---` | Separator |
-
-Top-level settings: `title`, `output` (where `build` writes, relative to the YAML file),
-`root` (wrap everything in one folder of that name), `allow_schemes` (extra URL schemes to accept) and
-`allow_duplicates` (turn duplicate-URL errors into warnings).
-
-## What survives a round trip
-
-Reading an export keeps titles, URLs, folders, separators, descriptions, tags, dates,
-icons and the toolbar flag. Any other attribute (Firefox's `SHORTCUTURL`, `ICON_URI`, …)
-is kept in `attrs`, with its name upper-cased. Building the YAML again gives HTML that
-imports the same, not byte-identical HTML: whitespace and attribute order may differ.
-
-## Validation
-
-`build` and `validate` fail with a located message, for example
-`error: items[0].items[2].url: duplicate of items[0].items[0]`, when:
-
-- a key is unknown (`attrs` is the only free-form mapping);
-- a URL has no scheme, or a scheme outside http, https, ftp, file, mailto, about and `allow_schemes`;
-- the same URL appears twice (a warning with `allow_duplicates: true`);
-- a folder is empty;
-- more than one folder, or a nested folder, sets `toolbar: true`.
-
-`javascript:` bookmarklets are accepted with a warning.
-
-## Updating an import
-
-Browsers import a file next to your existing bookmarks; they never merge. To update,
-delete the previously imported bookmarks and import the new file. Building with
-`--root "Name"` puts everything in one folder, which makes that a single delete.
-
-## Development
+Build it, and import `bookmarks.html` in the bookmark manager of your browser:
 
 ```sh
-just sync       # install
-just hooks      # install the Git hooks (prek)
-just check      # lint, typecheck and test
-just lint       # ruff
-just typecheck  # ty
-just test       # pytest + hypothesis
-just build      # build examples/bookmarks.yaml
-just docs       # serve the documentation locally
+bmac build bookmarks.yaml
 ```
 
-`mise.toml` lists the tools (uv, just, prek) for anyone using mise; nothing requires it.
-Hooks in `.pre-commit-config.yaml` run through [prek](https://github.com/j178/prek) and call `just`.
+Or start from the bookmarks you have. Export them from your browser, and convert the file:
+
+```sh
+bmac convert exported.html imported.yaml
+```
+
+## Keep it up to date in a repository
+
+With [prek](https://prek.j178.dev) or [pre-commit](https://pre-commit.com), every commit rebuilds
+the HTML:
+
+```yaml
+repos:
+  - repo: https://github.com/valentincalomme/bmac
+    rev: v0.1.0
+    hooks:
+      - id: bmac-build
+```
+
+In GitHub Actions, this fails when someone changed the source without building it:
+
+```yaml
+- uses: valentincalomme/bmac@v0.1.0
+  with:
+    command: check
+    files: bookmarks.yaml
+```
+
+[Hooks and CI](https://valentincalomme.github.io/bmac/workflows/) lists the other hooks and inputs.
+
+## Features
+
+- Write bookmarks in YAML, TOML or JSON, nested or as a flat list, and split them over several
+  files.
+- `bmac build` writes the HTML. The same source always gives the same file.
+- `bmac check` fails when the HTML is missing or out of date.
+- `bmac validate` finds duplicates, empty folders, unknown keys and unusable URLs, and says where
+  each one is.
+- `bmac convert` reads a browser's HTML export, or Chrome's own `Bookmarks` file, and converts
+  between all formats.
+- `bmac diff` shows what was added, removed, moved or renamed since your last import.
+- `bmac links` finds dead links. It needs `bmac[links]`, which installs
+  [deadlink](https://pypi.org/project/deadlink/), a separate program that is not open source.
+- Everything also works [from Python](https://valentincalomme.github.io/bmac/python/), with types.
+
+## What to expect
+
+- Browsers never merge an import with the bookmarks you have. To update, delete the earlier import
+  first. With `--root "Team"`, everything is in one folder, so that is a single step.
+- Converting an export keeps titles, folders, tags, descriptions and dates. It leaves out the icons
+  unless you add `--keep-icons`, because they make the file hard to read.
+- Writing TOML needs `bmac[toml]`. Reading it doesn't.
+
+## Documentation
+
+- [Writing bookmarks](https://valentincalomme.github.io/bmac/authoring/)
+- [Importing from a browser](https://valentincalomme.github.io/bmac/importing/)
+- [Command line](https://valentincalomme.github.io/bmac/cli/)
+- [Python API](https://valentincalomme.github.io/bmac/python/)
+
+## Contributing
+
+[How to help](https://valentincalomme.github.io/bmac/contributing/) explains how to report a problem
+or change something. Report vulnerabilities
+[in private](https://github.com/valentincalomme/bmac/security/policy).
+
+## License
+
+[MIT](https://github.com/valentincalomme/bmac/blob/main/LICENSE)

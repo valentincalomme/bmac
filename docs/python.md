@@ -6,25 +6,25 @@ Everything the command line does is available from Python. The models are immuta
 ## Validate and build a file
 
 ```python
---8 < --"tests/usage/test_library.py:build"
+--8<-- "tests/usage/test_library.py:build"
 ```
 
 ## Build bookmarks in code
 
 ```python
---8 < --"tests/usage/test_library.py:model"
+--8<-- "tests/usage/test_library.py:model"
 ```
 
 Models are frozen; change one by making a copy:
 
 ```python
---8 < --"tests/usage/test_library.py:immutable"
+--8<-- "tests/usage/test_library.py:immutable"
 ```
 
 ## Import a browser export
 
 ```python
---8 < --"tests/usage/test_library.py:import"
+--8<-- "tests/usage/test_library.py:import"
 ```
 
 ## Handle errors
@@ -32,7 +32,7 @@ Models are frozen; change one by making a copy:
 Reading raises `ValidationError` with every problem found, each with its path:
 
 ```python
---8 < --"tests/usage/test_library.py:errors"
+--8<-- "tests/usage/test_library.py:errors"
 ```
 
 ## Reference
