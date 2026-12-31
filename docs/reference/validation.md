@@ -11,6 +11,8 @@
 | URL without a scheme, such as `docs.example.org` | Error |
 | URL with a scheme besides http, https, ftp, file, mailto and about, or besides those in `rules.schemes` | Error |
 | `javascript:` URL | Warning, unless `rules.schemes` is set |
+| URL that matches `rules.block_urls`, or nothing in `rules.allow_urls` | Error |
+| Pattern in those lists that bmac can't read | Error |
 | URL that appears twice, also when it is [written differently](#the-same-url-written-differently) | Error, or what `rules.duplicates` says |
 | Blank `title` | Warning |
 | Empty folder | Error |

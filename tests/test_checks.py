@@ -186,3 +186,38 @@ def test_a_duplicate_written_differently_shows_the_first_spelling(load: Load) ->
 )
 def test_urls_that_can_be_different_pages_are_fine(load: Load, first: str, second: str) -> None:
     assert _issues(load, f"items:\n  - A: '{first}'\n  - B: '{second}'\n") == []
+
+
+def test_a_blocked_url_names_the_pattern_even_if_another_list_allows_it(load: Load) -> None:
+    source = (
+        "rules: {allow_urls: [a.example], block_urls: [b.example, old.a.example]}\n"
+        "items:\n  - A: https://a.example\n  - B: https://old.a.example\n"
+    )
+    assert _issues(load, source) == [
+        ("items[1].url", Severity.ERROR, "blocked by 'old.a.example' in rules.block_urls")
+    ]
+
+
+def test_with_an_allow_list_every_url_has_to_match(load: Load) -> None:
+    source = (
+        "rules: {allow_urls: [a.example, b.example]}\n"
+        "items:\n  - B: https://b.example\n  - C: https://c.example\n"
+        "  - Not a host, but a browser opens it: https:/c.example/x\n"
+        "  - No host at all: mailto:me@c.example\n"
+    )
+    message = "matches no pattern in rules.allow_urls"
+    assert _issues(load, source) == [
+        ("items[1].url", Severity.ERROR, message),
+        ("items[2].url", Severity.ERROR, message),
+    ]
+
+
+def test_an_unreadable_pattern_is_reported_at_its_own_place(load: Load) -> None:
+    """Only that, because without the pattern bmac can't say which URLs are fine."""
+    source = (
+        "rules: {allow_urls: [a.example], block_urls: [b.example, 'https://']}\n"
+        "items:\n  - C: https://c.example\n"
+    )
+    [(path, severity, message)] = _issues(load, source)
+    assert (path, severity) == ("rules.block_urls[1]", Severity.ERROR)
+    assert "'https://'" in message

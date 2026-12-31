@@ -73,5 +73,7 @@ files = st.builds(
         duplicates=st.sampled_from(["error", "warning", "allow"]),
         schemes=st.none()
         | st.lists(st.from_regex(r"[a-z]{2,6}", fullmatch=True), min_size=1, max_size=2).map(tuple),
+        allow_urls=st.sampled_from([(), ("*",)]),
+        block_urls=st.sampled_from([(), ("blocked.test", "*/private")]),
     ),
 )

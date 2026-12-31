@@ -1,0 +1,9 @@
+rules:
+  allow_urls: [example.org, github.com/acme]
+  block_urls: [wiki.example.org, "*?*token=*"]
+items:
+  - Handbook: https://docs.example.org/handbook
+  - Our code: https://github.com/acme/tools
+  - Old wiki: https://wiki.example.org/start
+  - Dashboard: https://example.org/dashboard?token=1234
+  - Someone else's code: https://github.com/acme-fans/tools

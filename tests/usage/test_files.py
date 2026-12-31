@@ -21,9 +21,12 @@ def test_example_is_valid() -> None:
 
 
 @pytest.mark.usefixtures("workdir")
-def test_invalid_example_prints_the_documented_errors(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["validate", "invalid.yaml"]) == 1
-    expected = (FILES / "invalid.txt").read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", ["invalid", "rules"])
+def test_refused_examples_print_the_documented_errors(
+    capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    assert main(["validate", f"{name}.yaml"]) == 1
+    expected = (FILES / f"{name}.txt").read_text(encoding="utf-8")
     assert capsys.readouterr().err == expected
 
 
