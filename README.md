@@ -93,7 +93,7 @@ In GitHub Actions, this fails when someone changed the source without building i
 - `bmac validate` finds duplicates, empty folders, unknown keys and unusable URLs, and says where each one is.
 - `bmac convert` reads a browser's HTML export, or Chrome's own `Bookmarks` file, and converts between all formats.
 - `bmac diff` shows what was added, removed, moved or renamed since your last import.
-- `bmac links` finds dead links. It needs `bmac[links]`, which installs [deadlink](https://pypi.org/project/deadlink/), a separate program that is not open source.
+- `bmac links` finds dead links. It needs `bmac[links]`, which installs [lychee](https://lychee.cli.rs).
 - Everything also works [from Python](https://valentincalomme.github.io/bmac/reference/python/), with types.
 
 ## What to expect

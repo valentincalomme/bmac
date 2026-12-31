@@ -69,7 +69,7 @@ $ bmac diff last-import.html bookmarks.yaml
 
 ## links
 
-Checks that every URL still answers. The output and the exit code are those of deadlink, which needs `bmac[links]`.
+Checks that every URL still answers. The output and the exit code are those of lychee, which needs `bmac[links]`.
 
 ```sh
 --8<-- "tests/usage/files/commands.sh:links"

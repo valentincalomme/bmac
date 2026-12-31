@@ -37,7 +37,7 @@ These are the choices that shape bmac, with their reasons and their price. If yo
 
 ### Dead links are found by another program
 
-*Decided* for now. deadlink isn't open source, so it is an optional extra, and bmac only starts it. A checker of our own may replace it, see [issue 25](https://github.com/valentincalomme/bmac/issues/25).
+*Decided* for now. Checking links well takes a lot: retries, limits for each site, and exceptions. [lychee](https://lychee.cli.rs) is open source, does all of that, and also checks this site. It is an optional extra, because it is a separate program of up to 80 MB that most people don't need. The price is that its messages name the URL, and not the place in the bookmark file.
 
 ### Writing TOML needs an extra
 
