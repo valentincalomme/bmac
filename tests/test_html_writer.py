@@ -73,3 +73,11 @@ def test_wrap_in_folder_nests_everything() -> None:
 def test_attribute_names_cannot_add_html() -> None:
     bookmark = Bookmark(title="A", url="https://a.example", attrs={"X><SCRIPT": "y"})
     assert "<SCRIPT" not in HtmlWriter().write(BookmarkFile(items=(bookmark,)))
+
+
+def test_wrap_in_folder_takes_the_toolbar_away() -> None:
+    """Only a top-level folder can be the toolbar, so bmac would refuse its own output."""
+    bookmark = Bookmark(title="B", url="https://b.example")
+    model = BookmarkFile(items=(Folder(title="Bar", toolbar=True, items=(bookmark,)),))
+    wrapped = wrap_in_folder(model, "Team")
+    assert wrapped.items == (Folder(title="Team", items=(Folder(title="Bar", items=(bookmark,)),)),)

@@ -201,3 +201,15 @@ def test_an_invalid_source_fails_every_command_that_reads_it(
     source = _write(tmp_path, "items:\n  - A: https://a.example\n  - B: https://a.example\n")
     assert main([command, str(source)]) == 1
     assert "items[1].url: duplicate of items[0]" in capsys.readouterr().err
+
+
+def test_a_root_folder_takes_the_toolbar_away_with_a_warning(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Bmac has to accept what it builds itself, and the author should know what changed."""
+    source = _write(
+        tmp_path, "items:\n  - {title: Bar, toolbar: true, items: [{A: 'https://a.example'}]}\n"
+    )
+    assert main(["build", str(source), "--root", "Team"]) == 0
+    assert "warning: items[0]: 'Bar' won't be the toolbar" in capsys.readouterr().err
+    assert main(["validate", str(tmp_path / "bookmarks.html")]) == 0

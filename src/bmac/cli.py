@@ -21,7 +21,7 @@ from bmac import (
 from bmac._build import Status, Target, plan_build
 from bmac._files import INPUT_FORMATS
 from bmac.errors import ValidationError
-from bmac.model import BookmarkFile
+from bmac.model import BookmarkFile, Folder
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -101,6 +101,21 @@ def _load_checked(source: Path) -> BookmarkFile | None:
     return None if _report(check(model)) else model
 
 
+def _warn_about_lost_toolbar(model: BookmarkFile, root: str) -> None:
+    """Say so when the folder for the toolbar ends up inside ``root``, where it can't be one."""
+    _report(
+        [
+            Issue(
+                f"items[{index}]",
+                f"{item.title!r} won't be the toolbar, because it goes in the folder {root!r}",
+                Severity.WARNING,
+            )
+            for index, item in enumerate(model.items)
+            if isinstance(item, Folder) and item.toolbar
+        ]
+    )
+
+
 def _targets(args: argparse.Namespace) -> list[Target] | None:
     """Plan every source's build, or return None if any source is invalid."""
     targets: list[Target] = []
@@ -110,6 +125,8 @@ def _targets(args: argparse.Namespace) -> list[Target] | None:
         if model is None:
             valid = False
             continue
+        if root := args.root or model.root:
+            _warn_about_lost_toolbar(model, root)
         targets.append(plan_build(source, model, output=args.output, root=args.root))
     return targets if valid else None
 
