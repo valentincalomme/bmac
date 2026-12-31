@@ -44,6 +44,9 @@ def test_hooks_for_parts_build_both_the_part_and_the_whole(workdir: Path) -> Non
     assert main(["build", *everything["args"]]) == 0
     for output in ("links/python.html", "bookmarks.html"):
         assert "Pydantic" in (workdir / output).read_text(encoding="utf-8"), output
+    # The guide says that root counts only when the part is built by itself
+    assert "Python Guild</H3>" in (workdir / "links/python.html").read_text(encoding="utf-8")
+    assert "Python Guild" not in (workdir / "bookmarks.html").read_text(encoding="utf-8")
 
 
 def test_workflow_example_uses_real_action_inputs() -> None:

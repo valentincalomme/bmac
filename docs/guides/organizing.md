@@ -85,4 +85,12 @@ wrote parts/bookmarks.html
 wrote parts/links/python.html
 ```
 
-Settings count only in the file that you build. When `python.yaml` is included, its `output`, `root` and `rules` are not used, because the main file decides for the whole collection. Its `title` is only used with `as_folder`. So if only `python.yaml` accepts a URL scheme, the main file has to accept it too.
+The bookmarks in `python.html` are in a folder Python Guild, because of `root`. In `bookmarks.html` they are in the folder Python, because settings count only in the file that you build:
+
+| Key in the included file | What happens |
+| --- | --- |
+| `output`, `root` | Used only when you build that file |
+| `rules` | The same. The main file decides for the whole collection |
+| `title` | Used only with [`as_folder`](#use-one-file-per-folder) |
+
+So if `python.yaml` accepts an extra URL scheme in its `rules`, the main file has to accept it too.
