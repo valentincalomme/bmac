@@ -22,6 +22,21 @@ def test_every_command_has_a_section() -> None:
     assert missing == []
 
 
+def test_every_command_with_options_shows_them() -> None:
+    """Where one takes the same options as another, a sentence says so."""
+    cli = (DOCS / "reference/commands.md").read_text(encoding="utf-8")
+    same_as_build = {"check"}
+    [subparsers] = [a for a in _parser()._actions if isinstance(a, argparse._SubParsersAction)]
+    missing = [
+        name
+        for name, command in subparsers.choices.items()
+        if len(command._get_optional_actions()) > 1
+        and name not in same_as_build
+        and f'{{{{ options("{name}") }}}}' not in cli
+    ]
+    assert missing == []
+
+
 def test_every_public_name_is_in_the_python_reference() -> None:
     reference = (DOCS / "reference/python.md").read_text(encoding="utf-8")
     missing = [name for name in bmac.__all__ if f"`{name}`" not in reference]

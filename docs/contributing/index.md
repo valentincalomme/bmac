@@ -46,6 +46,7 @@ To add a format, write a reader or writer with the methods in `formats/_protocol
 - The tests have to cover every line and branch, or `just test` fails. If no test can reach a line, remove it.
 - If you find a bug that you can't fix now, add a test for it and mark it with `@pytest.mark.xfail(raises=AssertionError, reason="..., see #12")`. Remove the mark with the fix.
 - Examples in the documentation come from `tests/usage`, so that they always work. Add a new one there, and include it in the page. The tests also run each `console` block of a page that starts with `$ bmac`, from top to bottom, and compare the output.
+- The options in the [command reference](../reference/commands.md) come from `src/bmac/cli.py`. To change a text there, change the help of the option.
 - If a linter is wrong about a line, say why in a comment above it, and name the rule.
 
 ## Open a pull request

@@ -47,12 +47,12 @@ ci: check changes docs build
 [group("check")]
 lint:
     uv run actionlint
-    uv run ast-grep scan --rule .config/ast-grep.yml src tests
+    uv run ast-grep scan --rule .config/ast-grep.yml src tests docs/commands.py
     just --fmt --check
     @# deadlink is a program that bmac starts, so nothing imports it
     uv run deptry src --per-rule-ignores DEP002=deadlink
-    uv run ruff check --no-fix src tests
-    uv run ruff format --check src tests
+    uv run ruff check --no-fix src tests docs/commands.py
+    uv run ruff format --check src tests docs/commands.py
     uv run rumdl check .
     uv run ryl check --config-file .config/ryl.toml .
     uv run ryl format --config-file .config/ryl.toml --check .
@@ -64,14 +64,14 @@ lint:
 # Run the type checker
 [group("check")]
 typecheck:
-    uv run ty check src tests
+    uv run ty check src tests docs/commands.py
 
 # Fix what the linters can fix, and format the code
 [group("check")]
 fix:
     just --fmt
-    uv run ruff check --fix src tests
-    uv run ruff format src tests
+    uv run ruff check --fix src tests docs/commands.py
+    uv run ruff format src tests docs/commands.py
     uv run rumdl fmt .
     uv run ryl format --config-file .config/ryl.toml .
     uv run tombi format --offline
@@ -133,7 +133,7 @@ test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (t
 # Build the documentation in site/, failing on any warning
 [group("docs")]
 docs:
-    uv run zensical build --clean --strict
+    uv run python -m zensical build --clean --strict
     @# The badge of slimify in the README reads site/badge.json, which is published with the site
     uv build --wheel --clear --out-dir built
     uv run --group release slimify badge --config .config/slimify.toml built/*.whl --format json -o site/badge.json
@@ -141,7 +141,7 @@ docs:
 # Show the documentation while you work on it
 [group("docs")]
 serve-docs:
-    uv run zensical serve
+    uv run python -m zensical serve
 
 # Build the package, slim the wheel, try it on its own, and check how PyPI will show it
 [group("release")]
