@@ -21,8 +21,16 @@ from typing import Any
 
 import pydantic
 
-from bmac.errors import FormatError, Issue, ValidationError
-from bmac.model import Bookmark, BookmarkFile, Folder, Item, Separator, is_attribute_name
+from bmac.errors import FormatError, Issue, OnSkip, ValidationError
+from bmac.model import (
+    RESERVED_ATTRS,
+    Bookmark,
+    BookmarkFile,
+    Folder,
+    Item,
+    Separator,
+    is_attribute_name,
+)
 
 _Attrs = dict[str, str]
 
@@ -57,7 +65,7 @@ class _Draft:
     description: str | None = None
     items: list[_Draft | Separator] = field(default_factory=list)
 
-    def build(self, path: str) -> Item:
+    def build(self, path: str, report: OnSkip) -> Item:
         # A damaged attribute is no reason to refuse the bookmark that it is on
         attrs = {name: value for name, value in self.attrs.items() if is_attribute_name(name)}
         common: dict[str, Any] = {
@@ -68,10 +76,10 @@ class _Draft:
         }
         if self.kind == "folder":
             toolbar = attrs.pop("PERSONAL_TOOLBAR_FOLDER", "").lower() == "true"
-            children = tuple(
-                _build(item, f"{path}.items[{i}]") for i, item in enumerate(self.items)
-            )
-            return Folder(**common, items=children, toolbar=toolbar, attrs=attrs)
+            children = _build_all(self.items, f"{path}.items", report)
+            # An attribute that only fits a bookmark is no reason to lose a whole folder
+            rest = {name: value for name, value in attrs.items() if name not in RESERVED_ATTRS}
+            return Folder(**common, items=children, toolbar=toolbar, attrs=rest)
         return Bookmark(
             **common,
             url=attrs.pop("HREF", ""),
@@ -81,21 +89,18 @@ class _Draft:
         )
 
 
-def _build(item: _Draft | Separator, path: str) -> Item:
-    """Turn a draft into a model, reporting the first invalid item with its path."""
-    if isinstance(item, Separator):
-        return item
-    try:
-        return item.build(path)
-    except pydantic.ValidationError as exc:
-        issues = tuple(
-            Issue(
-                ".".join([path, *(str(part) for part in err["loc"])]),
-                err["msg"].removeprefix("Value error, "),
-            )
-            for err in exc.errors()
-        )
-        raise ValidationError(issues) from None
+def _build_all(items: Iterable[_Draft | Separator], path: str, report: OnSkip) -> tuple[Item, ...]:
+    """Turn drafts into models. Leaves out the invalid ones, and reports each with its path."""
+    built: list[Item] = []
+    for index, item in enumerate(items):
+        here = f"{path}[{index}]"
+        try:
+            built.append(item if isinstance(item, Separator) else item.build(here, report))
+        except pydantic.ValidationError as exc:
+            for err in exc.errors():
+                where = ".".join([here, *(str(part) for part in err["loc"])])
+                report(Issue(where, err["msg"].removeprefix("Value error, ")))
+    return tuple(built)
 
 
 class _Parser(HTMLParser):
@@ -182,7 +187,13 @@ class _Parser(HTMLParser):
 
 @dataclass(frozen=True, slots=True)
 class HtmlReader:
-    """Reads Netscape Bookmark HTML exported by a browser."""
+    """Reads Netscape Bookmark HTML exported by a browser.
+
+    ``on_skip`` gets the problem of each invalid bookmark, which is then left out. Without
+    it, invalid bookmarks raise one ``ValidationError`` that lists them all.
+    """
+
+    on_skip: OnSkip | None = None
 
     def read(self, text: str) -> BookmarkFile:
         parser = _Parser()
@@ -196,6 +207,9 @@ class HtmlReader:
         if not parser.opened_root:
             msg = "no bookmark list (<DL>) found; is this a bookmark export?"
             raise FormatError(msg)
-        items = tuple(_build(item, f"items[{i}]") for i, item in enumerate(parser.root.items))
+        problems: list[Issue] = []
+        items = _build_all(parser.root.items, "items", self.on_skip or problems.append)
+        if problems:
+            raise ValidationError(problems)
         title = "Bookmarks" if parser.title is None else parser.title
         return BookmarkFile(title=title, items=items)

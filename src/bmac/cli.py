@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from importlib.metadata import version
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from bmac import (
 )
 from bmac._build import Status, Target, plan_build, refuse_shared_outputs
 from bmac._files import INPUT_FORMATS
-from bmac.errors import FormatError, OutputError, ValidationError
+from bmac.errors import FormatError, OnSkip, OutputError, ValidationError
 from bmac.model import BookmarkFile, Folder
 
 
@@ -64,6 +65,13 @@ def _parser() -> argparse.ArgumentParser:
     convert.add_argument(
         "-f", "--force", action="store_true", help="replace the output if it already exists"
     )
+    convert.add_argument(
+        "--on-error",
+        choices=("fail", "skip"),
+        default="fail",
+        help="what to do with invalid bookmarks in a browser export: fail and list them all "
+        "(the default), or skip them with a warning",
+    )
     convert.add_argument("--strip-dates", action="store_true", help="drop added/modified dates")
 
     compare = commands.add_parser(
@@ -101,10 +109,12 @@ def _report(source: Path, issues: Sequence[Issue]) -> bool:
     return any(issue.severity is Severity.ERROR for issue in issues)
 
 
-def _load(source: Path, fmt: str | None = None) -> BookmarkFile | None:
+def _load(
+    source: Path, fmt: str | None = None, on_skip: OnSkip | None = None
+) -> BookmarkFile | None:
     """Read a file, or print what is wrong with it and return None."""
     try:
-        return read_file(source, fmt)
+        return read_file(source, fmt, on_skip=on_skip)
     except ValidationError as exc:
         _report(source, exc.issues)
     except FormatError as exc:
@@ -187,7 +197,13 @@ def _convert(args: argparse.Namespace) -> int:
     if args.output.exists() and not args.force:
         msg = f"{args.output} already exists; add --force to replace it"
         raise OutputError(msg)
-    model = _load(args.input, args.input_format)
+
+    def report_skipped(issue: Issue) -> None:
+        message = f"{issue.message} (skipped)"
+        _report(args.input, [replace(issue, message=message, severity=Severity.WARNING)])
+
+    on_skip = report_skipped if args.on_error == "skip" else None
+    model = _load(args.input, args.input_format, on_skip)
     if model is None:
         return 1
     write_file(model, args.output, icons=args.keep_icons, dates=not args.strip_dates)

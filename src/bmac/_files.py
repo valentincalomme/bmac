@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from bmac._includes import TreeLoader, read_with_includes
-from bmac.errors import FormatError, UnsupportedFormatError
+from bmac.errors import FormatError, OnSkip, UnsupportedFormatError
 from bmac.formats import Reader, Writer
 from bmac.formats._chrome_json import ChromeJsonReader
 from bmac.formats._html_reader import HtmlReader
@@ -92,13 +93,22 @@ def _tree_loader(path: Path, fmt: str | None = None) -> TreeLoader | None:
     return reader if isinstance(reader, YamlFormat | JsonFormat | TomlFormat) else None
 
 
-def read_file(path: Path, fmt: str | None = None) -> BookmarkFile:
+def read_file(path: Path, fmt: str | None = None, *, on_skip: OnSkip | None = None) -> BookmarkFile:
     """Read and validate a bookmark file, in format ``fmt`` or else chosen by extension.
 
     Text formats may ``include`` other files, whose format always follows their extension;
     see ``bmac._includes``.
+
+    With ``on_skip``, invalid bookmarks in a browser export are left out instead of raising a
+    ``ValidationError``, and ``on_skip`` gets the ``Issue`` of each. Other formats don't
+    support that, because there the author can correct the file.
     """
     reader = reader_for(path, fmt)
+    if on_skip is not None:
+        if not isinstance(reader, HtmlReader | ChromeJsonReader):
+            msg = f"only a browser export can skip invalid bookmarks; correct {path.name} instead"
+            raise UnsupportedFormatError(msg)
+        reader = replace(reader, on_skip=on_skip)
     loader = _tree_loader(path, fmt)
     if loader is not None:
         return read_with_includes(path, loader, _tree_loader, _read_text)
