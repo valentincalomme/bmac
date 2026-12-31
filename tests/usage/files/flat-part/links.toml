@@ -1,0 +1,9 @@
+[[bookmarks]]
+title = "Pydantic"
+url = "https://docs.pydantic.dev"
+folder = "Python"
+
+[[bookmarks]]
+title = "uv"
+url = "https://docs.astral.sh/uv"
+folder = "Python/Tooling"
