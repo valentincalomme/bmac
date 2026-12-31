@@ -1,0 +1,5 @@
+title: Platform Team Bookmarks
+items:
+  - include: python.yaml
+    as_folder: true
+  - Python Package Index: https://pypi.org

@@ -2,8 +2,9 @@
 
 An entry ``{include: other.yaml}`` in any ``items`` list is replaced by the ``items`` of
 that file, which is read relative to the including file. Included files can include
-others. Cycles, missing files and invalid included files fail with the location of the
-``include`` entry.
+others. With ``as_folder: true`` next to ``include``, the file becomes one folder instead,
+named by its own title. Cycles, missing files and invalid included files fail with the
+location of the ``include`` entry.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from bmac.formats._authored import SEPARATOR, from_authored, to_authored
 from bmac.model import BookmarkFile
 
 INCLUDE = "include"
+AS_FOLDER = "as_folder"
 _ALLOWED_IN_INCLUDED = frozenset({"title", "items"})
 
 
@@ -32,7 +34,7 @@ class LoaderFor(Protocol):
 
 
 def _is_include(entry: object) -> bool:
-    return isinstance(entry, Mapping) and set(entry) == {INCLUDE}
+    return isinstance(entry, Mapping) and INCLUDE in entry and set(entry) <= {INCLUDE, AS_FOLDER}
 
 
 def _with_placeholders(items: Iterable[Any]) -> list[Any]:
@@ -53,10 +55,13 @@ class _Resolver:
         self.loader_for = loader_for
         self.read_text = read_text
 
-    def items_of(
-        self, target: Path, where: str, stack: Collection[Path]
+    def entries_of(
+        self, target: Path, where: str, stack: Collection[Path], *, as_folder: bool
     ) -> tuple[list[Any], Places]:
-        """The validated items of an included file, in the authoring shape, and their places."""
+        """What an included file adds, in the authoring shape: its items, or one folder.
+
+        Also returns the places of its items, by their position in what it adds.
+        """
         if not target.is_file():
             raise ValidationError((Issue(where, f"included file {target} does not exist"),))
         resolved = target.resolve()
@@ -84,7 +89,14 @@ class _Resolver:
             )
             raise ValidationError(located) from None
         items: list[Any] = to_authored(model)["items"]
-        return items, places
+        if not as_folder:
+            return items, places
+        if "title" not in data:
+            # The default title says nothing about this file, so it can't name a folder
+            msg = f"{target.name} needs a title to be included as a folder"
+            raise ValidationError((Issue(where, msg),))
+        inside: Places = {(0, *position): place for position, place in places.items()}
+        return [{"title": model.title, "items": items}], inside
 
     def splice(
         self,
@@ -107,8 +119,15 @@ class _Resolver:
                 name = entry[INCLUDE]
                 if not isinstance(name, str):
                     raise ValidationError((Issue(f"{here}.include", "must be a file path"),))
+                as_folder = entry.get(AS_FOLDER, False)
+                if not isinstance(as_folder, bool):
+                    raise ValidationError((Issue(f"{here}.as_folder", "must be true or false"),))
                 target = base.parent / name
-                included, inner = self.items_of(target, f"{here}.include", stack)
+                included, inner = self.entries_of(
+                    target, f"{here}.include", stack, as_folder=as_folder
+                )
+                if as_folder:
+                    places[position] = Place(here)
                 step = Include(here, target.name)
                 for (first, *rest), place in inner.items():
                     places[*folder, len(out) + first, *rest] = Place(

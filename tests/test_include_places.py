@@ -101,6 +101,19 @@ class TestTheFileWithTheProblem:
             "items[0].items[0].url: duplicate of items[0] in a.yaml"
         )
 
+    def test_a_file_that_becomes_a_folder_counts_its_own_entries(self, messages: Messages) -> None:
+        main_file = "items:\n  - include: a.yaml\n  - {include: b.yaml, as_folder: true}\n"
+        b = "title: B\nitems:\n  - B: https://b.example\n  - Again: https://one.example\n"
+        [message] = messages({"main.yaml": main_file, "a.yaml": TWO, "b.yaml": b})
+        assert message == (
+            "error: items[1].include: in b.yaml: items[1].url: duplicate of items[0] in a.yaml"
+        )
+
+    def test_the_folder_of_an_empty_file_is_where_it_is_included(self, messages: Messages) -> None:
+        main_file = "items:\n  - include: a.yaml\n  - {include: b.yaml, as_folder: true}\n"
+        files = {"main.yaml": main_file, "a.yaml": TWO, "b.yaml": "title: B\nitems: []\n"}
+        assert messages(files) == ["error: items[1]: folder 'B' is empty"]
+
 
 class TestTheMainFile:
     """The file that you build has no include to name."""
