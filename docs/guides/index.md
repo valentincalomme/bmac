@@ -12,7 +12,11 @@ Each guide answers one question. If bmac is new to you, [get started](../start/i
 
 - :lucide-folder-tree:{ .lg .middle } **[Organize a long file](organizing.md)**
 
-    Use a flat list instead of nested folders, or split the file.
+    Use a flat list instead of nested folders.
+
+- :lucide-files:{ .lg .middle } **[Use several files](several-files.md)**
+
+    Let each team keep its own file, with one folder per file if you like.
 
 </div>
 

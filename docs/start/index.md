@@ -60,6 +60,6 @@ Counting starts at 0, so `items[1].items[0]` is the first entry in the second it
 
 - **I already have bookmarks.** [Import them from your browser](../guides/importing.md).
 - **How do I share them with my team?** The [tutorial](tutorial.md) sets up a repository for it.
-- **The file gets long.** [Split it, or use a flat list](../guides/organizing.md).
+- **The file gets long.** [Use a flat list](../guides/organizing.md), or [split it into several files](../guides/several-files.md).
 - **What will an import change?** [Compare it with the last one](../guides/updating.md).
 - **Do all these links still work?** [Find dead links](../guides/dead-links.md).
