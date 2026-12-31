@@ -1,5 +1,7 @@
 # bmac
 
+![Logo of bmac: a box with code on the front, filled with coloured bookmarks](assets/logo.png){ width="180" }
+
 **Bookmarks as code.** Keep your bookmarks in a YAML file you can diff, review and share,
 validate them, and build one HTML file that Chrome, Firefox, Safari, Edge or Brave can import.
 

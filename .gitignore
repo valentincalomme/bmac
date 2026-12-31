@@ -39,6 +39,7 @@
 !/docs/
 !/docs/**/
 !/docs/**/*.md
+!/docs/assets/logo.png
 
 # The file that CI builds with the action
 !/examples/

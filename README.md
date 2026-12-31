@@ -1,5 +1,7 @@
 # bmac
 
+<img src="https://raw.githubusercontent.com/valentincalomme/bmac/main/docs/assets/logo.png" alt="Logo of bmac: a box with code on the front, filled with coloured bookmarks" width="180">
+
 [![Version](https://img.shields.io/github/v/release/valentincalomme/bmac?include_prereleases&label=version)](https://pypi.org/project/bmac/#history)
 [![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Fbmac%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/bmac/blob/main/pyproject.toml)
 [![Status](https://img.shields.io/pypi/status/bmac)](https://pypi.org/project/bmac/)

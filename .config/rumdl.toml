@@ -5,3 +5,6 @@ disable = [
     # Lines are wrapped by hand where a sentence allows it, and tables and links can't be
     "line-length",
 ]
+
+[no-inline-html]
+allowed-elements = ["img"] # Markdown can't set the size of the logo in the README
