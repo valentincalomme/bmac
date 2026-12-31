@@ -22,6 +22,8 @@ items:
 - ---
 # The rest
 -   B:   https://b.example
+-   include:   c.yaml
+    as_folder:   true
 """
 TIDY = """# Our links
 
@@ -33,6 +35,8 @@ items:
   - ---
 # The rest
   - B: https://b.example
+  - include: c.yaml
+    as_folder: true
 """
 
 

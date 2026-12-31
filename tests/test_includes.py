@@ -37,6 +37,74 @@ def test_include_splices_items_in_place(tmp_path: Path) -> None:
     )
 
 
+class TestAsFolder:
+    """With ``as_folder``, a file becomes one folder that is named by its own title."""
+
+    @pytest.mark.parametrize(
+        ("name", "text"),
+        [
+            ("top.yaml", "items:\n  - {include: python.yaml, as_folder: true}\n"),
+            ("top.toml", 'items = [{ include = "python.yaml", as_folder = true }]\n'),
+            ("top.json", '{"items": [{"include": "python.yaml", "as_folder": true}]}'),
+        ],
+    )
+    def test_the_title_of_the_file_names_the_folder(
+        self, tmp_path: Path, name: str, text: str
+    ) -> None:
+        _write(tmp_path, "python.yaml", "title: Python\nitems:\n  - Ruff: https://ruff.example\n")
+        ruff = Bookmark(title="Ruff", url="https://ruff.example")
+        assert read_file(_write(tmp_path, name, text)).items == (
+            Folder(title="Python", items=(ruff,)),
+        )
+
+    def test_files_in_files_become_folders_in_folders(self, tmp_path: Path) -> None:
+        _write(tmp_path, "c.yaml", "title: C\nitems:\n  - Leaf: https://leaf.example\n")
+        _write(tmp_path, "b.yaml", "title: B\nitems:\n  - {include: c.yaml, as_folder: true}\n")
+        top = "items:\n  - title: A\n    items:\n      - {include: b.yaml, as_folder: true}\n"
+        leaf = Bookmark(title="Leaf", url="https://leaf.example")
+        folder_c = Folder(title="C", items=(leaf,))
+        folder_b = Folder(title="B", items=(folder_c,))
+        assert read_file(_write(tmp_path, "top.yaml", top)).items == (
+            Folder(title="A", items=(folder_b,)),
+        )
+
+    def test_false_is_the_default(self, tmp_path: Path) -> None:
+        _write(tmp_path, "part.yaml", "title: Part\nitems:\n  - A: https://a.example\n")
+        plain = _write(tmp_path, "plain.yaml", "items:\n  - include: part.yaml\n")
+        false = _write(
+            tmp_path, "false.yaml", "items:\n  - {include: part.yaml, as_folder: false}\n"
+        )
+        assert read_file(false) == read_file(plain)
+
+    @pytest.mark.parametrize(
+        ("entry", "problem"),
+        [
+            pytest.param(
+                "{include: part.yaml, as_folder: true}",
+                "items[0].include: part.yaml needs a title",
+                id="a file without a title, as the default title would be a confusing name",
+            ),
+            pytest.param(
+                "{include: part.yaml, as_folder: 'yes'}",
+                "items[0].as_folder: must be true or false",
+                id="text instead of true",
+            ),
+            pytest.param("{as_folder: true}", "items[0]: expected url", id="no include"),
+            pytest.param(
+                "{title: A, url: 'https://a.example', as_folder: true}",
+                "items[0].as_folder: Extra inputs",
+                id="on a bookmark",
+            ),
+        ],
+    )
+    def test_it_refuses(self, tmp_path: Path, entry: str, problem: str) -> None:
+        _write(tmp_path, "part.yaml", "items:\n  - A: https://a.example\n")
+        source = _write(tmp_path, "top.yaml", f"items:\n  - {entry}\n")
+        with pytest.raises(ValidationError) as caught:
+            read_file(source)
+        assert problem in str(caught.value)
+
+
 def test_nested_includes_are_relative_to_each_file(tmp_path: Path) -> None:
     _write(tmp_path, "a/b/leaf.yaml", "items:\n  - Leaf: https://leaf.example\n")
     _write(tmp_path, "a/middle.yaml", "items:\n  - include: b/leaf.yaml\n")
