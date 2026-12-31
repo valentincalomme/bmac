@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+import bmac
+
 
 def test_read_check_and_build(workdir: Path) -> None:
     # --8<-- [start:build]
@@ -103,3 +105,87 @@ def test_handle_invalid_files(workdir: Path, capsys: pytest.CaptureFixture[str])
             print(f"{issue.path}: {issue.message}")
     # --8<-- [end:errors]
     assert "items[0].url: URL 'docs.example.org' has no scheme" in (capsys.readouterr().out)
+
+
+def test_skip_what_a_browser_exported_wrongly(
+    workdir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # --8<-- [start:skip]
+    from pathlib import Path
+
+    from bmac import Issue, read_file
+
+    skipped: list[Issue] = []
+    bookmarks = read_file(Path("untidy-export.html"), on_skip=skipped.append)
+    print(f"{len(bookmarks.items)} kept, {len(skipped)} skipped")
+    # --8<-- [end:skip]
+    assert capsys.readouterr().out == "1 kept, 1 skipped\n"
+
+
+def test_compare_two_collections(workdir: Path) -> None:
+    # --8<-- [start:diff]
+    from pathlib import Path
+
+    from bmac import ChangeKind, diff, read_file
+
+    old = read_file(Path("last-import.html"))
+    new = read_file(Path("bookmarks.yaml"))
+    added = [change.title for change in diff(old, new) if change.kind is ChangeKind.ADDED]
+    # --8<-- [end:diff]
+    assert added == ["Python Package Index"]
+
+
+def test_build_everything_in_one_folder(workdir: Path) -> None:
+    # --8<-- [start:folder]
+    from pathlib import Path
+
+    from bmac import read_file, wrap_in_folder, write_file
+
+    bookmarks = read_file(Path("bookmarks.yaml"))
+    write_file(wrap_in_folder(bookmarks, "Team"), Path("bookmarks.html"))
+    # --8<-- [end:folder]
+    [team] = read_file(Path("bookmarks.html")).items
+    assert isinstance(team, bmac.Folder)
+    assert team.title == "Team"
+
+
+def test_convert_text_without_a_file() -> None:
+    # --8<-- [start:text]
+    from bmac import JsonFormat, YamlFormat
+
+    bookmarks = YamlFormat().read("items: [{uv: https://docs.astral.sh/uv}]")
+    json_text = JsonFormat(icons=False, dates=False).write(bookmarks)
+    # --8<-- [end:text]
+    assert JsonFormat().read(json_text) == bookmarks
+
+
+def test_format_yaml_text() -> None:
+    # --8<-- [start:format]
+    from bmac import format_yaml
+
+    text = format_yaml("items:\n    - Docs:   https://Example.org\n", urls=True)
+    # --8<-- [end:format]
+    assert text == "items:\n  - Docs: https://example.org/\n"
+
+
+def test_name_the_format_of_a_file(workdir: Path) -> None:
+    # --8<-- [start:chrome]
+    from pathlib import Path
+
+    from bmac import read_file
+
+    bookmarks = read_file(Path("Bookmarks"), "chrome-json")
+    # --8<-- [end:chrome]
+    assert bookmarks.items
+
+
+def test_check_links(workdir: Path) -> None:
+    (workdir / "lychee.toml").write_text("offline = true\n", encoding="utf-8")
+    # --8<-- [start:links]
+    from pathlib import Path
+
+    from bmac import check_links
+
+    exit_code = check_links([Path("bookmarks.yaml")])  # 0 if every link answers
+    # --8<-- [end:links]
+    assert exit_code == 0
