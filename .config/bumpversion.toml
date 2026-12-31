@@ -35,6 +35,11 @@ search = "v{current_version}"
 replace = "v{new_version}"
 
 [[tool.bumpversion.files]]
+filename = "../tests/usage/files/urls-hook.yaml"
+search = "v{current_version}"
+replace = "v{new_version}"
+
+[[tool.bumpversion.files]]
 filename = "../tests/usage/files/workflow.yml"
 search = "v{current_version}"
 replace = "v{new_version}"

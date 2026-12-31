@@ -10,8 +10,9 @@ from io import StringIO
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from bmac._urls import normalize_url
 from bmac.errors import FormatError, UnsupportedFormatError
-from bmac.formats._authored import SEPARATOR
+from bmac.formats._authored import SEPARATOR, is_shorthand
 from bmac.formats._yaml import WIDTH, YamlFormat
 
 if TYPE_CHECKING:
@@ -52,8 +53,26 @@ def _replace_separators(node: object, name: str) -> None:
             _replace_separators(value, name)
 
 
-def format_yaml(text: str) -> str:
+def _normalize_urls(entries: object) -> None:
+    """Rewrite the URL of each bookmark in a list, and in the folders in it."""
+    if not isinstance(entries, list):
+        return
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        _normalize_urls(entry.get("items"))
+        key = next(iter(entry)) if is_shorthand(entry) else "url"
+        url = entry.get(key)
+        if isinstance(url, str) and (normal := normalize_url(url)) != url:
+            # The type of the text holds its quotes
+            entry[key] = type(url)(normal)
+
+
+def format_yaml(text: str, *, urls: bool = False) -> str:
     """Rewrite YAML with the same indentation and spacing everywhere, and keep the comments.
+
+    With ``urls``, also write each URL as a browser would, such as ``https://example.org/`` for
+    ``https://Example.org:443``.
 
     Raises ``FormatError`` if the text isn't YAML, or if the result would mean something else.
     """
@@ -64,6 +83,11 @@ def format_yaml(text: str) -> str:
     name = "separator"
     while name in text:
         name += "_"
+    if urls:
+        for content in (before, data):
+            if isinstance(content, dict):
+                _normalize_urls(content.get("items"))
+                _normalize_urls(content.get("bookmarks"))
     _replace_separators(data, name)
     stream = StringIO()
     yaml.dump(data, stream)

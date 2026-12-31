@@ -76,6 +76,50 @@ def test_the_meaning_never_changes(items: list[dict[str, str]]) -> None:
     assert format_yaml(once) == once
 
 
+def test_urls_get_one_spelling_everywhere_when_asked() -> None:
+    text = """items:
+  - A: https://A.example # first
+  - title: Folder
+    url_note: https://A.example
+    items:
+      - title: https://A.example
+        url: 'HTTPS://b.example:443/x/../y?q=A'
+        description: See https://A.example
+      - ---
+      - 2024: https://C.example
+  - include: Parts/B.yaml
+  - Mail: mailto:Me@A.example
+"""
+    assert (
+        format_yaml(text, urls=True)
+        == """items:
+  - A: https://a.example/ # first
+  - title: Folder
+    url_note: https://A.example
+    items:
+      - title: https://A.example
+        url: 'https://b.example/y?q=A'
+        description: See https://A.example
+      - ---
+      - 2024: https://c.example/
+  - include: Parts/B.yaml
+  - Mail: mailto:Me@A.example
+"""
+    )
+    assert format_yaml(text) == text
+
+
+def test_urls_in_a_flat_list_get_one_spelling_too() -> None:
+    text = "bookmarks:\n  - {title: A, url: 'https://A.example', folder: X}\n"
+    assert format_yaml(text, urls=True) == text.replace("https://A.example", "https://a.example/")
+
+
+@pytest.mark.parametrize("text", ["  - https://A.example\n", "items: https://A.example\n"])
+def test_what_is_not_a_bookmark_file_keeps_its_urls(text: str) -> None:
+    """Saying what is wrong with it is up to ``bmac validate``."""
+    assert format_yaml(text, urls=True) == text
+
+
 def test_stops_when_the_result_would_mean_something_else(monkeypatch: pytest.MonkeyPatch) -> None:
     """No file is known for which this happens. It would replace what someone wrote by hand."""
     monkeypatch.setattr(_format, "_replace_separators", lambda data, _name: data.clear())
@@ -113,6 +157,16 @@ def test_check_only_says_what_would_change(
     assert main(["fmt", "--check", str(source)]) == 1
     assert f"{source} would change" in capsys.readouterr().err
     assert source.read_text(encoding="utf-8") == MESSY
+
+
+def test_check_names_the_option_that_makes_the_change(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = tmp_path / "links.yml"
+    source.write_text("items:\n  - A: https://A.example\n", encoding="utf-8")
+    assert main(["fmt", "--check", str(source)]) == 0
+    assert main(["fmt", "--check", "--urls", str(source)]) == 1
+    assert f"run: bmac fmt --urls {source}" in capsys.readouterr().err
 
 
 def test_a_broken_file_stops_everything(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

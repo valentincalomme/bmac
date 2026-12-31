@@ -26,7 +26,8 @@ _TAGS = frozenset({"bookmark", "folder", "separator"})
 _FIELDS = frozenset(Bookmark.model_fields) | frozenset(Folder.model_fields)
 
 
-def _is_shorthand(entry: Mapping[Any, Any]) -> bool:
+def is_shorthand(entry: Mapping[Any, Any]) -> bool:
+    """Whether an entry is a bookmark written as ``Title: url``."""
     if len(entry) != 1:
         return False
     ((key, value),) = entry.items()
@@ -57,7 +58,7 @@ def _normalize_mapping(
         return {"type": "bookmark", **entry}
     if has_items:
         return _with_items({"type": "folder", **entry}, path, issues)
-    if _is_shorthand(entry):
+    if is_shorthand(entry):
         ((title, url),) = entry.items()
         return {"type": "bookmark", "title": str(title), "url": url}
     issues.append(Issue(path, "expected url (bookmark), items (folder) or 'Title: url'"))
@@ -134,7 +135,7 @@ def _put(out: MutableMapping[str, Any], key: str, value: object, default: object
 
 
 def _bookmark(item: Bookmark, *, icons: bool, dates: bool) -> object:
-    if item == Bookmark(title=item.title, url=item.url) and _is_shorthand({item.title: item.url}):
+    if item == Bookmark(title=item.title, url=item.url) and is_shorthand({item.title: item.url}):
         return {item.title: item.url}
     out: dict[str, Any] = {"title": item.title, "url": item.url}
     _put(out, "tags", item.tags, ())
@@ -188,4 +189,4 @@ def to_authored(model: BookmarkFile, *, icons: bool = True, dates: bool = True) 
     return out
 
 
-__all__ = ["SEPARATOR", "from_authored", "to_authored"]
+__all__ = ["SEPARATOR", "from_authored", "is_shorthand", "to_authored"]

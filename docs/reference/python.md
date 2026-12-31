@@ -58,6 +58,6 @@ Reading raises `ValidationError` with every problem found, each with its path:
 | `check` | Collection-wide rules; returns `Issue`s with a path, message and `Severity` |
 | `check_links` | Run lychee on the bookmarks in files; returns its exit code (needs `bmac[links]`) |
 | `diff` | Compare two collections by URL; returns `Change`s with a `ChangeKind` |
-| `format_yaml` | Rewrites YAML text in one fixed layout, with its comments (needs `bmac[fmt]`) |
+| `format_yaml` | Rewrites YAML text in one fixed layout, with its comments, and with `urls=True` also each URL as a browser writes it (needs `bmac[fmt]`) |
 | `wrap_in_folder` | Put every top-level item in one folder |
 | `BmacError`, `FormatError`, `ValidationError`, `UnsupportedFormatError`, `MissingToolError` | Errors |

@@ -73,3 +73,11 @@ def test_a_bookmark_file_can_have_any_name(workdir: Path) -> None:
     (workdir / "bookmarks.yaml").rename("team-links.yml")
     assert main(["build", *hook["args"], "team-links.yml", "-o", "team-links.html"]) == 0
     assert "<H3>Team</H3>" in (workdir / "team-links.html").read_text(encoding="utf-8")
+
+
+def test_the_hook_for_urls_has_options_that_exist(workdir: Path) -> None:
+    [repo] = _load(FILES / "urls-hook.yaml")["repos"]
+    [hook] = repo["hooks"]
+    [offered] = [h for h in _load(ROOT / ".pre-commit-hooks.yaml") if h["id"] == hook["id"]]
+    [_, *command] = offered["entry"].split()
+    assert main([*command, *hook["args"], str(workdir / "bookmarks.yaml")]) == 0
