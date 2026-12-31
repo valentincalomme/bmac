@@ -20,7 +20,7 @@ Checks bookmark files, and writes nothing.
 
 ## build
 
-Checks bookmark files, and writes the HTML. A file that is already up to date isn't touched. Several bookmark files each get an output of their own, unless you [merge them](../guides/organizing.md#merge-files-without-a-main-file).
+Checks bookmark files, and writes the HTML. A file that is already up to date isn't touched. Several bookmark files each get an output of their own, unless you [merge them](../guides/several-files.md#merge-files-without-a-main-file).
 
 ```sh
 --8<-- "tests/usage/files/commands.sh:build"

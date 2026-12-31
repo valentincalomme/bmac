@@ -88,7 +88,8 @@ In GitHub Actions, this fails when someone changed the source without building i
 
 ## Features
 
-- Write bookmarks in YAML, TOML or JSON, nested or as a flat list, and split them over several files.
+- Write bookmarks in YAML, TOML or JSON, nested or as a flat list.
+- [Use several files](https://valentincalomme.github.io/bmac/guides/several-files/): include one in another, make a folder of each, or merge them.
 - `bmac build` writes the HTML. The same source always gives the same file.
 - `bmac check` fails when the HTML is missing or out of date.
 - `bmac validate` finds duplicates, empty folders, unknown keys and unusable URLs, and says where each one is.

@@ -68,4 +68,5 @@ Import the HTML in your browser. Browsers never merge an import with the bookmar
 ## Where next
 
 - [Write bookmarks](../guides/writing.md) explains tags, descriptions and settings.
+- [Use several files](../guides/several-files.md) lets each team keep its own part.
 - [Use hooks and CI](../guides/automate.md) has the other hooks, and other file names.

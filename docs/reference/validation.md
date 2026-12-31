@@ -42,4 +42,4 @@ $ bmac validate invalid.yaml
 --8<-- "tests/usage/files/invalid.txt"
 ```
 
-Each message names the file, says whether it is an error or a warning, and then gives the place. Counting starts at 0, so `items[1].items[0].url` is the URL of the first entry in the second item at the top level. If the file includes others, the message also [names the file with the mistake](../guides/organizing.md#find-a-mistake-in-an-included-file).
+Each message names the file, says whether it is an error or a warning, and then gives the place. Counting starts at 0, so `items[1].items[0].url` is the URL of the first entry in the second item at the top level. If the file includes others, the message also [names the file with the mistake](../guides/several-files.md#find-a-mistake-in-an-included-file).

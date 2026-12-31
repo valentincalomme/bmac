@@ -7,7 +7,7 @@ uv tool install 'bmac[links]'
 --8<-- "tests/usage/files/commands.sh:links"
 ```
 
-bmac first checks the file itself, and then gives your bookmarks to [lychee](https://lychee.cli.rs), including those in [files that you include](organizing.md#split-it-into-several-files). You see the output of lychee, and get its exit code. It isn't 0 when a link is dead.
+bmac first checks the file itself, and then gives your bookmarks to [lychee](https://lychee.cli.rs), including those in [files that you include](several-files.md). You see the output of lychee, and get its exit code. It isn't 0 when a link is dead.
 
 lychee lists the URLs that failed, with the reason. Search for the URL in your file to find the bookmark.
 
