@@ -14,7 +14,7 @@ Checks bookmark files, and writes nothing.
 
 ## build
 
-Checks bookmark files, and writes the HTML. A file that is already up to date isn't touched.
+Checks bookmark files, and writes the HTML. A file that is already up to date isn't touched. With several bookmark files, each needs an output of its own.
 
 ```sh
 --8<-- "tests/usage/files/commands.sh:build"
