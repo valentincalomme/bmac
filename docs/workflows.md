@@ -39,7 +39,3 @@ names and `args:` for options, for example `args: ["--root", "Team"]`. If a sour
 | `output` | | Output file, for one source |
 | `root` | | Wrap everything in one folder |
 | `dry-run` | `false` | With `build`, write nothing |
-
-!!! info
-    Other repositories can only use the hooks and the action once this repository is public
-    and has a release tag such as `v0.1.0`.

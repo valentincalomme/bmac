@@ -11,7 +11,7 @@ Works on Python 3.11 to 3.15. Documentation: <https://valentincalomme.github.io/
 ## Quickstart
 
 ```sh
-uv tool install git+https://github.com/valentincalomme/bmac   # until it is on PyPI
+uv tool install bmac                 # or: pipx install bmac
 bmac validate bookmarks.yaml
 bmac build bookmarks.yaml            # writes bookmarks.html next to it
 bmac build bookmarks.yaml -o dist/bookmarks.html --root "Team Bookmarks"
@@ -42,8 +42,7 @@ Then import the HTML file from your browser's bookmark manager.
 ## Use it in a repository
 
 Keep `bookmarks.yaml` (and, if you like, the built `bookmarks.html`) in a repository and let
-hooks or CI keep them honest. These need this repository to be public, or reachable by
-the runner.
+hooks or CI keep them honest.
 
 ### prek or pre-commit
 

@@ -21,8 +21,8 @@ bmac checks it and produces the HTML.
 ## Install
 
 ```sh
-uv tool install git+https://github.com/valentincalomme/bmac
-# or: pipx install git+https://github.com/valentincalomme/bmac
+uv tool install bmac
+# or: pipx install bmac
 ```
 
 bmac runs on Python 3.11 to 3.15. Optional extras: `bmac[toml]` to write TOML,
