@@ -1,7 +1,6 @@
-# Python API
+# Use it from Python
 
-Everything the command line does is available from Python. The models are immutable
-[Pydantic](https://docs.pydantic.dev) models, and every format reads into and writes from them.
+Everything the command line does is available from Python. The models are immutable [Pydantic](https://docs.pydantic.dev) models, and every format reads into and writes from them.
 
 ## Validate and build a file
 

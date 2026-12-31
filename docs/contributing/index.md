@@ -2,14 +2,11 @@
 
 ## Report a problem or suggest something
 
-[Open an issue](https://github.com/valentincalomme/bmac/issues/new). For a problem, add the command,
-what you expected, and a small bookmark file that shows it. For something that puts people at risk,
-follow the [security policy](https://github.com/valentincalomme/bmac/security/policy) instead.
+[Open an issue](https://github.com/valentincalomme/bmac/issues/new). For a problem, add the command, what you expected, and a small bookmark file that shows it. For something that puts people at risk, follow the [security policy](https://github.com/valentincalomme/bmac/security/policy) instead.
 
 ## Set up the project
 
-You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems).
-[mise](https://mise.jdx.dev/getting-started.html) installs both, with the versions that CI uses:
+You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems). [mise](https://mise.jdx.dev/getting-started.html) installs both, with the versions that CI uses:
 
 ```sh
 mise trust && mise install
@@ -41,21 +38,16 @@ just check     # runs the linters, type checker and tests
 | `tests/usage` | The examples that this site shows |
 | `.config` | The settings of each tool. `pyproject.toml` only describes the package |
 
-To add a format, write a reader or writer with the methods in `formats/_protocols.py`, and add its
-extension to `_files.py`. The property tests in `tests/test_roundtrip.py` show what it has to keep.
+To add a format, write a reader or writer with the methods in `formats/_protocols.py`, and add its extension to `_files.py`. The property tests in `tests/test_roundtrip.py` show what it has to keep.
 
 ## Write tests and documentation
 
 - Name a test after what bmac should do, so that a failure explains itself.
-- The tests have to cover every line and branch, or `just test` fails. If no test can reach a line,
-  remove it.
-- If you find a bug that you can't fix now, add a test for it and mark it with
-  `@pytest.mark.xfail(raises=AssertionError, reason="..., see #12")`. Remove the mark with the fix.
-- Examples in the documentation come from `tests/usage`, so that they always work. Add a new one
-  there, and include it in the page.
+- The tests have to cover every line and branch, or `just test` fails. If no test can reach a line, remove it.
+- If you find a bug that you can't fix now, add a test for it and mark it with `@pytest.mark.xfail(raises=AssertionError, reason="..., see #12")`. Remove the mark with the fix.
+- Examples in the documentation come from `tests/usage`, so that they always work. Add a new one there, and include it in the page. The tests also run each `console` block of a page that starts with `$ bmac`, from top to bottom, and compare the output.
 - If a linter is wrong about a line, say why in a comment above it, and name the rule.
 
 ## Open a pull request
 
-[Commits and pull requests](pull-requests.md) has the format for titles, commits and the changelog.
-Read the [design decisions](decisions.md) first if you change how bmac behaves.
+[Commits and pull requests](pull-requests.md) has the format for titles, commits and the changelog. Read the [design decisions](decisions.md) first if you change how bmac behaves.

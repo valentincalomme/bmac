@@ -1,0 +1,7 @@
+title: Bookmarks
+items:
+- title: Bookmarks bar
+  toolbar: true
+  items:
+  - title: Python
+    url: https://www.python.org/

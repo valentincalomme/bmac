@@ -1,0 +1,28 @@
+# Validation
+
+`build`, `check` and `validate` refuse a file with errors. They print a warning, and carry on.
+
+## Rules
+
+| Rule | Result |
+| --- | --- |
+| Unknown key, missing `title` or `url`, or a value of the wrong type | Error |
+| URL without a scheme, such as `docs.example.org` | Error |
+| URL with a scheme besides http, https, ftp, file, mailto, about and those in `allow_schemes` | Error |
+| `javascript:` URL | Warning |
+| URL that appears twice | Error, or a warning with `allow_duplicates: true` |
+| Empty folder | Error |
+| More than one folder with `toolbar: true`, or one inside another folder | Error |
+
+## Read a message
+
+```yaml title="invalid.yaml"
+--8<-- "tests/usage/files/invalid.yaml"
+```
+
+```console
+$ bmac validate invalid.yaml
+--8<-- "tests/usage/files/invalid.txt"
+```
+
+Each message starts with the place of the problem. Counting starts at 0, so `items[1].items[0].url` is the URL of the first entry in the second item at the top level.

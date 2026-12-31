@@ -43,6 +43,7 @@
 !/docs/
 !/docs/**/
 !/docs/**/*.md
+!/docs/assets/extra.css
 !/docs/assets/logo.png
 
 # The file that CI builds with the action

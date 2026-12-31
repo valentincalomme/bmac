@@ -1,0 +1,27 @@
+# Update your browser
+
+Browsers never merge an import with the bookmarks you have. They add it next to them. So updating means deleting the earlier import, and importing the new file.
+
+## See what will change
+
+Keep the HTML that you imported last, and compare it with your bookmarks:
+
+```console
+$ bmac diff last-import.html bookmarks.yaml
+--8<-- "tests/usage/files/diff.txt"
+```
+
+A `+` is new, a `-` is gone, and a `~` has another title or folder. Bookmarks are matched by their URL, so changing only the order doesn't count.
+
+The exit code is 1 when something changed, so a script can use it too.
+
+## Replace everything in one step
+
+By default, a build has the folders that you wrote and no others. Deleting an earlier import then takes a step for each of them. Put everything in one folder instead:
+
+```console
+$ bmac build bookmarks.yaml --root "Team"
+wrote bookmarks.html
+```
+
+Now you delete one folder, "Team", and import the file again. To do this in every build, add `root: Team` to the bookmark file.
