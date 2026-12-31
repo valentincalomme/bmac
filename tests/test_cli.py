@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 from pathlib import Path
 
 import pytest
@@ -106,6 +107,37 @@ def test_check_reports_missing_stale_and_current(
     _write(tmp_path, "items:\n  - B: https://b.example\n")
     assert main(["check", str(source)]) == 1
     assert "out of date; run: bmac build" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("options", "command"),
+    [
+        pytest.param([], "bookmarks.yaml", id="no options"),
+        pytest.param(["-o", "a.html"], "bookmarks.yaml --output a.html", id="output"),
+        pytest.param(["--root", "Our links"], "bookmarks.yaml --root 'Our links'", id="root"),
+        pytest.param(
+            ["--merge", "-o", "a.html", "--root", "Team"],
+            "--merge bookmarks.yaml --output a.html --root Team",
+            id="merged",
+        ),
+    ],
+)
+def test_the_command_that_check_suggests_works(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    options: list[str],
+    command: str,
+) -> None:
+    """Without the same options, it would write another file and check would still fail."""
+    monkeypatch.chdir(tmp_path)
+    _write(tmp_path, "items:\n  - A: https://a.example\n")
+    check = ["check", "bookmarks.yaml", *options]
+    assert main(check) == 1
+    suggested = shlex.split(capsys.readouterr().err.strip().partition("run: ")[2])
+    assert suggested == shlex.split(f"bmac build {command}")
+    assert main(suggested[1:]) == 0
+    assert main(check) == 0
 
 
 def test_build_leaves_a_current_file_untouched(
