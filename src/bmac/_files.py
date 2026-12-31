@@ -76,7 +76,8 @@ def writer_for(path: Path, *, icons: bool = True, dates: bool = True) -> Writer:
     return YamlFormat(icons=icons, dates=dates)
 
 
-def _read_text(path: Path) -> str:
+def read_text(path: Path) -> str:
+    """The text of a file, or a ``FormatError`` if it isn't UTF-8."""
     try:
         return path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
@@ -111,8 +112,8 @@ def read_file(path: Path, fmt: str | None = None, *, on_skip: OnSkip | None = No
         reader = replace(reader, on_skip=on_skip)
     loader = _tree_loader(path, fmt)
     if loader is not None:
-        return read_with_includes(path, loader, _tree_loader, _read_text)
-    return reader.read(_read_text(path))
+        return read_with_includes(path, loader, _tree_loader, read_text)
+    return reader.read(read_text(path))
 
 
 def write_file(model: BookmarkFile, path: Path, *, icons: bool = True, dates: bool = True) -> None:

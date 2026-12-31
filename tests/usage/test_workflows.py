@@ -39,7 +39,9 @@ def test_workflow_example_uses_real_action_inputs() -> None:
 def test_hooks_only_run_on_bookmark_files_by_default(hook: dict[str, Any]) -> None:
     """A repository has other YAML and TOML files too, which bmac would refuse."""
     names = ["bookmarks.yaml", "bookmarks.yml", "team/bookmarks.toml", "pyproject.toml", "ci.yml"]
-    assert [name for name in names if re.search(hook["files"], name)] == names[:3]
+    # Only YAML has a layout of its own that bmac takes care of
+    expected = names[:2] if hook["id"] == "bmac-fmt" else names[:3]
+    assert [name for name in names if re.search(hook["files"], name)] == expected
 
 
 def test_a_bookmark_file_can_have_any_name(workdir: Path) -> None:

@@ -69,6 +69,20 @@ $ bmac diff last-import.html bookmarks.yaml
 
 [Update your browser](../guides/updating.md) explains the output.
 
+## fmt
+
+Rewrites YAML files in one fixed layout, so that a diff only shows real changes. Comments, quotes and the order of everything stay as they are. It needs `bmac[fmt]`.
+
+```sh
+--8<-- "tests/usage/files/commands.sh:fmt"
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--check` | Fail if a file would change, and write nothing |
+
+There are good general formatters for TOML and JSON, so this is only for YAML.
+
 ## links
 
 Checks that every URL still answers. The output and the exit code are those of lychee, which needs `bmac[links]`.

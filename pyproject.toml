@@ -29,6 +29,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+fmt = ["ruamel.yaml>=0.18"]
 links = ["lychee-bin>=0.24.2"]
 toml = ["tomli-w>=1.0"]
 
@@ -71,6 +72,7 @@ test = [
     "lychee-bin>=0.24.2",
     "pytest>=9.0",
     "pytest-cov>=7.0",
+    "ruamel.yaml>=0.18",
     "tomli-w>=1.0",
 ]
 

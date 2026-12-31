@@ -17,7 +17,11 @@ These are the choices that shape bmac, with their reasons and their price. If yo
 
 ### PyYAML reads the YAML
 
-*Decided.* It is the library that most projects already have. The price is that it drops comments, so bmac can't rewrite a YAML file without losing them.
+*Decided.* It is the library that most projects already have. The price is that it drops comments, so `bmac fmt` needs another library.
+
+### ruamel.yaml formats the YAML
+
+*Working choice.* It keeps comments and quotes. Only `bmac fmt` needs it, so it is an extra, `bmac[fmt]`. The two libraries follow different versions of YAML, so `bmac fmt` reads its result again with PyYAML, and leaves the file alone if anything but the layout changed.
 
 ## The output
 

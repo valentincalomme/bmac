@@ -16,13 +16,21 @@ from bmac import (
     check,
     check_links,
     diff,
+    format_yaml,
     read_file,
     wrap_in_folder,
     write_file,
 )
 from bmac._build import Status, Target, plan_build, refuse_shared_outputs
-from bmac._files import INPUT_FORMATS
-from bmac.errors import FormatError, OnSkip, OutputError, ValidationError
+from bmac._files import INPUT_FORMATS, read_text
+from bmac._format import is_yaml
+from bmac.errors import (
+    FormatError,
+    OnSkip,
+    OutputError,
+    UnsupportedFormatError,
+    ValidationError,
+)
 from bmac.model import BookmarkFile, Folder
 
 
@@ -81,6 +89,14 @@ def _parser() -> argparse.ArgumentParser:
     compare.add_argument("source", type=Path, help="current source, e.g. bookmarks.yaml")
     compare.add_argument(
         "--root", metavar="TITLE", help="wrap the source in one folder first, as build does"
+    )
+
+    fmt = commands.add_parser(
+        "fmt", help="rewrite YAML sources in a fixed layout (needs the fmt extra)"
+    )
+    fmt.add_argument("sources", nargs="+", type=Path, metavar="SOURCE")
+    fmt.add_argument(
+        "--check", action="store_true", help="fail if a file would change, write nothing"
     )
 
     validate = commands.add_parser("validate", help="check source files without building")
@@ -237,6 +253,33 @@ def _diff(args: argparse.Namespace) -> int:
     return 1 if changes else 0
 
 
+def _fmt(args: argparse.Namespace) -> int:
+    results: list[tuple[Path, str, str]] = []
+    failed = False
+    for source in args.sources:
+        if not is_yaml(source):
+            msg = f"{source} is not YAML; use a general formatter for TOML and JSON"
+            raise UnsupportedFormatError(msg)
+        try:
+            text = read_text(source)
+            results.append((source, text, format_yaml(text)))
+        except FormatError as exc:
+            print(f"{source}: error: {exc}", file=sys.stderr)
+            failed = True
+    if failed:
+        return 1
+    changed = [(source, new) for source, old, new in results if new != old]
+    for source, new in changed:
+        if args.check:
+            print(f"{source} would change; run: bmac fmt {source}", file=sys.stderr)
+        else:
+            source.write_text(new, encoding="utf-8", newline="\n")
+            print(f"formatted {source}")
+    if not changed:
+        print("nothing to format")
+    return 1 if args.check and changed else 0
+
+
 def _validate(args: argparse.Namespace) -> int:
     invalid = [source for source in args.sources if _load_checked(source) is None]
     for source in args.sources:
@@ -250,6 +293,7 @@ _HANDLERS: dict[str, Callable[[argparse.Namespace], int]] = {
     "check": _check,
     "convert": _convert,
     "diff": _diff,
+    "fmt": _fmt,
     "links": _links,
     "validate": _validate,
 }
