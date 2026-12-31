@@ -11,11 +11,9 @@ from bmac.formats._authored import from_authored, to_authored
 from bmac.model import BookmarkFile
 
 
-def _encode(value: object) -> str:
-    if isinstance(value, datetime):
-        return value.isoformat()
-    msg = f"cannot encode {type(value).__name__} as JSON"
-    raise TypeError(msg)
+def _encode(value: datetime) -> str:
+    """Write a date, the only value in the authoring tree that JSON has no type for."""
+    return value.isoformat()
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +28,8 @@ class JsonFormat:
         try:
             data = json.loads(text)
         except json.JSONDecodeError as exc:
-            raise FormatError(f"invalid JSON: {exc}") from None
+            msg = f"invalid JSON: {exc}"
+            raise FormatError(msg) from None
         return data
 
     def read(self, text: str) -> BookmarkFile:

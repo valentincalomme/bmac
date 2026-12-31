@@ -13,6 +13,7 @@ The reader is lenient about structure and strict only about what the model requi
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -27,7 +28,8 @@ _Attrs = dict[str, str]
 
 
 def _parse_date(raw: str | None) -> datetime | None:
-    """Read a Unix timestamp. Values too large for seconds are taken as ms or µs."""
+    """Read a Unix timestamp. Values too large for seconds are taken as smaller units."""
+    # Browsers disagree on the unit: some write milliseconds or microseconds.
     if not raw or not raw.strip().lstrip("-").isdigit():
         return None
     value = int(raw)
@@ -125,7 +127,7 @@ class _Parser(HTMLParser):
             if self.last is not None:
                 self.last.description = text.strip() or None
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+    def handle_starttag(self, tag: str, attrs: Iterable[tuple[str, str | None]]) -> None:
         self._end_description()
         upper = {name.upper(): value or "" for name, value in attrs}
         if tag == "h1":
@@ -156,7 +158,7 @@ class _Parser(HTMLParser):
         # A <DL> with no folder before it is treated as part of the current folder.
         self.announced = self.last = None
 
-    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+    def handle_startendtag(self, tag: str, attrs: Iterable[tuple[str, str | None]]) -> None:
         self.handle_starttag(tag, attrs)
 
     def handle_endtag(self, tag: str) -> None:
@@ -186,10 +188,13 @@ class HtmlReader:
         try:
             parser.feed(text)
             parser.close()
-        except AssertionError as exc:  # html.parser signals some malformed input this way
-            raise FormatError(f"invalid bookmark HTML: {exc}") from None
+        except AssertionError as exc:
+            # Python versions before the fixes of 2025 raise this for some malformed input
+            msg = f"invalid bookmark HTML: {exc}"
+            raise FormatError(msg) from None
         if not parser.opened_root:
-            raise FormatError("no bookmark list (<DL>) found; is this a bookmark export?")
+            msg = "no bookmark list (<DL>) found; is this a bookmark export?"
+            raise FormatError(msg)
         items = tuple(_build(item, f"items[{i}]") for i, item in enumerate(parser.root.items))
         title = "Bookmarks" if parser.title is None else parser.title
         return BookmarkFile(title=title, items=items)

@@ -18,14 +18,14 @@ def _write(tmp_path: Path, text: str, name: str = "bookmarks.yaml") -> Path:
 def test_build_writes_html_next_to_the_source(tmp_path: Path) -> None:
     source = _write(tmp_path, "items:\n  - A: https://a.example\n")
     assert main(["build", str(source)]) == 0
-    assert 'HREF="https://a.example"' in (tmp_path / "bookmarks.html").read_text()
+    assert 'HREF="https://a.example"' in (tmp_path / "bookmarks.html").read_text(encoding="utf-8")
 
 
 def test_build_with_output_and_root(tmp_path: Path) -> None:
     source = _write(tmp_path, "items:\n  - A: https://a.example\n")
     output = tmp_path / "out" / "b.html"
     assert main(["build", str(source), "-o", str(output), "--root", "Team"]) == 0
-    assert "<H3>Team</H3>" in output.read_text()
+    assert "<H3>Team</H3>" in output.read_text(encoding="utf-8")
 
 
 def test_build_fails_on_errors_and_writes_nothing(
@@ -76,9 +76,9 @@ def test_output_argument_wins_over_the_setting(tmp_path: Path) -> None:
 def test_root_setting_wraps_and_argument_wins(tmp_path: Path) -> None:
     source = _write(tmp_path, "root: From file\nitems:\n  - A: https://a.example\n")
     assert main(["build", str(source)]) == 0
-    assert "<H3>From file</H3>" in (tmp_path / "bookmarks.html").read_text()
+    assert "<H3>From file</H3>" in (tmp_path / "bookmarks.html").read_text(encoding="utf-8")
     assert main(["build", str(source), "--root", "From flag"]) == 0
-    assert "<H3>From flag</H3>" in (tmp_path / "bookmarks.html").read_text()
+    assert "<H3>From flag</H3>" in (tmp_path / "bookmarks.html").read_text(encoding="utf-8")
 
 
 def test_dry_run_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -139,7 +139,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 def test_convert_export_to_yaml_and_build_back(tmp_path: Path) -> None:
     source = tmp_path / "bookmarks.yaml"
     assert main(["convert", str(FIXTURES / "chrome.html"), str(source)]) == 0
-    text = source.read_text()
+    text = source.read_text(encoding="utf-8")
     assert "Bookmarks bar" in text
     assert "data:image" not in text  # icons dropped by default
     assert "add_date" in text
@@ -150,7 +150,7 @@ def test_convert_flags(tmp_path: Path) -> None:
     out = tmp_path / "b.json"
     args = ["convert", str(FIXTURES / "chrome.html"), str(out), "--keep-icons", "--strip-dates"]
     assert main(args) == 0
-    text = out.read_text()
+    text = out.read_text(encoding="utf-8")
     assert "data:image" in text
     assert "add_date" not in text
 
@@ -166,14 +166,14 @@ def test_convert_reports_issues_without_failing(
 def test_toml_source_builds(tmp_path: Path) -> None:
     source = _write(tmp_path, 'items = [{ A = "https://a.example" }]\n', name="bookmarks.toml")
     assert main(["build", str(source)]) == 0
-    assert 'HREF="https://a.example"' in (tmp_path / "bookmarks.html").read_text()
+    assert 'HREF="https://a.example"' in (tmp_path / "bookmarks.html").read_text(encoding="utf-8")
 
 
 def test_convert_export_to_toml(tmp_path: Path) -> None:
     out = tmp_path / "bookmarks.toml"
     assert main(["convert", str(FIXTURES / "firefox.html"), str(out)]) == 0
     assert main(["build", str(out), "-o", str(tmp_path / "again.html")]) == 0
-    assert "Bookmarks Toolbar" in out.read_text()
+    assert "Bookmarks Toolbar" in out.read_text(encoding="utf-8")
 
 
 def test_diff_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -192,3 +192,12 @@ def test_diff_applies_the_root_like_build(tmp_path: Path) -> None:
     assert main(["build", str(source)]) == 0
     assert main(["diff", str(tmp_path / "bookmarks.html"), str(source)]) == 0
     assert main(["diff", str(tmp_path / "bookmarks.html"), str(source), "--root", "Other"]) == 1
+
+
+@pytest.mark.parametrize("command", ["check", "links"])
+def test_an_invalid_source_fails_every_command_that_reads_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], command: str
+) -> None:
+    source = _write(tmp_path, "items:\n  - A: https://a.example\n  - B: https://a.example\n")
+    assert main([command, str(source)]) == 1
+    assert "items[1].url: duplicate of items[0]" in capsys.readouterr().err

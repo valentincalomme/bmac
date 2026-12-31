@@ -1,0 +1,30 @@
+# Added to the settings for all code
+extend = "../.config/ruff.toml"
+
+[lint]
+ignore = [
+    # Nothing here gets input from others, and pytest needs assert
+    "S",
+
+    # The names say what is tested, and only some tests need more explanation
+    "undocumented-public-function",
+    "undocumented-public-method",
+    "undocumented-public-package",
+
+    # Classes group the tests about one subject, so most tests don't use `self`
+    "unused-self",
+
+    # Some private functions are tested directly
+    "import-private-name",
+    "private-member-access",
+
+    # YAML and TOML can hold anything
+    "any-type",
+
+    # A fixture can be needed for what it does, and not for its value
+    "unused-function-parameter",
+
+    # In an assert, the expected value says more than a name for it, or than `not`
+    "compare-to-empty-string",
+    "magic-value-comparison",
+]

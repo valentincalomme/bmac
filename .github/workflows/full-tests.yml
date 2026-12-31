@@ -1,0 +1,47 @@
+name: full-tests
+# Every test on every system and version of Python, and the property tests with thousands of
+# new examples. That takes too long for every pull request. A failure is a bug that was there
+# already. GitHub sends an email when the weekly run fails.
+on:
+  schedule:
+    - cron: "17 4 * * 6"
+  workflow_dispatch:
+
+  # A release runs these tests too
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}-latest
+    timeout-minutes: 20
+    strategy:
+      # One failure should not hide the others
+      fail-fast: false
+      matrix:
+        os:
+          - macos
+          - windows
+          - ubuntu
+        python:
+          - "3.11"
+          - "3.12"
+          - "3.13"
+          - "3.14"
+          - "3.15"
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Run tests
+        run: just test-on ${{ matrix.python }}
+
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Run the property tests with thousands of new examples
+        run: just explore

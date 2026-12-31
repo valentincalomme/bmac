@@ -1,0 +1,11 @@
+# Added to the settings for all code
+extend = "../.config/ruff.toml"
+
+[lint]
+ignore = [
+    # Every format has the same methods, also when one doesn't need its settings
+    "unused-self",
+]
+
+[lint.per-file-ignores]
+"bmac/cli.py" = ["print"] # The only module that prints

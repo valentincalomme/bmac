@@ -5,6 +5,7 @@ This module imports nothing from the rest of the package.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -22,7 +23,7 @@ RESERVED_ATTRS = frozenset(
 """HTML attributes the model stores in its own fields, so ``attrs`` cannot hold them."""
 
 
-def _attrs(value: dict[str, str]) -> dict[str, str]:
+def _attrs(value: Mapping[str, str]) -> dict[str, str]:
     """Upper-case attribute names, as HTML is case-insensitive, and refuse reserved ones."""
     result = {name.upper(): text for name, text in value.items()}
     if len(result) != len(value):
@@ -77,7 +78,7 @@ class Bookmark(_Node):
 
     @field_validator("tags")
     @classmethod
-    def _tags_are_words(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+    def _tags_are_words(cls, value: Iterable[str]) -> tuple[str, ...]:
         tags = tuple(tag.strip() for tag in value)
         if any(not tag or "," in tag for tag in tags):
             msg = "tags must be non-empty and cannot contain commas"
@@ -91,7 +92,7 @@ class Bookmark(_Node):
 
     @field_validator("attrs")
     @classmethod
-    def _check_attrs(cls, value: dict[str, str]) -> dict[str, str]:
+    def _check_attrs(cls, value: Mapping[str, str]) -> dict[str, str]:
         return _attrs(value)
 
 
@@ -125,7 +126,7 @@ class Folder(_Node):
 
     @field_validator("attrs")
     @classmethod
-    def _check_attrs(cls, value: dict[str, str]) -> dict[str, str]:
+    def _check_attrs(cls, value: Mapping[str, str]) -> dict[str, str]:
         return _attrs(value)
 
 

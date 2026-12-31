@@ -5,10 +5,10 @@ output = "bookmarks.html"
 title = "Python"
 toolbar = true
 items = [
-  { Pydantic = "https://docs.pydantic.dev" },
-  { title = "Ruff", url = "https://docs.astral.sh/ruff", tags = ["python", "lint"], description = "Linter and formatter" },
-  "---",
-  { title = "Tooling", items = [{ uv = "https://docs.astral.sh/uv" }] },
+    { Pydantic = "https://docs.pydantic.dev" },
+    { title = "Ruff", url = "https://docs.astral.sh/ruff", tags = ["python", "lint"], description = "Linter and formatter" },
+    "---",
+    { title = "Tooling", items = [{ uv = "https://docs.astral.sh/uv" }] },
 ]
 
 [[items]]

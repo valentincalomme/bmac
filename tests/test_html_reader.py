@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -109,3 +110,58 @@ def test_invalid_bookmark_is_located() -> None:
     with pytest.raises(ValidationError) as caught:
         HtmlReader().read(html)
     assert caught.value.issues[0].path == "items[0].items[0].url"
+
+
+def test_a_date_of_zero_is_no_date() -> None:
+    html = '<DL><p><DT><A HREF="https://a.example" ADD_DATE="0">A</A></DL>'
+    assert HtmlReader().read(html).items == (Bookmark(title="A", url="https://a.example"),)
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        pytest.param(
+            '<DL><DD>Lost<DT><A HREF="https://a.example">A</A></DL>',
+            id="a description that belongs to nothing",
+        ),
+        pytest.param(
+            '<DL><DL><DT><A HREF="https://a.example">A</A></DL></DL>',
+            id="a list without a folder title",
+        ),
+        pytest.param(
+            '<DL><DT><A HREF="https://a.example">A</A></DL></DL></DL>',
+            id="more lists closed than opened",
+        ),
+        pytest.param(
+            '<DL><DT><A HREF="https://a.example">A</A><p/></DL>',
+            id="a tag that closes itself",
+        ),
+    ],
+)
+def test_odd_structure_does_not_lose_bookmarks(html: str) -> None:
+    assert HtmlReader().read(html).items == (Bookmark(title="A", url="https://a.example"),)
+
+
+def test_a_separator_inside_a_title_does_not_break_the_file() -> None:
+    html = '<DL><DT><A HREF="https://a.example">A<HR>B</A></DL>'
+    bookmark, separator = HtmlReader().read(html).items
+    assert isinstance(bookmark, Bookmark)
+    assert bookmark.url == "https://a.example"
+    assert separator == Separator()
+
+
+def test_html_that_python_cannot_parse_is_a_format_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Only older Python versions refuse such text, so the refusal is simulated."""
+
+    def refuse(_parser: HTMLParser, _text: str) -> None:
+        msg = "unknown status keyword"
+        raise AssertionError(msg)
+
+    monkeypatch.setattr(HTMLParser, "feed", refuse)
+    with pytest.raises(FormatError, match="unknown status keyword"):
+        HtmlReader().read("<![oops[")
+
+
+def test_a_date_beyond_every_unit_is_left_out() -> None:
+    html = f'<DL><p><DT><A HREF="https://a.example" ADD_DATE="{"9" * 40}">A</A></DL>'
+    assert HtmlReader().read(html).items == (Bookmark(title="A", url="https://a.example"),)

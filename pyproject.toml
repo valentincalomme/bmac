@@ -2,17 +2,23 @@
 name = "bmac"
 version = "0.1.0"
 description = "Bookmarks as code: author bookmarks in YAML, build one importable HTML file."
+authors = [{ name = "Valentin Calomme", email = "mail@valentincalomme.com" }]
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["bookmarks", "browser", "yaml", "netscape-bookmark-file", "pre-commit"]
 requires-python = ">=3.11"
 urls.Homepage = "https://github.com/valentincalomme/bmac"
 urls.Documentation = "https://valentincalomme.github.io/bmac/"
+urls.Changelog = "https://github.com/valentincalomme/bmac/blob/main/CHANGELOG.md"
 urls.Issues = "https://github.com/valentincalomme/bmac/issues"
 dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6.0",
 ]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -31,36 +37,40 @@ bmac = "bmac.cli:main"
 
 [dependency-groups]
 dev = [
-    "hypothesis>=6.100",
-    "pytest>=8",
-    "ruff>=0.6",
-    "tomli-w>=1.0",
+    { include-group = "docs" },
+    { include-group = "lint" },
+    { include-group = "test" },
+]
+docs = ["zensical>=0.1.7"]
+lint = [
+    "actionlint-py>=1.7.12.25", # Checks the workflows of GitHub
+    "ast-grep-cli>=0.51.4", # Checks what Ruff has no rule for, see .config/ast-grep.yml
+    "commitizen>=4.21.3", # Checks commit messages and titles of pull requests
+    "deptry>=0.25.1", # Finds imports in the package that users don't have, such as tests
+    "prek>=0.6.2", # Runs the git hooks
+    "ruff>=0.17",
+    "rumdl>=0.4.5", # Checks and formats Markdown
+    "ryl>=0.31", # Checks and formats YAML
+    "shellcheck-py>=0.12.0.1", # Actionlint uses it for the scripts in workflows
+    "tombi>=1.12.11", # Checks and formats TOML
     "ty>=1.5",
     "types-PyYAML>=6.0",
+    "zizmor>=1.34", # Finds security problems in workflows
 ]
-
-docs = [
-    "zensical>=0.1.7",
+# Not part of dev, because only `just build` needs it
+release = ["twine>=7.0"]
+# Only this group is needed on every Python version, so keep it small
+test = [
+    "hypothesis>=6.111.1",
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "tomli-w>=1.0",
 ]
 
 [build-system]
 requires = ["uv_build>=0.8,<0.15"]
 build-backend = "uv_build"
 
-[tool.ruff]
-line-length = 100
-target-version = "py311"
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PT", "C4", "RET", "PL", "ANN"]
-# ty does not report missing annotations, so ANN does. Explicit Any stays allowed.
-ignore = ["PLR2004", "ANN401"]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR0913"]
-# Usage examples import inside each test so the docs show complete, copyable snippets.
-"tests/usage/**" = ["PLR0913", "PLC0415"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q"
+# Next to the package itself, the source distribution only gets what this lists
+[tool.uv.build-backend]
+source-include = ["CHANGELOG.md"]

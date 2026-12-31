@@ -19,7 +19,11 @@ def test_read_check_and_build(workdir: Path) -> None:
         raise SystemExit("\n".join(map(str, issues)))
     write_file(bookmarks, Path("bookmarks.html"))
     # --8<-- [end:build]
-    assert Path("bookmarks.html").read_text().startswith("<!DOCTYPE NETSCAPE-Bookmark-file-1>")
+    assert (
+        Path("bookmarks.html")
+        .read_text(encoding="utf-8")
+        .startswith("<!DOCTYPE NETSCAPE-Bookmark-file-1>")
+    )
 
 
 def test_build_a_collection_in_code() -> None:
@@ -55,7 +59,9 @@ def test_models_are_immutable() -> None:
     # --8<-- [end:immutable]
     assert new.url.startswith("https")
     with pytest.raises(Exception, match="frozen"):
-        old.title = "changed"  # ty: ignore[invalid-assignment]
+        # ty already refuses this, and the test shows that Pydantic does too
+        # ty: ignore[invalid-assignment]
+        old.title = "changed"
 
 
 def test_import_a_browser_export(workdir: Path) -> None:
@@ -67,8 +73,8 @@ def test_import_a_browser_export(workdir: Path) -> None:
     exported = read_file(Path("exported.html"))
     write_file(exported, Path("imported.yaml"), icons=False)  # keep dates, drop favicons
     # --8<-- [end:import]
-    assert "Bookmarks bar" in Path("imported.yaml").read_text()
-    assert "data:image" not in Path("imported.yaml").read_text()
+    assert "Bookmarks bar" in Path("imported.yaml").read_text(encoding="utf-8")
+    assert "data:image" not in Path("imported.yaml").read_text(encoding="utf-8")
 
 
 def test_handle_invalid_files(workdir: Path, capsys: pytest.CaptureFixture[str]) -> None:

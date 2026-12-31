@@ -11,6 +11,9 @@ Reading an export keeps titles, URLs, folders, separators, descriptions, tags, d
 and the toolbar flag. Other attributes are kept in `attrs`. Favicons are dropped unless you
 pass `--keep-icons`, because they make the file large and hard to read.
 
+Building the converted file again gives HTML that imports the same, but not the same bytes as the
+browser wrote: spaces and the order of attributes can differ.
+
 `convert` reports anything `build` would reject, such as duplicate URLs or empty folders,
 without failing, so you can clean them up or relax them with the `allow_*` settings.
 

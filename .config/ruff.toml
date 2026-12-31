@@ -1,0 +1,39 @@
+# Ruff doesn't look in this folder by itself. Each folder with code has a .ruff.toml that
+# starts from these settings, and adds what is different there.
+cache-dir = "../.ruff_cache" # One for all folders
+line-length = 100
+src = ["..", "../src"] # Otherwise, the folders with a .ruff.toml take bmac for a dependency
+
+[lint]
+# Every rule is on, also the new ones after an upgrade of Ruff. Turn one off here or in a
+# .ruff.toml only if it doesn't fit at all.
+select = ["ALL"]
+preview = true
+ignore = [
+    # The formatter already takes care of it
+    "missing-trailing-comma",
+
+    # Docstrings here say in a sentence what is returned or raised, if it isn't obvious
+    "missing-docstring-returns-section",
+    "missing-docstring-yields-section",
+    "undocumented-raised-exception",
+
+    # The LICENSE file is enough
+    "missing-copyright-notice",
+
+    # These hide imports from the running program, but Pydantic reads the annotations then.
+    # The imports they save are of modules that are loaded anyway.
+    "typing-only-first-party-import",
+    "typing-only-standard-library-import",
+    "typing-only-third-party-import",
+
+    # An exception class for each message would say less than the message does
+    "raise-exception-with-message",
+
+    # bmac starts one program, deadlink, with a list of arguments and never through a shell
+    "subprocess-without-shell-equals-true",
+    "suspicious-subprocess-import",
+]
+
+[lint.pydocstyle]
+convention = "google"

@@ -14,7 +14,7 @@ Folders are created in the order their paths first appear. Folder titles cannot 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping, MutableSequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -34,7 +34,7 @@ class _Node:
     entries: list[Bookmark | _Node] = field(default_factory=list)
     children: dict[str, _Node] = field(default_factory=dict)
 
-    def folder(self, path: tuple[str, ...]) -> _Node:
+    def folder(self, path: Iterable[str]) -> _Node:
         node = self
         for title in path:
             if title not in node.children:
@@ -53,14 +53,14 @@ class _Node:
         )
 
 
-def _folder_path(raw: object, where: str, issues: list[Issue]) -> tuple[str, ...] | None:
+def _folder_path(raw: object, where: str, issues: MutableSequence[Issue]) -> tuple[str, ...] | None:
     if raw is None:
         return ()
     if not isinstance(raw, str):
         issues.append(Issue(where, "folder must be a path such as 'Python/Tooling'"))
         return None
     parts = tuple(part.strip() for part in raw.split(SEPARATOR))
-    if raw.strip() == "":
+    if not raw.strip():
         return ()
     if any(not part for part in parts):
         issues.append(Issue(where, f"folder path {raw!r} has an empty part"))

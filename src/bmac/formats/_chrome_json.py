@@ -23,7 +23,7 @@ _ROOTS = ("bookmark_bar", "other", "synced")
 
 
 def _time(raw: object) -> datetime | None:
-    """Chrome time (µs since 1601, as a string) to a datetime, whole seconds only."""
+    """Chrome time (microseconds since 1601, as a string) to a datetime, whole seconds only."""
     if not isinstance(raw, str | int) or not str(raw).isdigit() or int(raw) == 0:
         return None
     moment = _EPOCH + timedelta(microseconds=int(raw))
@@ -70,10 +70,12 @@ class ChromeJsonReader:
         try:
             data = json.loads(text)
         except json.JSONDecodeError as exc:
-            raise FormatError(f"invalid JSON: {exc}") from None
+            msg = f"invalid JSON: {exc}"
+            raise FormatError(msg) from None
         roots = data.get("roots") if isinstance(data, Mapping) else None
         if not isinstance(roots, Mapping):
-            raise FormatError("no 'roots' found; is this Chrome's Bookmarks file?")
+            msg = "no 'roots' found; is this Chrome's Bookmarks file?"
+            raise FormatError(msg)
         items: list[Item] = []
         for name in _ROOTS:
             root = roots.get(name)

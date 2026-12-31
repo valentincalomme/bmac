@@ -8,7 +8,7 @@ others. Cycles, missing files and invalid included files fail with the location 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -34,7 +34,7 @@ def _is_include(entry: object) -> bool:
     return isinstance(entry, Mapping) and set(entry) == {INCLUDE}
 
 
-def _with_placeholders(items: list[Any]) -> list[Any]:
+def _with_placeholders(items: Iterable[Any]) -> list[Any]:
     """Each include stands for one entry, so validation paths match the file as written."""
     out: list[Any] = []
     for entry in items:
@@ -52,7 +52,7 @@ class _Resolver:
         self.loader_for = loader_for
         self.read_text = read_text
 
-    def items_of(self, target: Path, where: str, stack: tuple[Path, ...]) -> list[Any]:
+    def items_of(self, target: Path, where: str, stack: Collection[Path]) -> list[Any]:
         """The validated items of an included file, in the authoring shape."""
         if not target.is_file():
             raise ValidationError((Issue(where, f"included file {target} does not exist"),))
@@ -84,7 +84,7 @@ class _Resolver:
         return items
 
     def splice(
-        self, items: list[Any], base: Path, where: str, stack: tuple[Path, ...]
+        self, items: Iterable[Any], base: Path, where: str, stack: Collection[Path]
     ) -> list[Any]:
         out: list[Any] = []
         for index, entry in enumerate(items):
@@ -101,7 +101,7 @@ class _Resolver:
                 out.append(entry)
         return out
 
-    def model(self, data: Mapping[str, Any], source: Path, stack: tuple[Path, ...]) -> BookmarkFile:
+    def model(self, data: Mapping[str, Any], source: Path, stack: Collection[Path]) -> BookmarkFile:
         items = data.get("items")
         if not isinstance(items, list):
             return from_authored(data)

@@ -1,0 +1,10 @@
+# Checks and formats Markdown. rumdl finds this file by itself, as do editors.
+[global]
+flavor = "mkdocs" # Zensical reads the same Markdown
+disable = [
+    # Lines are wrapped by hand where a sentence allows it, and tables and links can't be
+    "line-length",
+]
+
+[no-inline-html]
+allowed-elements = ["img"] # Markdown can't set the size of the logo in the README

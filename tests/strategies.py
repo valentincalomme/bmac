@@ -10,8 +10,11 @@ from bmac import Bookmark, BookmarkFile, Folder, Item, Separator
 from bmac.model import RESERVED_ATTRS
 
 text = st.text(st.characters(codec="utf-8", exclude_categories=("Cs", "Cc")), max_size=20)
+# Hypothesis wants limits without a time zone, and adds the zone itself.
 dates = st.none() | st.datetimes(
-    min_value=datetime(1990, 1, 1), max_value=datetime(2100, 1, 1), timezones=st.just(UTC)
+    min_value=datetime(1990, 1, 1, tzinfo=UTC).replace(tzinfo=None),
+    max_value=datetime(2100, 1, 1, tzinfo=UTC).replace(tzinfo=None),
+    timezones=st.just(UTC),
 ).map(lambda d: d.replace(microsecond=0))
 urls = st.builds(
     "{}://{}.example/{}".format,

@@ -94,3 +94,30 @@ def test_include_needs_a_path(tmp_path: Path) -> None:
     source = _write(tmp_path, "top.yaml", "items:\n  - include: 3\n")
     with pytest.raises(ValidationError, match="must be a file path"):
         read_file(source)
+
+
+def test_an_included_file_uses_the_nested_layout(tmp_path: Path) -> None:
+    """A flat file has folders of its own, so it is unclear where they would go."""
+    _write(tmp_path, "part.yaml", "bookmarks:\n  - A: https://a.example\n")
+    source = _write(tmp_path, "top.yaml", "items:\n  - include: part.yaml\n")
+    with pytest.raises(ValidationError, match="must hold only items"):
+        read_file(source)
+
+
+def test_a_file_that_bmac_cannot_read_cannot_be_included(tmp_path: Path) -> None:
+    _write(tmp_path, "notes.txt", "items: []")
+    source = _write(tmp_path, "top.yaml", "items:\n  - include: notes.txt\n")
+    with pytest.raises(ValidationError, match="use a YAML, TOML or JSON file"):
+        read_file(source)
+
+
+def test_items_that_are_not_a_list_are_refused(tmp_path: Path) -> None:
+    source = _write(tmp_path, "top.yaml", "items: 3\n")
+    with pytest.raises(ValidationError, match="items must be a list"):
+        read_file(source)
+
+
+def test_a_file_without_a_mapping_is_refused(tmp_path: Path) -> None:
+    source = _write(tmp_path, "top.yaml", "- A: https://a.example\n")
+    with pytest.raises(ValidationError, match="must be a mapping with an items list"):
+        read_file(source)

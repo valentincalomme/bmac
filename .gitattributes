@@ -1,0 +1,6 @@
+# Files that a tool writes. GitHub collapses them in a pull request.
+/.config/mise.lock linguist-generated
+/uv.lock linguist-generated
+
+# bmac compares files byte for byte, and the tests do so on Windows too.
+* text=auto eol=lf

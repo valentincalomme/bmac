@@ -38,7 +38,7 @@ def _source(tmp_path: Path, text: str = "items:\n  - A: https://a.example\n") ->
 def test_passes_files_to_deadlink_check(tmp_path: Path, fake_deadlink: Path) -> None:
     source = _source(tmp_path)
     assert check_links([source]) == 0
-    assert fake_deadlink.read_text().strip() == f"check {source}"
+    assert fake_deadlink.read_text(encoding="utf-8").strip() == f"check {source}"
 
 
 def test_exit_code_is_passed_through(
