@@ -39,6 +39,26 @@ wrote split/bookmarks.html
 
 The path is relative to the file that has the `include`. An included file can include others, also in another format. It needs `items`, and can have [settings of its own](#build-a-part-by-itself).
 
+### Use one file per folder
+
+Add `as_folder: true`, and the file becomes a folder with the `title` of that file:
+
+=== "bookmarks.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/folders/bookmarks.yaml"
+    ```
+
+=== "python.yaml"
+
+    ```yaml
+    --8<-- "tests/usage/files/folders/python.yaml"
+    ```
+
+The folder has only a title. To give it a description or put it on the bookmarks bar, write the folder in the main file, with the `include` in its `items`.
+
+### Find a mistake in an included file
+
 A mistake in an included file is reported at the `include`, with the name of the file and the place in it. If you use the git hooks, [make them watch every part](automate.md#watch-files-that-are-included).
 
 ### Build a part by itself
@@ -65,4 +85,4 @@ wrote parts/bookmarks.html
 wrote parts/links/python.html
 ```
 
-Settings count only in the file that you build. When `python.yaml` is included, its `title`, `output`, `root` and `rules` are not used, and the main file decides for the whole collection. So if only `python.yaml` accepts a URL scheme, the main file has to accept it too.
+Settings count only in the file that you build. When `python.yaml` is included, its `output`, `root` and `rules` are not used, and its `title` only names the folder if you add `as_folder`, and the main file decides for the whole collection. So if only `python.yaml` accepts a URL scheme, the main file has to accept it too.
