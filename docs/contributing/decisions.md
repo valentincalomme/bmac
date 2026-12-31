@@ -54,6 +54,12 @@ A checker of our own may replace it, see
 *Working choice.* Python can read TOML by itself, but not write it. Most people only read it, so
 `tomli-w` is only installed for those who ask.
 
+## Releases
+
+### The wheel is slimmed
+
+*Decided.* `just build` runs [slimify](https://github.com/valentincalomme/slimify), so that people don't download what only we need. `.config/slimify.toml` says what goes: the comments, and the docstrings of private code. Public docstrings stay, because editors show them. The price is that the installed code differs from the repository, so `just build` compares what both wheels offer, and fails if anything is missing.
+
 ## Python versions
 
 *Decided.* bmac supports as many versions as is practical, now 3.11 to 3.15. Every one is tested.
