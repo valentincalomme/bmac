@@ -1,45 +1,118 @@
-# Single command surface for humans, hooks and CI.
+# The only place where commands are written. CI and the git hooks call these too.
 
+set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
+
+# The oldest and newest supported version
+
+oldest := "3.11"
+newest := "3.15"
+
+# Runs in an environment of its own, and leaves .venv and uv.lock as they are
+
+isolated := "uv run --isolated --no-default-groups --group test"
+pytest := "pytest -c .config/pytest.toml --rootdir . --cov-config .config/coverage.toml"
+
+# List the commands
 default:
     @just --list
 
-# Install the environment
-sync:
-    uv sync --all-groups
+# Set up .venv and the git hooks
+[group("setup")]
+install:
+    uv sync
+    uv run prek install --prepare-hooks
 
-# Run the test suite
-test *args:
-    uv run pytest {{args}}
+# Upgrade uv, just and all dependencies. Needs mise.
+[group("setup")]
+upgrade:
+    mise upgrade --bump
+    mise lock
+    uv lock --upgrade
+    uv sync
 
-# Lint and format check
+# Run the linters, type checker and tests
+[group("check")]
+check: lint typecheck test
+
+# Run what CI runs, except for the other systems and Python versions
+[group("check")]
+ci: check docs build
+
+# Run the linters, and all git hooks that check files
+[group("check")]
 lint:
-    uv run ruff check .
-    uv run ruff format --check .
+    uv run actionlint
+    uv run ast-grep scan --rule .config/ast-grep.yml src tests
+    just --fmt --check
+    @# deadlink is a program that bmac starts, so nothing imports it
+    uv run deptry src --per-rule-ignores DEP002=deadlink
+    uv run ruff check --no-fix src tests
+    uv run ruff format --check src tests
+    uv run rumdl check .
+    uv run ryl check --config-file .config/ryl.toml .
+    uv run ryl format --config-file .config/ryl.toml --check .
+    uv run tombi lint --offline --error-on-warnings
+    uv run tombi format --offline --check
+    uv run zizmor --offline --no-progress .
+    uv run prek run --all-files --skip lint --skip typecheck
 
-# Type check
+# Run the type checker
+[group("check")]
 typecheck:
     uv run ty check src tests
 
-# Everything the Git hooks run: lint, typecheck and test
-check: lint typecheck test
+# Fix what the linters can fix, and format the code
+[group("check")]
+fix:
+    just --fmt
+    uv run ruff check --fix src tests
+    uv run ruff format src tests
+    uv run rumdl fmt .
+    uv run ryl format --config-file .config/ryl.toml .
+    uv run tombi format --offline
 
-# Install the Git hooks
-hooks:
-    prek install --prepare-hooks
+# Run all tests and check that they cover every line, or run some, such as `just test -k toml`
+[group("test")]
+test *args:
+    uv run {{ pytest }} {{ if args == "" { "--cov" } else { "" } }} {{ args }}
 
-# Format and auto-fix
-fmt:
-    uv run ruff format .
-    uv run ruff check --fix .
+# Run the property tests with thousands of new examples
+[group("test")]
+explore:
+    uv run {{ pytest }} --hypothesis-profile=explore tests/test_roundtrip.py
 
-# Build the example bookmarks file
-build:
-    uv run bmac build examples/bookmarks.yaml -o dist/bookmarks.html
+# Run the tests on one Python version, such as 3.14
+[group("test")]
+test-on python *args:
+    {{ isolated }} --python {{ python }} {{ pytest }} {{ args }}
 
-# Serve the docs locally with live reload
+# Run the tests with the lowest versions that pyproject.toml allows
+[group("test")]
+test-lowest *args:
+    {{ isolated }} --python {{ oldest }} --resolution lowest-direct {{ pytest }} {{ args }}
+
+# Run the tests with the newest versions that exist, instead of those in uv.lock
+[group("test")]
+test-highest *args:
+    {{ isolated }} --python {{ newest }} --upgrade {{ pytest }} {{ args }}
+
+# Run the tests on every supported version, and with the lowest and highest dependencies
+[group("test")]
+test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (test-on "3.15") test-lowest test-highest
+
+# Build the documentation in site/, failing on any warning
+[group("docs")]
 docs:
-    uv run --group docs zensical serve
+    uv run zensical build --clean --strict
 
-# Build the docs, failing on any warning (missing snippets included)
-docs-build:
-    uv run --group docs zensical build --strict
+# Show the documentation while you work on it
+[group("docs")]
+serve-docs:
+    uv run zensical serve
+
+# Build the package, try the wheel on its own, and check how PyPI will show it
+[group("release")]
+build:
+    uv build --clear
+    uv run --isolated --no-project --with "{{ justfile_directory() }}/dist/bmac-$(uv version --short)-py3-none-any.whl" bmac validate examples/bookmarks.yaml
+    uv run --group release twine check --strict dist/*

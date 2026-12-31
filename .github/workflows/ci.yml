@@ -1,50 +1,121 @@
-name: CI
-
+name: ci
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_call: # release.yml runs these checks before it publishes
+
+  # A release runs these checks too
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new commit on main or in a pull request stops the run of the one before it, because
+# only a few macOS jobs can run at the same time. Nothing stops the run of a release.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow != 'release' }}
 
 jobs:
-  check:
+  qa:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-        with:
-          python-version: ${{ matrix.python }}
-      - uses: extractions/setup-just@v2
-      - run: just sync
-      - run: just lint
-      - run: just typecheck
-      - run: just test
-      - run: just build
+      - uses: $/.github/actions/setup
 
+      - name: Run the linters
+        run: just lint
+
+      - name: Run the type checker
+        run: just typecheck
+
+      - name: Check that the tests cover all code
+        run: just test
+
+      - name: Build the documentation
+        run: just docs
+
+      - name: Build the package
+        run: just build
+
+  test:
+    runs-on: ${{ matrix.os }}-latest
+    timeout-minutes: 15
+    strategy:
+      # One failure should not hide the others
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu
+        python:
+          - "3.11"
+          - "3.12"
+          - "3.13"
+          - "3.14"
+          - "3.15"
+        # Most bugs show up on any system or on any version, so the other systems only test
+        # the oldest and newest version. full-tests.yml tests every combination.
+        include:
+          - { os: macos, python: "3.11" }
+          - { os: macos, python: "3.15" }
+          - { os: windows, python: "3.11" }
+          - { os: windows, python: "3.15" }
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Run tests
+        run: just test-on ${{ matrix.python }}
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        versions:
+          - lowest
+          - highest
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          # These choose other versions than uv.lock on purpose
+          locked: false
+
+      - name: Run tests
+        run: just test-${{ matrix.versions }}
+
+  # The action that other repositories use, in action.yml
   action:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: build with the action
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build with the action
         uses: ./
         with:
           command: build
           files: examples/bookmarks.yaml
           output: dist/bookmarks.html
-      - name: check with the action
+
+      - name: Check with the action
         uses: ./
         with:
           command: check
           files: examples/bookmarks.yaml
           output: dist/bookmarks.html
 
-  docs:
+  # The rules of main can require this check, so that they don't have to list every job above.
+  # Without `always`, it would be skipped after a failure, and GitHub accepts that.
+  passed:
+    name: ci passed
+    if: always()
+    needs: [qa, test, dependencies, action]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - uses: extractions/setup-just@v2
-      - run: just docs-build
+      - name: Check that every job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
