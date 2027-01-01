@@ -103,6 +103,11 @@ test *args:
     @# A guide uses fiche. As a dependency, it would raise the oldest Pydantic in test-lowest.
     uv run --with "fiche==0.1.*" {{ pytest }} {{ if args == "" { "--cov" } else { "" } }} {{ args }}
 
+# Put the real output of bmac into the documentation and its examples. Read the diff after it.
+[group("test")]
+sync:
+    uv run {{ pytest }} --sync tests/usage tests/test_html_writer.py
+
 # Run the property tests with thousands of new examples
 [group("test")]
 explore:

@@ -9,15 +9,14 @@ import pydantic
 import pytest
 
 from bmac import Bookmark, BookmarkFile, Folder, HtmlWriter, wrap_in_folder
-from tests.conftest import Load
+from tests.conftest import Compare, Load
 
 GOLDEN = Path(__file__).parent / "golden"
 
 
-def test_golden_file(load: Load) -> None:
+def test_golden_file(load: Load, compare: Compare) -> None:
     model = load((GOLDEN / "simple.yaml").read_text(encoding="utf-8"))
-    expected = (GOLDEN / "simple.html").read_text(encoding="utf-8")
-    assert HtmlWriter().write(model) == expected
+    compare(GOLDEN / "simple.html", HtmlWriter().write(model))
 
 
 def test_output_is_deterministic(load: Load) -> None:
