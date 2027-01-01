@@ -1,15 +1,56 @@
-/* The red of the logo, for buttons, links and the active page */
+/*
+ * The colors of the logo: its red for buttons, links and the active page, its cream behind code,
+ * and the navy of its outline for text and for the background in dark mode. Yellow marks things.
+ */
 :root > * {
   --md-primary-fg-color: #c4161c;
   --md-primary-fg-color--light: #ee282d;
   --md-primary-fg-color--dark: #960f14;
   --md-accent-fg-color: #c4161c;
+  --md-accent-fg-color--transparent: #c4161c1a;
   --md-typeset-a-color: #c4161c;
 }
 
+[data-md-color-scheme="default"] {
+  --md-default-fg-color: #001a30e6;
+  --md-default-fg-color--light: #001a30b0;
+  --md-code-fg-color: #1b3248;
+  --md-code-bg-color: #faf4eb;
+  --md-code-bg-color--light: #faf4ebb3;
+  --md-code-bg-color--lighter: #faf4eb4d;
+  --md-code-hl-color: #f5b800;
+  --md-code-hl-color--light: #ffcc0033;
+  --md-code-hl-keyword-color: #0b4f85;
+  --md-code-hl-string-color: #3c6b10;
+  --md-code-hl-number-color: #a84300;
+  --md-code-hl-constant-color: #a84300;
+  --md-code-hl-function-color: #875200;
+  --md-code-hl-special-color: #b5151b;
+  --md-typeset-mark-color: #ffcc0080;
+}
+
 [data-md-color-scheme="slate"] {
+  --md-hue: 210deg;
+  --md-default-bg-color: #07121e;
+  --md-default-bg-color--light: #07121e8a;
+  --md-default-bg-color--lighter: #07121e42;
+  --md-default-bg-color--lightest: #07121e12;
+  --md-code-fg-color: #e3dcd2;
+  --md-code-bg-color: #0f2032;
+  --md-code-bg-color--light: #0f2032e6;
+  --md-code-bg-color--lighter: #0f20328a;
+  --md-code-hl-color: #ffcc00;
+  --md-code-hl-color--light: #ffcc001f;
+  --md-code-hl-keyword-color: #7db8ea;
+  --md-code-hl-string-color: #a3cf62;
+  --md-code-hl-number-color: #ff9d4d;
+  --md-code-hl-constant-color: #ff9d4d;
+  --md-code-hl-function-color: #ffd23f;
+  --md-code-hl-special-color: #ff8a8a;
   --md-accent-fg-color: #ff7b7b;
+  --md-accent-fg-color--transparent: #ff7b7b1a;
   --md-typeset-a-color: #ff7b7b;
+  --md-typeset-mark-color: #ffcc004d;
 }
 
 /* The top of the home page */
