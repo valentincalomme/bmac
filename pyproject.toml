@@ -42,7 +42,10 @@ dev = [
     { include-group = "lint" },
     { include-group = "test" },
 ]
-docs = ["zensical>=0.1.7"]
+docs = [
+    "pyyaml>=6.0", # Reads the hooks and the inputs of the action
+    "zensical>=0.1.7",
+]
 lint = [
     "actionlint-py>=1.7.12.25", # Checks the workflows of GitHub
     "ast-grep-cli>=0.51.4", # Checks what Ruff has no rule for, see .config/ast-grep.yml

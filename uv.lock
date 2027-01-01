@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
@@ -101,6 +101,7 @@ dev = [
     { name = "prek" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "pyyaml" },
     { name = "ruamel-yaml" },
     { name = "ruff" },
     { name = "rumdl" },
@@ -115,6 +116,7 @@ dev = [
     { name = "zizmor" },
 ]
 docs = [
+    { name = "pyyaml" },
     { name = "zensical" },
 ]
 lint = [
@@ -169,6 +171,7 @@ dev = [
     { name = "prek", specifier = ">=0.6.2" },
     { name = "pytest", specifier = ">=9.0" },
     { name = "pytest-cov", specifier = ">=7.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "ruamel-yaml", specifier = ">=0.18" },
     { name = "ruff", specifier = ">=0.17" },
     { name = "rumdl", specifier = ">=0.4.5" },
@@ -182,7 +185,10 @@ dev = [
     { name = "zensical", specifier = ">=0.1.7" },
     { name = "zizmor", specifier = ">=1.34" },
 ]
-docs = [{ name = "zensical", specifier = ">=0.1.7" }]
+docs = [
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "zensical", specifier = ">=0.1.7" },
+]
 lint = [
     { name = "actionlint-py", specifier = ">=1.7.12.25" },
     { name = "ast-grep-cli", specifier = ">=0.51.4" },

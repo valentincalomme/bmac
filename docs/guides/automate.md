@@ -1,4 +1,10 @@
+---
+render_macros: true
+---
+
 # Use hooks and CI
+
+{# The tables come from .pre-commit-hooks.yaml and action.yml, so change their texts there. #}
 
 When bookmarks are in a repository, a git hook can build the HTML with every commit, and CI can check that nobody forgot.
 
@@ -10,12 +16,7 @@ The hooks work with [prek](https://prek.j178.dev) and [pre-commit](https://pre-c
 --8<-- "tests/usage/files/pre-commit-config.yaml"
 ```
 
-| Hook | What it does |
-| --- | --- |
-| `bmac-build` | Checks the source and builds the HTML |
-| `bmac-check` | Fails if the HTML in the commit is missing or out of date |
-| `bmac-validate` | Only checks the source, for when you don't commit the HTML |
-| `bmac-fmt` | Rewrites YAML in one [fixed layout](../reference/commands.md#fmt), and fails if anything changed |
+{{ hooks() }}
 
 ### Use other file names
 
@@ -59,13 +60,7 @@ $ bmac check bookmarks.yaml
 bookmarks.html is missing; run: bmac build bookmarks.yaml
 ```
 
-| Input | Default | Meaning |
-| --- | --- | --- |
-| `command` | `check` | `check`, `build` or `validate` |
-| `files` | `bookmarks.yaml` | Bookmark files, separated by spaces or new lines |
-| `output` | | Where the HTML goes, if there is one bookmark file |
-| `root` | | Put everything in one folder with this title |
-| `dry-run` | `false` | With `build`, write nothing |
+{{ inputs() }}
 
 `validate` ignores `output`, `root` and `dry-run`. The names of the files can't have spaces. For anything else that bmac can do, such as [`--merge`](several-files.md#merge-files-without-a-main-file), run it in a step of your own.
 

@@ -79,9 +79,9 @@ def test_every_input_format_is_in_the_import_guide_or_the_file_format() -> None:
     assert [name for name in INPUT_FORMATS if name not in text] == []
 
 
-def test_every_hook_and_input_of_the_action_is_in_the_guide() -> None:
-    guide = (DOCS / "guides/automate.md").read_text(encoding="utf-8")
+def test_every_hook_and_input_of_the_action_has_a_description() -> None:
+    """The guide shows these."""
     hooks = yaml.safe_load((ROOT / ".pre-commit-hooks.yaml").read_text(encoding="utf-8"))
     action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
-    names = [*(hook["id"] for hook in hooks), *action["inputs"]]
-    assert [name for name in names if f"| `{name}` |" not in guide] == []
+    described = {hook["id"]: hook for hook in hooks} | action["inputs"]
+    assert [name for name, entry in described.items() if not entry.get("description")] == []

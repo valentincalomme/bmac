@@ -6,19 +6,19 @@ branding:
 
 inputs:
   command:
-    description: "bmac command to run: check, build or validate."
+    description: "What to run: `check`, `build` or `validate`."
     default: check
   files:
-    description: Bookmark source files, separated by spaces or new lines.
+    description: Bookmark files, separated by spaces or new lines.
     default: bookmarks.yaml
   output:
-    description: Output HTML file (one source only). Defaults to the file's output setting.
+    description: Where the HTML goes, if there is one bookmark file. Wins over `output` in the file.
     default: ""
   root:
-    description: Wrap everything in one folder with this title.
+    description: Put everything in one folder with this title.
     default: ""
   dry-run:
-    description: With build, report what would be written and write nothing.
+    description: With `build`, say what would be written, and write nothing.
     default: "false"
 
 runs:
