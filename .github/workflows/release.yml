@@ -136,3 +136,12 @@ jobs:
         # deleting it. When something fails before this, the version number is still free.
         run: |
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md --prerelease="$PRERELEASE"
+
+  # A tag that a workflow makes doesn't start other workflows, so this one is called
+  docs:
+    needs: github-release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write # GitHub Pages uses it to check where the site comes from
+    uses: ./.github/workflows/deploy-docs.yml

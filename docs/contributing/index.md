@@ -50,6 +50,19 @@ To add a format, write a reader or writer with the methods in `formats/_protocol
 - The options in the [command reference](../reference/commands.md) come from `src/bmac/cli.py`. To change a text there, change the help of the option.
 - If a linter is wrong about a line, say why in a comment above it, and name the rule.
 
+## See your documentation online
+
+The `deploy-docs` workflow publishes two versions, at each push to `main` and after each release:
+
+| Address | Version |
+| --- | --- |
+| [`/bmac/`](https://valentincalomme.github.io/bmac/) | The last release. Trial versions only count until there is a final one |
+| [`/bmac/dev/`](https://valentincalomme.github.io/bmac/dev/) | `main`, with a banner that says so |
+
+So a change shows up in `dev` at once, and at the main address when it is released. That also goes for a correction in the text. A page that is new on `main` already has its later address too, with the banner, so links to it work before the release.
+
+Link to the main address, except in texts for contributors, such as `CONTRIBUTING.md`. They are about `main`, so they need `dev`.
+
 ## Open a pull request
 
 [Commits and pull requests](pull-requests.md) has the format for titles, commits and the changelog. Read the [design decisions](decisions.md) first if you change how bmac behaves.
