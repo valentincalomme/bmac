@@ -13,6 +13,10 @@ upcoming := "3.16"
 isolated := "uv run --isolated --no-default-groups --group test"
 pytest := "pytest -c .config/pytest.toml --rootdir . --cov-config .config/coverage.toml"
 
+# The folders and files with Python code
+
+code := "src tests docs/commands.py"
+
 # Without --dir, towncrier looks for the changes in .config
 
 towncrier := "--config .config/towncrier.toml --dir ."
@@ -47,12 +51,12 @@ ci: check changes docs build
 [group("check")]
 lint:
     uv run actionlint
-    uv run ast-grep scan --rule .config/ast-grep.yml src tests docs/commands.py
+    uv run ast-grep scan --rule .config/ast-grep.yml {{ code }}
     just --fmt --check
     @# lychee is a program that bmac starts, so nothing imports it
     uv run deptry src --per-rule-ignores DEP002=lychee-bin
-    uv run ruff check --no-fix src tests docs/commands.py
-    uv run ruff format --check src tests docs/commands.py
+    uv run ruff check --no-fix {{ code }}
+    uv run ruff format --check {{ code }}
     uv run rumdl check .
     uv run ryl check --config-file .config/ryl.toml .
     uv run ryl format --config-file .config/ryl.toml --check .
@@ -65,14 +69,14 @@ lint:
 [group("check")]
 typecheck:
     @# The examples with fiche run in the tests, which install it only there
-    uv run ty check src tests docs/commands.py --exclude tests/usage/files/fiche
+    uv run ty check {{ code }} --exclude tests/usage/files/fiche
 
 # Fix what the linters can fix, and format the code
 [group("check")]
 fix:
     just --fmt
-    uv run ruff check --fix src tests docs/commands.py
-    uv run ruff format src tests docs/commands.py
+    uv run ruff check --fix {{ code }}
+    uv run ruff format {{ code }}
     uv run rumdl fmt .
     uv run ryl format --config-file .config/ryl.toml .
     uv run tombi format --offline
