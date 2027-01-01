@@ -11,6 +11,10 @@ bmac first checks the file itself, and then gives your bookmarks to [lychee](htt
 
 lychee lists the URLs that failed, with the reason. Search for the URL in your file to find the bookmark.
 
+Here the second page doesn't exist:
+
+<img alt="A terminal, where bmac links finds two links, of which one answers and the other gives a 404" src="../assets/recordings/links.gif">
+
 To change how long it waits, or which sites it skips, add a file `lychee.toml` to the folder in which you run bmac:
 
 ```toml title="lychee.toml"

@@ -76,3 +76,10 @@
 .hero .md-button {
   margin: 0.25rem;
 }
+
+/* Recordings of the terminal */
+.md-typeset img[src*="/recordings/"] {
+  border-radius: 0.4rem;
+  display: block;
+  margin: 1em auto;
+}

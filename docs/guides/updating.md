@@ -13,6 +13,10 @@ $ bmac diff last-import.html bookmarks.yaml
 
 A `+` is new, a `-` is gone, and a `~` has another title or folder. Bookmarks are matched by their URL, so changing only the order doesn't count. Tags, descriptions, dates and separators aren't compared. If a URL is there twice, only the first one counts. Without any difference, it prints `no changes`.
 
+After a build, you can see that the new HTML has all of it:
+
+<img alt="A terminal, where bmac diff lists four changes since the last import, and no changes after a build" src="../assets/recordings/diff.gif">
+
 The exit code is 1 when something changed, so a script can use it too.
 
 ## Replace everything in one step

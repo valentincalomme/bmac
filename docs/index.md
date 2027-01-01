@@ -25,12 +25,9 @@ You write this:
 --8<-- "tests/usage/files/bookmarks.yaml"
 ```
 
-And bmac makes the file that your browser imports:
+And bmac checks it, makes the file that your browser imports, and shows what changed since the last time:
 
-```console
-$ bmac build bookmarks.yaml
-wrote bookmarks.html
-```
+--8<-- "README.md:demo"
 
 ## What it does
 

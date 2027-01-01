@@ -12,10 +12,12 @@ on:
   # Allows publishing by hand, from the Actions tab
   workflow_dispatch:
 
-  # Only builds the site, to see whether a change in this file works. Nothing is published.
+  # Only builds the site, to see whether a change in these files works. Nothing is published.
   pull_request:
     paths:
+      - .config/mise.record.*
       - .github/workflows/deploy-docs.yml
+      - docs/recordings/**
 
 permissions:
   contents: read
@@ -34,7 +36,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: $/.github/actions/setup
         with:
@@ -46,16 +48,44 @@ jobs:
           # Zensical adds this to the address of the site, and then our theme shows a banner
           MIKE_DOCS_VERSION: dev
 
+      # Recording takes a few minutes, so it is only done again when something in it can have
+      # changed. GitHub removes what isn't used for a week.
+      - name: Look for recordings of the same code
+        id: recordings
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: site/assets/recordings
+          key: recordings-${{ hashFiles('.config/mise.record.*', 'docs/recordings/**', 'src/**', 'tests/usage/files/**', 'uv.lock') }}
+
+      - name: Record the terminal
+        if: steps.recordings.outputs.cache-hit != 'true'
+        run: just record
+
       - name: Get the last release
+        id: release
         run: |
           tags="$(git tag --list 'v*' --sort=-version:refname)"
           # Trial versions only count as long as there is no final one
           tag="$(grep -v rc <<< "$tags" || echo "$tags")"
           tag="${tag%%$'\n'*}"
           git worktree add released "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Build the documentation of the last release
         run: just docs
+        working-directory: released
+
+      - name: Look for recordings of the same release
+        id: released-recordings
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: released/site/assets/recordings
+          key: recordings-${{ steps.release.outputs.tag }}
+
+      # Version 0.1.0 has no recordings
+      - name: Record the terminal with the last release
+        if: steps.released-recordings.outputs.cache-hit != 'true' && hashFiles('released/docs/recordings/*.tape') != ''
+        run: just record
         working-directory: released
 
       # The release goes on top of main. So a page that is new on main also has the address

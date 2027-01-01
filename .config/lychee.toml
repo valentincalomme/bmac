@@ -18,6 +18,8 @@ exclude = [
     '^https://github\.com/valentincalomme/bmac/edit/',
     # PyPI adds this tab with JavaScript, so it isn't in the page that lychee gets
     '^https://pypi\.org/project/bmac/#history$',
+    # The recordings, which are only made when the site is published. A test checks their names.
+    '/assets/recordings/[a-z]+\.gif$',
     # Only the maintainer can open this page
     '^https://pypi\.org/manage/',
 ]

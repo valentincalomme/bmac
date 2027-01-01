@@ -8,6 +8,8 @@ wrote .agents/skills/bmac/SKILL.md
 wrote .claude/skills/bmac/SKILL.md
 ```
 
+<img alt="A terminal, where bmac skill writes two files, and the first lines say when an agent should use them" src="../assets/recordings/skill.gif">
+
 Both files are the same [Agent Skill](https://agentskills.io). The first folder is shared by several tools, and Claude Code reads the second. Run the command in the main folder of your repository, and commit the files.
 
 They describe the version of bmac that you have, so run the command again after an update. It replaces only files that it wrote itself.
