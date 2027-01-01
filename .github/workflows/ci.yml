@@ -4,42 +4,19 @@ on:
     branches: [main]
   pull_request:
 
-  # A release runs these checks too
-  workflow_call:
-
 permissions:
   contents: read
 
-# A new commit on main or in a pull request stops the run of the one before it, because
-# only a few macOS jobs can run at the same time. Nothing stops the run of a release.
+# A new commit in a pull request stops the run of the one before it, because only a few macOS
+# jobs can run at the same time. On main, each commit has a group of its own, so every run
+# finishes. Then it is clear which merge broke something.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.workflow != 'release' }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
-  qa:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: $/.github/actions/setup
-
-      - name: Run the linters
-        run: just lint
-
-      - name: Run the type checker
-        run: just typecheck
-
-      - name: Check that the tests cover all code
-        run: just test
-
-      - name: Check the changes for the changelog
-        run: just changes
-
-      - name: Build the documentation
-        run: just docs
-
-      - name: Build the package
-        run: just build
+  checks:
+    uses: ./.github/workflows/checks.yml
 
   test:
     runs-on: ${{ matrix.os }}-latest
@@ -69,53 +46,12 @@ jobs:
       - name: Run tests
         run: just test-on ${{ matrix.python }}
 
-  dependencies:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        versions:
-          - lowest
-          - highest
-    steps:
-      - uses: $/.github/actions/setup
-        with:
-          # These choose other versions than uv.lock on purpose
-          locked: false
-
-      - name: Run tests
-        run: just test-${{ matrix.versions }}
-
-  # The action that other repositories use, in action.yml
-  action:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Build with the action
-        uses: ./
-        with:
-          command: build
-          files: examples/bookmarks.yaml
-          output: dist/bookmarks.html
-
-      - name: Check with the action
-        uses: ./
-        with:
-          command: check
-          files: examples/bookmarks.yaml
-          output: dist/bookmarks.html
-
   # The rules of main can require this check, so that they don't have to list every job above.
   # Without `always`, it would be skipped after a failure, and GitHub accepts that.
   passed:
     name: ci passed
     if: always()
-    needs: [qa, test, dependencies, action]
+    needs: [checks, test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
