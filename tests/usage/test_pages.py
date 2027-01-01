@@ -9,24 +9,20 @@ from pathlib import Path
 import pytest
 
 from bmac.cli import main
+from tests.conftest import Compare
 from tests.usage.conftest import FILES
 
 ROOT = Path(__file__).parents[2]
+DOCS = ROOT / "docs"
 CONSOLE = re.compile(r"^```console\n(.*?)^```$", flags=re.MULTILINE | re.DOTALL)
-INCLUDE = re.compile(r'^--8<-- "([^"]+)"$', flags=re.MULTILINE)
+COMMAND = re.compile(r"^\$ (.+\n)((?:(?!\$ ).*\n)*)", flags=re.MULTILINE)
+INCLUDE = re.compile(r'--8<-- "([^"]+)"\n')
 
-
-def _sessions(page: Path) -> str:
-    """The terminal sessions of a page, with the output that comes from a file filled in."""
-    text = "".join(CONSOLE.findall(page.read_text(encoding="utf-8")))
-    return INCLUDE.sub(lambda m: (ROOT / m[1]).read_text(encoding="utf-8").rstrip("\n"), text)
-
-
-PAGES = {
-    page.relative_to(ROOT / "docs").as_posix(): session
-    for page in sorted((ROOT / "docs").rglob("*.md"))
-    if (session := _sessions(page))
-}
+PAGES = [
+    page.relative_to(DOCS).as_posix()
+    for page in sorted(DOCS.rglob("*.md"))
+    if CONSOLE.search(page.read_text(encoding="utf-8"))
+]
 
 
 def test_pages_with_a_terminal_were_found() -> None:
@@ -35,23 +31,32 @@ def test_pages_with_a_terminal_were_found() -> None:
 
 @pytest.mark.usefixtures("workdir")
 @pytest.mark.parametrize("page", PAGES)
-def test_a_page_works_from_top_to_bottom(page: str, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_page_works_from_top_to_bottom(
+    page: str, capsys: pytest.CaptureFixture[str], compare: Compare
+) -> None:
     """Commands build on the ones above them, as they do for someone who follows the page."""
-    replayed = ""
-    for line in PAGES[page].splitlines():
-        if line.startswith("$ "):
-            program, *arguments = shlex.split(line.removeprefix("$ "))
-            assert program == "bmac", f"{line} is not a command that this test can run"
+
+    def replay(block: re.Match[str]) -> str:
+        lines = ""
+        for command, shown in COMMAND.findall(block[1]):
+            program, *arguments = shlex.split(command)
+            assert program == "bmac", f"{command} is not a command that this test can run"
             main(arguments)
             printed = capsys.readouterr()
             # Warnings come before the result, as on a real terminal
             # Windows prints paths with a backslash, and the pages show the other one
             output = (printed.err + printed.out).replace("\\", "/")
-            replayed += f"{line}\n{output}"
-    assert replayed == PAGES[page]
+            if include := INCLUDE.fullmatch(shown):
+                compare(ROOT / include[1], output)
+                output = shown
+            lines += f"$ {command}{output}"
+        return f"```console\n{lines}```"
+
+    path = DOCS / page
+    compare(path, CONSOLE.sub(replay, path.read_text(encoding="utf-8")))
 
 
-def test_the_tutorial_shows_the_converted_file(workdir: Path) -> None:
+@pytest.mark.usefixtures("workdir")
+def test_the_tutorial_shows_the_converted_file(compare: Compare) -> None:
     main(["convert", "exported.html", "converted.yaml", "--strip-dates"])
-    converted = (workdir / "converted.yaml").read_text(encoding="utf-8")
-    assert converted == (FILES / "imported.yaml").read_text(encoding="utf-8")
+    compare(FILES / "imported.yaml", Path("converted.yaml").read_text(encoding="utf-8"))

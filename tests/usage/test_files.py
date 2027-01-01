@@ -9,6 +9,7 @@ import pytest
 
 from bmac import Bookmark, check, read_file
 from bmac.cli import main
+from tests.conftest import Compare
 from tests.usage.conftest import FILES
 
 
@@ -36,23 +37,22 @@ def test_example_is_valid() -> None:
     ],
 )
 def test_refused_examples_print_the_documented_errors(
-    capsys: pytest.CaptureFixture[str], name: str
+    capsys: pytest.CaptureFixture[str], compare: Compare, name: str
 ) -> None:
     assert main(["validate", f"{name}.yaml"]) == 1
-    expected = (FILES / f"{name}.txt").read_text(encoding="utf-8")
-    assert capsys.readouterr().err == expected
+    compare(FILES / f"{name}.txt", capsys.readouterr().err)
 
 
-def test_example_builds_the_documented_html(workdir: Path) -> None:
+@pytest.mark.usefixtures("workdir")
+def test_example_builds_the_documented_html(compare: Compare) -> None:
     assert main(["build", "bookmarks.yaml", "-o", "built.html"]) == 0
-    expected = (FILES / "bookmarks.html").read_text(encoding="utf-8")
-    assert Path("built.html").read_text(encoding="utf-8") == expected
+    compare(FILES / "bookmarks.html", Path("built.html").read_text(encoding="utf-8"))
 
 
-def test_the_example_of_one_spelling_gives_the_file_that_the_guide_shows(workdir: Path) -> None:
+@pytest.mark.usefixtures("workdir")
+def test_the_example_of_one_spelling_gives_the_file_that_the_guide_shows(compare: Compare) -> None:
     assert main(["fmt", "--urls", "spelling.yaml"]) == 0
-    fixed = (FILES / "spelling-fixed.yaml").read_text(encoding="utf-8")
-    assert (workdir / "spelling.yaml").read_text(encoding="utf-8") == fixed
+    compare(FILES / "spelling-fixed.yaml", Path("spelling.yaml").read_text(encoding="utf-8"))
 
 
 def test_the_example_of_values_is_read_as_the_reference_says() -> None:
@@ -73,10 +73,10 @@ def test_the_example_of_values_is_read_as_the_reference_says() -> None:
     )
 
 
-def test_the_example_of_a_layout_gives_the_file_that_the_guide_shows(workdir: Path) -> None:
+@pytest.mark.usefixtures("workdir")
+def test_the_example_of_a_layout_gives_the_file_that_the_guide_shows(compare: Compare) -> None:
     assert main(["fmt", "untidy.yaml"]) == 0
-    tidy = (FILES / "tidy.yaml").read_text(encoding="utf-8")
-    assert (workdir / "untidy.yaml").read_text(encoding="utf-8") == tidy
+    compare(FILES / "tidy.yaml", Path("untidy.yaml").read_text(encoding="utf-8"))
 
 
 @pytest.mark.usefixtures("workdir")
