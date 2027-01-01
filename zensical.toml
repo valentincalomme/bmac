@@ -22,6 +22,7 @@ nav = [
             { "Write bookmarks" = "guides/writing.md" },
             { "Organize a long file" = "guides/organizing.md" },
             { "Use several files" = "guides/several-files.md" },
+            { "Use links from fiche" = "guides/fiche.md" },
         ] },
         { "Work with browsers" = [
             { "Import from a browser" = "guides/importing.md" },

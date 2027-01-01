@@ -4,3 +4,11 @@ extend = "../.ruff.toml"
 [lint.per-file-ignores]
 # The documentation shows these examples, each with its own imports and output
 "test_library.py" = ["import-outside-top-level", "print"]
+# Scripts that a guide shows, as a reader would write them. Pydantic copies a default list
+# for each record, so it is safe there.
+"files/fiche/*.py" = [
+    "implicit-namespace-package",
+    "mutable-class-default",
+    "undocumented-public-class",
+    "undocumented-public-module",
+]

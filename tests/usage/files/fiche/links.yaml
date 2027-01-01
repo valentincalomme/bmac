@@ -1,0 +1,10 @@
+- title: Pydantic
+  url: https://docs.pydantic.dev
+  category: Python
+  tags: [validation]
+- title: uv
+  url: https://docs.astral.sh/uv
+  category: Python/Tooling
+- title: Zensical
+  url: https://zensical.org
+  category: Documentation

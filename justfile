@@ -64,7 +64,8 @@ lint:
 # Run the type checker
 [group("check")]
 typecheck:
-    uv run ty check src tests docs/commands.py
+    @# The examples with fiche run in the tests, which install it only there
+    uv run ty check src tests docs/commands.py --exclude tests/usage/files/fiche
 
 # Fix what the linters can fix, and format the code
 [group("check")]
@@ -99,7 +100,8 @@ check-message file:
 # Run all tests and check that they cover every line, or run some, such as `just test -k toml`
 [group("test")]
 test *args:
-    uv run {{ pytest }} {{ if args == "" { "--cov" } else { "" } }} {{ args }}
+    @# A guide uses fiche. As a dependency, it would raise the oldest Pydantic in test-lowest.
+    uv run --with "fiche==0.1.*" {{ pytest }} {{ if args == "" { "--cov" } else { "" } }} {{ args }}
 
 # Run the property tests with thousands of new examples
 [group("test")]

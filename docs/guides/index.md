@@ -18,6 +18,10 @@ Each guide answers one question. If bmac is new to you, [get started](../start/i
 
     Let each team keep its own file, with one folder per file if you like.
 
+- :lucide-database:{ .lg .middle } **[Use links from fiche](fiche.md)**
+
+    Turn a list that you already have, for your website for example, into bookmarks.
+
 </div>
 
 ## Work with browsers
