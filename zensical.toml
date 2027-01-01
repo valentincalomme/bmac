@@ -63,6 +63,7 @@ icon = "fontawesome/brands/python"
 link = "https://pypi.org/project/bmac/"
 
 [project.theme]
+custom_dir = ".config/theme" # A banner on the documentation of main
 language = "en"
 logo = "assets/logo.png"
 favicon = "assets/logo.png"

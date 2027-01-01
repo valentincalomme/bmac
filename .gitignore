@@ -25,6 +25,8 @@
 !/.config/*.lock
 !/.config/*.toml
 !/.config/*.yml
+!/.config/theme/
+!/.config/theme/*.html
 
 # Ruff looks for this in every folder with code, and it points to .config
 !.ruff.toml
