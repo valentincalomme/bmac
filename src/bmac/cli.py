@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import shlex
+import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import replace
@@ -260,21 +262,30 @@ def _build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _build_commands(args: argparse.Namespace) -> list[str]:
+    """The command that brings each output up to date, with the options that check was given."""
+    options = ["--output", str(args.output)] if args.output else []
+    if args.root:
+        options += ["--root", args.root]
+    sources = [str(source) for source in args.sources]
+    builds = [["--merge", *sources]] if args.merge else [[source] for source in sources]
+    # Quotes keep a title or a path with spaces in one piece, and Windows only knows double ones
+    join = subprocess.list2cmdline if sys.platform == "win32" else shlex.join
+    return [join(["bmac", "build", *build, *options]) for build in builds]
+
+
 def _check(args: argparse.Namespace) -> int:
     targets = _targets(args)
     if targets is None:
         return 1
     failed = False
-    builds = [f"{source}" for source in args.sources]
-    if args.merge:
-        builds = [f"--merge {' '.join(builds)} --output {args.output}"]
-    for build, target in zip(builds, targets, strict=True):
+    for command, target in zip(_build_commands(args), targets, strict=True):
         status = target.status()
         if status is Status.CURRENT:
             print(f"{target.output} is up to date")
         else:
             failed = True
-            print(f"{target.output} is {status}; run: bmac build {build}", file=sys.stderr)
+            print(f"{target.output} is {status}; run: {command}", file=sys.stderr)
     return 1 if failed else 0
 
 
