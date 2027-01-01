@@ -43,6 +43,7 @@ dev = [
     { include-group = "test" },
 ]
 docs = [
+    "mkdocstrings-python>=2.0.12", # Makes the Python reference from the docstrings
     "pyyaml>=6.0", # Reads the hooks and the inputs of the action
     "zensical>=0.1.7",
 ]

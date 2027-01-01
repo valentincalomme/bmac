@@ -74,7 +74,8 @@ def format_yaml(text: str, *, urls: bool = False) -> str:
     With ``urls``, also write each URL as a browser would, such as ``https://example.org/`` for
     ``https://Example.org:443``.
 
-    Raises ``FormatError`` if the text isn't YAML, or if the result would mean something else.
+    Needs ``bmac[fmt]``. Raises ``FormatError`` if the text isn't YAML, or if the result would
+    mean something else.
     """
     before = YamlFormat().load(text)
     if not isinstance(before, dict | list):

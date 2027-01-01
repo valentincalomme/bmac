@@ -21,7 +21,7 @@ _INSTALL_HINT = "dead-link checking needs the links extra: pip install 'bmac[lin
 
 
 class MissingToolError(BmacError):
-    """An optional external tool that a command needs is not installed."""
+    """lychee isn't installed, which ``check_links`` needs."""
 
 
 def lychee_executable() -> str:
@@ -34,7 +34,10 @@ def lychee_executable() -> str:
 
 
 def check_links(paths: Iterable[Path]) -> int:
-    """Run ``lychee`` on the bookmarks in the files and return its exit code (0 = all alive)."""
+    """Run ``lychee`` on the bookmarks in the files and return its exit code (0 = all alive).
+
+    Needs ``bmac[links]``.
+    """
     html = "".join(HtmlWriter().write(read_file(path)) for path in paths)
     command = [lychee_executable(), "--default-extension", "html", "-"]
     return subprocess.run(command, input=html.encode(), check=False).returncode

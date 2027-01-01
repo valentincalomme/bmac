@@ -159,6 +159,18 @@ def test_convert_text_without_a_file() -> None:
     assert JsonFormat().read(json_text) == bookmarks
 
 
+def test_choose_the_format_by_the_name_of_a_file() -> None:
+    # --8<-- [start:by_name]
+    from pathlib import Path
+
+    from bmac import reader_for, writer_for
+
+    bookmarks = reader_for(Path("team.yaml")).read("items: [{uv: https://docs.astral.sh/uv}]")
+    html = writer_for(Path("team.html")).write(bookmarks)
+    # --8<-- [end:by_name]
+    assert 'HREF="https://docs.astral.sh/uv"' in html
+
+
 def test_format_yaml_text() -> None:
     # --8<-- [start:format]
     from bmac import format_yaml

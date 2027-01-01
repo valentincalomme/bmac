@@ -98,8 +98,9 @@ def _tree_loader(path: Path, fmt: str | None = None) -> TreeLoader | None:
 def read_file(path: Path, fmt: str | None = None, *, on_skip: OnSkip | None = None) -> BookmarkFile:
     """Read and validate a bookmark file, in format ``fmt`` or else chosen by extension.
 
-    Text formats may ``include`` other files, whose format always follows their extension;
-    see ``bmac._includes``.
+    The formats are ``yaml``, ``toml``, ``json``, ``html`` and ``chrome-json``. The last one is
+    Chrome's own ``Bookmarks`` file, which has no extension. Text formats may ``include`` other
+    files, whose format always follows their extension.
 
     With ``on_skip``, invalid bookmarks in a browser export are left out instead of raising a
     ``ValidationError``, and ``on_skip`` gets the ``Issue`` of each. Other formats don't
