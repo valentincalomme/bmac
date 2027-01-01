@@ -21,6 +21,10 @@ Bookmarks as code: write your bookmarks in a text file, and build one HTML file 
 
 Browsers can't show who changed a bookmark, or let a team review it. A text file in a repository can. bmac checks that file, finds mistakes such as duplicates and empty folders, and builds the HTML for you.
 
+<!-- --8<-- [start:demo] -->
+![A terminal, where bmac validates a bookmark file, builds the HTML, and lists what changed since the last import](https://valentincalomme.github.io/bmac/assets/recordings/demo.gif)
+<!-- --8<-- [end:demo] -->
+
 ## Install
 
 You need Python 3.11 or later.

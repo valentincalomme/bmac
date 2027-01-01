@@ -61,6 +61,8 @@ When several people edit a file, everyone indents it in another way. `bmac fmt` 
     --8<-- "tests/usage/files/tidy.yaml"
     ```
 
+<img alt="A terminal, where bmac fmt gives untidy.yaml one layout and keeps its comment" src="../assets/recordings/fmt.gif">
+
 With `--check`, it only says what would change:
 
 ```console

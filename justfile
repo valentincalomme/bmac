@@ -31,11 +31,11 @@ install:
     uv sync
     uv run prek install --prepare-hooks
 
-# Upgrade uv, just and all dependencies. Needs mise.
+# Upgrade uv, just, VHS and all dependencies. Needs mise.
 [group("setup")]
 upgrade:
-    mise upgrade --bump
-    mise lock
+    mise --env record upgrade --bump
+    mise --env record lock
     uv lock --upgrade
     uv sync
 
@@ -153,6 +153,18 @@ docs:
 [group("docs")]
 serve-docs:
     uv run python -m zensical serve
+
+# Record the terminal, or some recordings, such as `just record fmt`. Needs mise, which gets VHS.
+[group("docs")]
+record *names:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    names="{{ names }}"
+    if [ -z "$names" ]; then
+        names="$(basename -s .tape docs/recordings/*.tape | grep --invert-match settings)"
+    fi
+    # A recording mostly waits, so four at a time don't slow each other down
+    printf '%s\n' $names | xargs -P 4 -I '{}' mise --env record exec -- uv run vhs --quiet 'docs/recordings/{}.tape'
 
 # Find dead links in the documentation and the README, on the internet too
 [group("docs")]

@@ -49,6 +49,7 @@
 !/docs/commands.py
 !/docs/assets/extra.css
 !/docs/assets/logo.png
+!/docs/recordings/*.tape
 
 # The file that CI builds with the action
 !/examples/

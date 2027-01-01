@@ -7,6 +7,8 @@ $ bmac convert exported.html imported.yaml
 wrote imported.yaml
 ```
 
+<img alt="A terminal, where bmac convert turns an export without dates into a short YAML file" src="../assets/recordings/convert.gif">
+
 The extension of the second file decides the format, so `imported.toml` and `imported.json` work too. If the file already exists, bmac leaves it alone, unless you add `--force`.
 
 ## Decide what to keep

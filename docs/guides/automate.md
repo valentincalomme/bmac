@@ -60,6 +60,10 @@ $ bmac check bookmarks.yaml
 bookmarks.html is missing; run: bmac build bookmarks.yaml
 ```
 
+Here someone adds a bookmark and forgets to build:
+
+<img alt="A terminal, where bmac check says that the HTML is out of date after an edit, and that it is up to date after a build" src="../assets/recordings/check.gif">
+
 {{ inputs() }}
 
 `validate` ignores `output`, `root` and `dry-run`. The names of the files can't have spaces. For anything else that bmac can do, such as [`--merge`](several-files.md#merge-files-without-a-main-file), run it in a step of your own.

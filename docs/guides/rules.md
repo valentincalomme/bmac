@@ -135,6 +135,8 @@ $ bmac validate team-rules.yaml
 --8<-- "tests/usage/files/team-rules.txt"
 ```
 
+<img alt="A terminal, where bmac validate refuses three bookmarks of team-rules.yaml and names the rule for each" src="../assets/recordings/validate.gif">
+
 - With `allow_urls`, every URL has to match one of the patterns.
 - A URL that matches one in `block_urls` is refused, even if `allow_urls` accepts it.
 - `example.org` includes its subdomains, such as `docs.example.org`.

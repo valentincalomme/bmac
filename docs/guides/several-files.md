@@ -36,6 +36,8 @@ $ bmac build split/bookmarks.yaml
 wrote split/bookmarks.html
 ```
 
+<img alt="A terminal, where bmac builds a file that includes another, and says that the HTML is up to date the second time" src="../assets/recordings/build.gif">
+
 The path is relative to the file that has the `include`. An included file can include others, and can be YAML, TOML or JSON, whatever the main file is. It can also have [settings of its own](#build-a-part-by-itself).
 
 ## Use one file per folder
