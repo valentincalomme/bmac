@@ -33,15 +33,18 @@ OnSkip = Callable[[Issue], None]
 
 
 class BmacError(Exception):
-    """Base class for every error raised by bmac."""
+    """Base class for every error that bmac raises, so catch this to catch them all."""
 
 
 class FormatError(BmacError):
-    """The source text could not be read at all, for example malformed YAML."""
+    """The text isn't valid YAML, TOML, JSON or bookmark HTML, or isn't UTF-8."""
 
 
 class UnsupportedFormatError(BmacError):
-    """No reader or writer exists for the given file extension."""
+    """bmac doesn't know the file extension, or an extra is missing.
+
+    Writing TOML needs ``bmac[toml]``, and formatting YAML needs ``bmac[fmt]``.
+    """
 
 
 class OutputError(BmacError):
@@ -49,7 +52,7 @@ class OutputError(BmacError):
 
 
 class ValidationError(BmacError):
-    """The source was readable but did not describe a valid bookmark file."""
+    """The text can be read, but describes no valid bookmarks. ``issues`` says what is wrong."""
 
     def __init__(self, issues: Iterable[Issue]) -> None:
         """Keep the issues, and use them as the message too."""

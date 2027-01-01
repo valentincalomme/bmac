@@ -18,7 +18,11 @@ Look up the details here. The [guides](../guides/index.md) explain how to use th
 
 - :lucide-code:{ .lg .middle } **[Use it from Python](python.md)**
 
-    The models and functions behind the commands.
+    An example of each function behind the commands.
+
+- :lucide-book-open:{ .lg .middle } **[Python reference](api.md)**
+
+    Every model, function and error, made from the code.
 
 - :lucide-history:{ .lg .middle } **[Changelog](changelog.md)**
 

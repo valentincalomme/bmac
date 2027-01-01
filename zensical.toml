@@ -41,6 +41,7 @@ nav = [
         { "File format" = "reference/format.md" },
         { "Validation" = "reference/validation.md" },
         { "Use it from Python" = "reference/python.md" },
+        { "Python reference" = "reference/api.md" },
         { "Changelog" = "reference/changelog.md" },
     ] },
     { "Contribute" = [
@@ -132,3 +133,17 @@ module_name = "docs/commands"
 render_by_default = false
 on_error_fail = true
 on_undefined = "strict"
+
+# The Python reference comes from the docstrings in the code.
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+filters = ["!^_"]
+members_order = "__all__"
+separate_signature = true
+show_if_no_docstring = true # Such as `url`, which says enough by itself
+show_bases = false # Most are only for bmac itself
+show_labels = false
+show_root_heading = true
+show_signature_annotations = true

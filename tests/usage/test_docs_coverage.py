@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import inspect
 from pathlib import Path
 
 import pytest
@@ -56,10 +57,12 @@ def test_every_rule_is_in_the_reference_and_the_guide() -> None:
     assert missing == []
 
 
-def test_every_public_name_is_in_the_python_reference() -> None:
-    reference = (DOCS / "reference/python.md").read_text(encoding="utf-8")
-    missing = [name for name in bmac.__all__ if f"`{name}`" not in reference]
-    assert missing == []
+def test_every_public_function_has_an_example() -> None:
+    """The reference lists every name by itself."""
+    examples = (ROOT / "tests/usage/test_library.py").read_text(encoding="utf-8")
+    functions = [name for name in bmac.__all__ if inspect.isfunction(getattr(bmac, name))]
+    assert "read_file" in functions
+    assert [name for name in functions if f"{name}(" not in examples] == []
 
 
 @pytest.mark.parametrize("model", [bmac.BookmarkFile, bmac.Folder, bmac.Bookmark])
