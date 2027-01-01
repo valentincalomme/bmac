@@ -71,7 +71,7 @@ With [prek](https://prek.j178.dev) or [pre-commit](https://pre-commit.com), ever
 ```yaml
 repos:
   - repo: https://github.com/valentincalomme/bmac
-    rev: v0.1.0rc0
+    rev: v0.1.0
     hooks:
       - id: bmac-build
 ```
@@ -79,7 +79,7 @@ repos:
 In GitHub Actions, this fails when someone changed the source without building it:
 
 ```yaml
-- uses: valentincalomme/bmac@v0.1.0rc0
+- uses: valentincalomme/bmac@v0.1.0
   with:
     command: check
     files: bookmarks.yaml
