@@ -125,7 +125,7 @@ pymdownx.snippets.base_path = ["."]
 pymdownx.snippets.check_paths = true
 pymdownx.snippets.dedent_subsections = true
 
-# The options in the command reference come from the code. Only pages with
+# The tables of options, hooks, action inputs and commands come from the code. Only pages with
 # `render_macros: true` use this.
 [project.plugins.macros]
 module_name = "docs/commands"
