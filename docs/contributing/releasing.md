@@ -6,7 +6,7 @@
 2. Open a pull request called `chore: release 0.2.0`, with nothing else in it.
 3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
 
-The `release` workflow does the rest. It runs every test, publishes to PyPI, makes the tag and the GitHub release, and then publishes the documentation of that version. It publishes a version only if the changelog has a part about it and there is no tag for it yet. So a correction in an older part of the changelog publishes nothing.
+The `release` workflow does the rest. It runs the same checks as a pull request and every test on every system and version of Python, publishes to PyPI, makes the tag and the GitHub release, and then publishes the documentation of that version. It publishes a version only if the changelog has a part about it and there is no tag for it yet. So a correction in an older part of the changelog publishes nothing.
 
 If it fails before PyPI, the version number is still free. Merge a fix, open the [release workflow](https://github.com/valentincalomme/bmac/actions/workflows/release.yml), and press **Run workflow**. If it fails after PyPI, re-run only the failed job.
 
