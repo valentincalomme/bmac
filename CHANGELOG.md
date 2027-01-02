@@ -4,6 +4,18 @@ What changed in each release, for people who use bmac. The changes for the next 
 
 <!-- towncrier release notes start -->
 
+## 0.1.1 (2027-01-02)
+
+### Added
+
+- Add recordings of the terminal to the README and the guides, which show what each command does. ([#112](https://github.com/valentincalomme/bmac/pull/112))
+- Add a guide that builds bookmarks from a [fiche](https://github.com/valentincalomme/fiche) collection. ([#101](https://github.com/valentincalomme/bmac/pull/101))
+
+### Changed
+
+- Say in the docstrings when each error is raised, and which functions need an extra such as `bmac[links]`. ([#107](https://github.com/valentincalomme/bmac/pull/107))
+
+
 ## 0.1.0 (2027-01-01)
 
 ### Added
