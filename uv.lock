@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
@@ -72,7 +72,7 @@ wheels = [
 
 [[package]]
 name = "bmac"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "pydantic" },
@@ -117,8 +117,8 @@ dev = [
     { name = "zizmor" },
 ]
 docs = [
-    { name = "pyyaml" },
     { name = "mkdocstrings-python" },
+    { name = "pyyaml" },
     { name = "zensical" },
 ]
 lint = [
@@ -189,8 +189,8 @@ dev = [
     { name = "zizmor", specifier = ">=1.34" },
 ]
 docs = [
-    { name = "pyyaml", specifier = ">=6.0" },
     { name = "mkdocstrings-python", specifier = ">=2.0.12" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "zensical", specifier = ">=0.1.7" },
 ]
 lint = [
